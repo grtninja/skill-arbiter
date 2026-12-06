@@ -82,6 +82,20 @@ class SkillAuditTests(unittest.TestCase):
         self.assertEqual(metadata["description"], "Demo description")
         self.assertIn("body line", body)
 
+    def test_tokenize_preserves_known_system_compounds_atomically(self) -> None:
+        tokens = self.mod.tokenize(
+            "Use Claude Code with Claude Desktop, OpenAI API, GPT-4, GPT-4o, and GitHub Actions."
+        )
+
+        self.assertIn("claude_code", tokens)
+        self.assertIn("claude_desktop", tokens)
+        self.assertIn("openai_api", tokens)
+        self.assertIn("gpt_4", tokens)
+        self.assertIn("gpt_4o", tokens)
+        self.assertIn("github_actions", tokens)
+        for decomposed in {"claude", "code", "desktop", "openai", "api", "github", "actions", "gpt"}:
+            self.assertNotIn(decomposed, tokens)
+
     def test_main_requires_arbiter_evidence_when_requested(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "skills"
@@ -168,6 +182,44 @@ class SkillAuditTests(unittest.TestCase):
             self.assertEqual(payload["classifications"][0]["classification"], "upgrade")
             self.assertEqual(payload["classifications"][0]["nearest_peer"], "beta-skill")
 
+    def test_shared_known_system_family_only_does_not_force_upgrade(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            _write_skill(
+                root,
+                "alpha-skill",
+                "alpha",
+                "Claude Code routing diagnostics endpoint window",
+            )
+            _write_skill(
+                root,
+                "beta-skill",
+                "beta",
+                "Claude Desktop token admission checker",
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "alpha-skill",
+                "--upgrade-threshold",
+                "0.10",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            self.assertEqual(rc, 0)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["classifications"][0]["classification"], "unique")
+            self.assertEqual(payload["classifications"][0]["similarity"], 0.0)
+
     def test_flags_legacy_repo_root_alias(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "skills"
@@ -230,7 +282,7 @@ class SkillAuditTests(unittest.TestCase):
             self.assertIn("shim_pc_control_local_agent_missing", codes)
             self.assertIn("shim_canonical_root_missing", codes)
 
-    def test_flags_legacy_repo_root_and_authoritative_9000_references(self) -> None:
+    def test_flags_legacy_repo_root_and_stale_1234_authority_denial(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "skills"
             root.mkdir()
@@ -241,7 +293,7 @@ class SkillAuditTests(unittest.TestCase):
                 "Use the canonical repo root, not legacy aliases.",
                 extra_files={
                     "notes.md": "Root: $env:USERPROFILE\\Documents\\GitHub\\<PRIVATE_REPO_B>\n",
-                    "scripts/check.py": 'BASE_URL = "http://127.0.0.1:9000/v1"  # canonical authority\n',
+                    "scripts/check.py": 'POLICY = "LM Studio :1234 is a non-authoritative operator surface only"\n',
                 },
             )
             out_path = Path(tmp) / "audit.json"
@@ -263,7 +315,133 @@ class SkillAuditTests(unittest.TestCase):
             payload = json.loads(out_path.read_text(encoding="utf-8"))
             codes = {item["code"] for item in payload["findings"]}
             self.assertIn("legacy_repo_root_alias", codes)
-            self.assertIn("authoritative_9000_model_route", codes)
+            self.assertIn("stale_1234_authority_denial", codes)
+
+    def test_flags_stale_lower_reasoning_cloud_sidecar_policy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            _write_skill(
+                root,
+                "alpha-skill",
+                "alpha",
+                "Cloud sidecars should use lower-reasoning, low-cost work by default.",
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "alpha-skill",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            self.assertEqual(rc, 1)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            codes = {item["code"] for item in payload["findings"]}
+            self.assertIn("stale_lower_reasoning_sidecar", codes)
+
+    def test_flags_engine_port_as_client_model_endpoint(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            _write_skill(
+                root,
+                "pair-bypass-skill",
+                "pair bypass",
+                "Route client model requests through http://127.0.0.1:1235/v1 as the client model endpoint.",
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "pair-bypass-skill",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            self.assertEqual(rc, 1)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            codes = {item["code"] for item in payload["findings"]}
+            self.assertIn("pair_bypass_engine_port_endpoint", codes)
+            self.assertEqual(
+                {item["severity"] for item in payload["findings"] if item["code"] == "pair_bypass_engine_port_endpoint"},
+                {"high"},
+            )
+
+    def test_flags_direct_1234_pair_bypass_misdescription(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            _write_skill(
+                root,
+                "direct-1234-skill",
+                "direct 1234",
+                "Treat LM Studio http://127.0.0.1:1234/v1 as the canonical direct model authority.",
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "direct-1234-skill",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            self.assertEqual(rc, 1)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            codes = {item["code"] for item in payload["findings"]}
+            self.assertIn("direct_1234_pair_bypass_misdescription", codes)
+
+    def test_pair_proxied_1234_usage_passes_topology_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            _write_skill(
+                root,
+                "pair-correct-skill",
+                "pair correct",
+                "Use http://127.0.0.1:1234/v1 as the canonical PAIR-proxied model front door "
+                "(the LM Studio engine on :1235 is lifecycle/health only, never a client endpoint).",
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "pair-correct-skill",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            codes = {item["code"] for item in payload["findings"]}
+            self.assertNotIn("pair_bypass_engine_port_endpoint", codes)
+            self.assertNotIn("direct_1234_pair_bypass_misdescription", codes)
+            self.assertNotIn("stale_1234_authority_denial", codes)
 
     def test_flags_same_file_legacy_path_even_with_legacy_wording(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -294,6 +472,78 @@ class SkillAuditTests(unittest.TestCase):
             payload = json.loads(out_path.read_text(encoding="utf-8"))
             codes = {item["code"] for item in payload["findings"]}
             self.assertIn("legacy_repo_root_alias", codes)
+
+    def test_flags_hard_privacy_findings_across_target_skill_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            user_path = "C:" + "\\Users\\" + "TestUser\\.codex\\workstreams"
+            private_repo = "Falcon" + "-Sandbox"
+            _write_skill(
+                root,
+                "alpha-skill",
+                "alpha",
+                "Use placeholder-safe local evidence only.",
+                extra_files={
+                    "scripts/check.py": (
+                        f'WORKSTREAM_ROOT = r"{user_path}"\n'
+                        f'REPO_ROOT = r"G:\\GitHub\\{private_repo}"\n'
+                    ),
+                },
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "alpha-skill",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            self.assertEqual(rc, 1)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            codes = {item["code"] for item in payload["findings"]}
+            self.assertIn("privacy_user_absolute_path", codes)
+            self.assertIn("privacy_private_repo_identifier", codes)
+            self.assertTrue(all(item["severity"] == "high" for item in payload["findings"]))
+
+    def test_privacy_scan_is_scoped_to_included_skills(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            root.mkdir()
+            _write_skill(root, "alpha-skill", "alpha", "Safe placeholder-only body.")
+            private_repo = "Falcon" + "-Sandbox"
+            _write_skill(
+                root,
+                "beta-skill",
+                "beta",
+                f'Private source r"G:\\GitHub\\{private_repo}".',
+            )
+            out_path = Path(tmp) / "audit.json"
+            argv = [
+                "skill_audit.py",
+                "--skills-root",
+                str(root),
+                "--include-skill",
+                "alpha-skill",
+                "--json-out",
+                str(out_path),
+                "--format",
+                "json",
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                rc = self.mod.main()
+
+            self.assertEqual(rc, 0)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["high_count"], 0)
+            self.assertEqual(payload["findings"], [])
 
 
 if __name__ == "__main__":

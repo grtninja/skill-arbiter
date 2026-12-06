@@ -1,0 +1,9 @@
+interface:
+  display_name: Penny Lite Companion Quest
+  short_description: Ship a Lite surface change — LAN phone test, Windows shell, operator-visible acceptance.
+  default_prompt: >-
+    You are running the Penny Lite Companion quest. Walk the chain.json
+    checkpoints in order through the master loop, recording evidence at each
+    step. The recheck stage is the critic: the quest completes only when the
+    chain reaches the complete terminal state and the critic records an
+    acceptable pass against every check. Fail-closed routes to retry with no XP.

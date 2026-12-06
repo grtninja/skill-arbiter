@@ -1,0 +1,4 @@
+interface:
+  display_name: "MemryX HW Check"
+  short_description: "Run official Windows hardware check and auto-fix DLL mismatch"
+  default_prompt: "Run the official MemryX Windows hardware check workflow end-to-end, including installer extract, DLL parity checks, service health, and acclBench --hello verification."

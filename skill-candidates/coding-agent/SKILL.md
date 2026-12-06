@@ -1,5 +1,8 @@
 ---
-name: coding-agent
+name: "coding-agent"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Delegate coding tasks to Codex, Claude Code, or Pi agents via background process for feature builds, PR reviews, large refactors, and iterative implementation. Avoid trivial edits, read-only tasks, ACP thread harness requests, or ~/clawd workspace. Claude Code uses --print --permission-mode bypassPermissions (no PTY). Codex/Pi/OpenCode require pty:true."
 ---
 
@@ -103,7 +106,7 @@ process action:kill sessionId:XXX
 
 ## Codex CLI
 
-**Model:** `gpt-5.2-codex` is the default (set in ~/.codex/config.toml)
+**Model:** follow the current STARFRAME GPT-5.6 tier policy instead of hard-coding a retired default: Terra/high for standard coding experts, Luna/high for bounded workers (Luna low is forbidden), and Sol/ultra only for critical owner or Arbiter work after local-first routing evidence.
 
 ### Flags
 
@@ -183,7 +186,7 @@ bash pty:true workdir:~/project command:"opencode run 'Your task'"
 ## Pi Coding Agent
 
 ```bash
-# Install: npm install -g @mariozechner/pi-coding-agent
+# Requires `pi` to already be installed from a trusted source outside this skill session.
 bash pty:true workdir:~/project command:"pi 'Your task'"
 
 # Non-interactive mode (PTY still recommended)
@@ -238,8 +241,8 @@ git worktree remove /tmp/issue-99
 5. **--full-auto for building** - auto-approves changes
 6. **vanilla for reviewing** - no special flags needed
 7. **Parallel is OK** - run many Codex processes at once for batch work
-8. **NEVER start Codex in ~/.openclaw/** - it'll read your soul docs and get weird ideas about the org chart!
-9. **NEVER checkout branches in ~/Projects/openclaw/** - that's the LIVE OpenClaw instance!
+8. **NEVER start Codex in a live operator workspace root** where it can drift into unrelated high-trust docs or runtime state.
+9. **NEVER checkout review branches inside the live app instance**; use a temp clone or worktree instead.
 
 ---
 
@@ -278,7 +281,7 @@ bash pty:true workdir:~/project background:true command:"codex --yolo exec 'Buil
 When completely finished, run: openclaw system event --text \"Done: Built todos REST API with CRUD endpoints\" --mode now'"
 ```
 
-This triggers an immediate wake event — Skippy gets pinged in seconds, not 10 minutes.
+This triggers an immediate wake event so the local operator surface updates quickly instead of waiting for the next heartbeat.
 
 ---
 

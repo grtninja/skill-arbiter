@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/skill_auto_router.py\" \"${PLUGIN_ROOT}\" \"${PLUGIN_DATA}\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}\\hooks\\skill_auto_router.py\" \"${PLUGIN_ROOT}\" \"${PLUGIN_DATA}\"",
+            "timeout": 8,
+            "statusMessage": "Skill Arbiter is selecting relevant installed skills"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/tool_usage_recorder.py\" \"${PLUGIN_ROOT}\" \"${PLUGIN_DATA}\"",
+            "commandWindows": "py -3 \"${PLUGIN_ROOT}\\hooks\\tool_usage_recorder.py\" \"${PLUGIN_ROOT}\" \"${PLUGIN_DATA}\"",
+            "timeout": 8,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

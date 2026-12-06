@@ -1,0 +1,141 @@
+{
+  "chain_id": "hive-mind-observation",
+  "checkpoints": [
+    {
+      "checkpoint_id": "receive-observation-intent",
+      "evidence": "operator observation intent record with geographic scope",
+      "label": "Receive the observation intent",
+      "master_loop_stage": "receive_task",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "plan-source-admission",
+      "evidence": "source mode selection (Bluesky/Nostr/Mastodon/Lemmy/Reddit/HN/GitHub) with cadence and freshness bar",
+      "label": "Plan the source admission",
+      "master_loop_stage": "plan",
+      "skill_slots": [
+        "skill-hub",
+        "multitask-orchestrator"
+      ]
+    },
+    {
+      "checkpoint_id": "set-observation-goal",
+      "evidence": "goal record naming the Big Picture and Related Edge views for the selected region",
+      "label": "Set the measured-cloud goal",
+      "master_loop_stage": "set_goal",
+      "skill_slots": [
+        "skill-hub",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "enter-hive-mind",
+      "evidence": "live contract reachable: explicit truth flags, rolling-window bounds, accepted events per minute",
+      "label": "Enter the Hive Mind live contract",
+      "master_loop_stage": "entry_skill",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "admit-source",
+      "evidence": "source authority, transport, live/near-live mode, cadence, freshness, and accepted unique observation rate",
+      "label": "Admit the public source",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-common-sense-engineering",
+        "session-logs"
+      ]
+    },
+    {
+      "checkpoint_id": "measure-conversation",
+      "evidence": "rolling-window aggregate terms with the two-observation recurrence rule verified; no synthetic topics",
+      "label": "Measure the public conversation",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "usage-watcher",
+        "skill-auditor"
+      ]
+    },
+    {
+      "checkpoint_id": "verify-big-picture",
+      "evidence": "Big Picture and Related Edge render from confirmed aggregate terms with measured change treatment",
+      "label": "Verify the Big Picture display",
+      "master_loop_stage": "fail_closed_or_complete",
+      "skill_slots": [
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ]
+    },
+    {
+      "checkpoint_id": "critic-verdict",
+      "evidence": "critic verdict recorded with evidence",
+      "label": "The critic renders its verdict",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "hive-mind-observation-user-acceptance",
+      "label": "Eddie visual acceptance + screenshot captured",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor"
+      ],
+      "evidence": "screenshot captured and Eddie's explicit visual sign-off recorded"
+    },
+    {
+      "checkpoint_id": "continue-loop",
+      "evidence": "loopback decision record to skill-hub with open work carried forward",
+      "label": "Loop back for the next observation",
+      "master_loop_stage": "repeat",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "chain reached the complete terminal state (not fail-closed)",
+    "critic recorded an acceptable pass against every check",
+    "at least one admitted source shows fresh accepted observations with current aggregate terms",
+    "Big Picture and Related Edge render from confirmed aggregate terms, not synthetic topics",
+    "the privacy boundary held: no author identifiers, no retained post bodies, recurrence rule verified",
+    "Eddie's visual acceptance recorded with screenshot evidence captured."
+  ],
+  "critic": {
+    "acceptable_pass": "an acceptable pass is recorded only when at least one admitted source feeds fresh accepted observations, the clouds render from confirmed aggregate terms, and the privacy boundary held; stale sources, synthetic topics, fabricated throughput, or any privacy-boundary breach fails the critic and the chain terminates fail-closed with no XP Critic pass is necessary but not sufficient for visual output — the quest completes on Eddie's visual sign-off with the screenshot captured.",
+    "checks": [
+      "root cause repaired (or no defect claimed where the quest is a production run)",
+      "tests/evidence captured for every materially affected surface",
+      "docs, configs, manifests, and dependent contracts synchronized",
+      "privacy and export gates passed",
+      "no direct pushes to main; branches and PRs only",
+      "no merges without Eddie's direction",
+      "admitted source shows fresh accepted observations with current aggregate terms",
+      "Big Picture and Related Edge render from confirmed aggregate terms (no synthetic topic fallback, no fabricated throughput)",
+      "privacy boundary held: no author identifiers or retained post bodies, recurrence rule verified"
+    ]
+  },
+  "label": "Hive Mind Observation Quest",
+  "marketplace": "starframe-local",
+  "master_loop": [
+    "receive_task",
+    "plan",
+    "set_goal",
+    "entry_skill",
+    "chain",
+    "fail_closed_or_complete",
+    "recheck",
+    "repeat"
+  ],
+  "plugin": "quest-chains",
+  "quest_goal": "Admit a public-conversation source into Humanity's Hive Mind, verify it feeds fresh accepted observations through the live contract, and confirm the measured Big Picture and Related Edge clouds render from real aggregated data. No synthetic topic fallback, no fabricated throughput, and the aggregate-only privacy boundary holds throughout.",
+  "repo": "Humanitys-Hive-Mind",
+  "schema": "starframe.quest_chain.v1",
+  "version": "1.0.0",
+  "xp_notes": "base + 10 per done checkpoint + 5 per done step; plausibly applicable bonus_rules: new_skill_discovery +60 on first authoring; config_update_level_up +125 if a config change levels up; OVER-SKILL multiplier only if chain exceeds 10 skills. XP accrues only on acceptable critic pass AND Eddie's visual acceptance with screenshot. Fail-closed routes to retry with no XP."
+}

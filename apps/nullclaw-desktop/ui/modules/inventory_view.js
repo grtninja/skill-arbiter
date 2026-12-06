@@ -25,6 +25,22 @@ export function selectedSubject() {
   return (document.getElementById("mitigation-subject")?.value || "").trim();
 }
 
+export function filterInventoryRows(rows, query) {
+  const needle = String(query || "").trim().toLowerCase();
+  if (!needle) {
+    return [...rows];
+  }
+  return rows.filter((row) => Object.values(row || {}).some((value) => {
+    if (Array.isArray(value)) {
+      return value.join(" ").toLowerCase().includes(needle);
+    }
+    if (value && typeof value === "object") {
+      return JSON.stringify(value).toLowerCase().includes(needle);
+    }
+    return String(value ?? "").toLowerCase().includes(needle);
+  }));
+}
+
 export function summarizeInventory(payload) {
   const skills = payload.skills || [];
   const incidents = payload.incidents || [];
@@ -321,9 +337,21 @@ export function renderPriorityQueue(payload) {
     const tr = document.createElement("tr");
     tr.className = `priority-${normalizeTone(row.severity) === "bad" ? "critical" : normalizeTone(row.severity) === "warn" ? "high" : "review"}`;
     tr.dataset.subject = row.subject;
-    tr.addEventListener("click", () => {
+    tr.tabIndex = 0;
+    tr.setAttribute("role", "button");
+    tr.setAttribute("aria-label", `Select ${row.subject}`);
+    const select = () => {
       setSelectedSubject(row.subject);
       setBanner(`Selected subject: ${row.subject}`);
+    };
+    tr.addEventListener("click", () => {
+      select();
+    });
+    tr.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
     });
     tr.innerHTML = [
       `<td>${createPill(row.severity, row.severity, "severity-pill")}</td>`,

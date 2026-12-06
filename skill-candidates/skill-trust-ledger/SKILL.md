@@ -1,6 +1,9 @@
 ---
-name: skill-trust-ledger
-description: Keep a local reliability ledger for skills using recorded outcomes and arbiter evidence. Use when deciding whether to trust, restrict, or block skills over time.
+name: "skill-trust-ledger"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Keep a local reliability ledger for skills using recorded outcomes and arbiter evidence. Use when deciding whether to trust, restrict, or block skills over time."
 ---
 
 # Skill Trust Ledger
@@ -11,8 +14,9 @@ Use this skill to preserve operational memory and avoid repeating past failure p
 
 1. Record outcome events after meaningful runs.
 2. Ingest `skill-arbiter` evidence JSON after admissions.
-3. Generate periodic trust-tier reports.
-4. Use tiers to guide invoke/disable policy.
+3. Record workflow lessons that caused skill curation, including the source repo/PR, affected skill, and whether the lesson was admitted, deferred, or rejected.
+4. Generate periodic trust-tier reports.
+5. Use tiers to guide invoke/disable policy.
 
 ## Record Event
 
@@ -33,6 +37,18 @@ python3 "$CODEX_HOME/skills/skill-trust-ledger/scripts/trust_ledger.py" \
   --ledger ~/.codex/skills/.trust-ledger.local.json \
   ingest-arbiter \
   --input /tmp/repo-b-mcp-comfy-bridge-arbiter.json
+```
+
+## Record Skill-Curation Lesson
+
+```bash
+python3 "$CODEX_HOME/skills/skill-trust-ledger/scripts/trust_ledger.py" \
+  --ledger ~/.codex/skills/.trust-ledger.local.json \
+  record \
+  --skill github-pr-private-merge-preflight \
+  --event warn \
+  --source pr-review \
+  --note "curation: current-head Codex review evidence must include top-level PR comments"
 ```
 
 ## Report Tiers

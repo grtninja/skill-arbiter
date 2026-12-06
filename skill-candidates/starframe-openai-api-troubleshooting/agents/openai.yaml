@@ -1,0 +1,7 @@
+interface:
+  display_name: STARFRAME OpenAI API Troubleshooting
+  short_description: Diagnose API failures with no-approval and GPT-5.6 routing.
+  default_prompt: >-
+    Use $starframe-openai-api-troubleshooting to classify the concrete API or
+    transport failure, preserve secrets, repair the no-approval route, and verify
+    the original request under current GPT-5.6 policy.

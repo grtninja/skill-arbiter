@@ -1,70 +1,79 @@
 ---
-name: operator-language-humanizer
-description: Local-first operator language cleanup for prompts, run titles, queue notes, QC summaries, and user-visible output text across local app stacks. Use when tightening wording without changing meaning, policy, IDs, paths, flags, or system behavior. This skill is explicit opt-in and must never rewrite system prompts, personality files, or hidden instructions.
+name: "operator-language-humanizer"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Local-first operator-language refinement for run titles, queue notes, QC summaries, prompts intended for operator review, and user-visible output text across local application stacks. Use when improving clarity while preserving meaning, policy, IDs, paths, flags, and system behavior. System prompts, personality files, security policy, and hidden instructions remain with their owning governance lanes."
 ---
 
 # Operator Language Humanizer
 
-Use this skill for cross-stack operator-facing wording cleanup only.
+Use this skill to make operator-facing wording clear, direct, precise, and easy to review.
+
+## Operating posture
+
+- Apply high effort and thorough review to preserve technical meaning and operator intent.
+- Keep runtime-critical tokens exact.
+- Improve clarity through affirmative language that names the desired behavior and result.
+- Produce deterministic, reviewable plain text.
+- Route system, personality, security, policy, schema, and hidden-instruction work to their owning specialist lanes.
 
 ## Workflow
 
-1. Treat the source text as authoritative. Preserve technical meaning and operator intent.
-2. Restrict edits to user-visible operator surfaces such as:
-   - run titles
-   - queue notes
-   - desired-result fields
-   - prompt-head drafts
-   - QC summaries
-   - review findings
-   - export or handoff text shown to an operator
-3. Keep exact tokens unchanged when they carry runtime meaning:
-   - file paths
-   - model IDs
-   - job IDs
-   - port numbers
-   - flags
-   - API field names
-4. Remove filler, AI-sounding hedges, and repetitive phrasing only when that does not change technical intent.
-5. Prefer concise operator language over stylistic flourish.
-6. If the requested cleanup could alter policy or hidden behavior, stop and ask for a safer visible-text target.
+1. Treat the supplied source text as authoritative for meaning and intent.
+2. Refine user-visible operator surfaces such as:
+   - run titles;
+   - queue notes;
+   - desired-result fields;
+   - prompt drafts intended for operator review;
+   - QC summaries;
+   - review findings;
+   - export or handoff text shown to an operator.
+3. Preserve exact runtime tokens:
+   - file paths;
+   - model IDs;
+   - job IDs;
+   - port numbers;
+   - flags;
+   - API field names;
+   - hashes and identifiers.
+4. Replace filler, AI-sounding hedges, repetition, and vague wording with direct operational language while preserving technical intent.
+5. Prefer clear operator language over stylistic flourish.
+6. Route policy-changing, system-prompt, personality, hidden-behavior, schema, log, marketing, and long-form documentation work to the appropriate owning skill.
+7. Present side-by-side evidence when the wording carries safety, governance, or release significance.
 
-## Hard Guardrails
+## Surface ownership
 
-Never use this skill to rewrite or "humanize":
+This skill owns refinement of visible operator notes and prompt drafts intended for operator review.
 
-1. system prompts
-2. agent personality files
-3. hidden tool instructions
-4. security or policy text
-5. API contracts, schemas, or logs
-6. docs-lane prose such as READMEs, blog posts, or release notes unless the user explicitly wants that handled by a docs or prose lane instead
+These surfaces remain with their specialist owners:
 
-## Local-First Rule
+- system prompts and model-governing instructions;
+- agent personality and embodiment files;
+- hidden tool instructions;
+- security and governance policy;
+- API contracts, schemas, and machine logs;
+- README, blog, marketing, and release-note prose.
+
+## Local-first rule
 
 - Work from text already present in the workspace or supplied in the request.
-- Do not depend on remote scoring APIs, telemetry, or hidden classifiers.
-- Keep the output deterministic and reviewable in plain text.
+- Use local deterministic review and repository evidence.
+- Keep output attributable and reviewable in plain text.
 
-## Pass Criteria
+## Acceptance criteria
 
-At minimum, require:
+1. The refined text is clearer, more direct, and complete while preserving operational meaning.
+2. Every runtime-critical token remains exact.
+3. The result reads like an operator or tool note.
+4. Safety-sensitive wording includes side-by-side review evidence.
+5. Governing surfaces remain with their owning specialist lanes.
+6. The requested visible-text improvement is fully delivered.
 
-1. the cleaned text is shorter or clearer without losing operational meaning
-2. all runtime-critical tokens remain exact
-3. the result still sounds like an operator or tool note, not a personality rewrite
-4. the change can be reviewed side by side if the wording is safety-sensitive
+## Scope
 
-## Scope Boundary
-
-Use this skill for operator or prompt/output cleanup across local stacks.
-
-Do not use it for:
-
-1. docs-lane polishing
-2. marketing copy
-3. hidden-prompt rewriting
-4. personality or tone overhauls unrelated to operator clarity
+Use this skill for operator and visible prompt or output refinement across local stacks.
+Use documentation, marketing, system-instruction, personality, policy, security, or schema skills for their respective surfaces.
 
 ## References
 

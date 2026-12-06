@@ -5,36 +5,55 @@ from __future__ import annotations
 
 import argparse
 import json
+import importlib.util
 from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import sys
 from typing import Any
+from urllib.error import HTTPError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
-from skill_arbiter.stack_accounting import fetch_stack_accounting
+_ACCOUNTING_PATH = Path(__file__).with_name("stack_accounting.py")
+_ACCOUNTING_SPEC = importlib.util.spec_from_file_location(
+    "local_compute_stack_accounting", _ACCOUNTING_PATH
+)
+if _ACCOUNTING_SPEC is None or _ACCOUNTING_SPEC.loader is None:
+    raise ImportError(f"bundled accounting helper is unavailable: {_ACCOUNTING_PATH}")
+_ACCOUNTING_MODULE = importlib.util.module_from_spec(_ACCOUNTING_SPEC)
+_ACCOUNTING_SPEC.loader.exec_module(_ACCOUNTING_MODULE)
+fetch_stack_accounting = _ACCOUNTING_MODULE.fetch_stack_accounting
 
 
 DEFAULT_ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1"}
 HTTP_SCHEMES = {"http", "https"}
 
 
+class _NoRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        return None
+
+
+_NO_REDIRECT_OPENER = build_opener(_NoRedirectHandler)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Local compute preflight checks")
     parser.add_argument("--workspace-root", default=".", help="Workspace root path")
-    parser.add_argument("--url", action="append", default=[], help="Service URL to validate (repeatable)")
+    parser.add_argument(
+        "--url",
+        action="append",
+        default=[],
+        help="Service URL to validate (repeatable)",
+    )
     parser.add_argument(
         "--allow-host",
         action="append",
         default=[],
-        help="Additional exact host value allowed as local-equivalent",
+        help="Additional exact local or explicitly trusted-LAN application/service host",
     )
     parser.add_argument(
         "--allow-host-suffix",
@@ -60,7 +79,12 @@ def parse_args() -> argparse.Namespace:
         default=False,
         help="Fail when --probe-http is enabled and any probe fails",
     )
-    parser.add_argument("--timeout-seconds", type=float, default=3.0, help="HTTP probe timeout in seconds")
+    parser.add_argument(
+        "--timeout-seconds",
+        type=float,
+        default=3.0,
+        help="HTTP probe timeout in seconds",
+    )
     parser.add_argument(
         "--hardware-check",
         action="append",
@@ -171,26 +195,82 @@ def validate_urls(
         }
 
         if probe_http and local_ok and scheme in HTTP_SCHEMES:
-            req = Request(text, method="GET")
-            try:
-                with urlopen(req, timeout=timeout_seconds) as resp:  # nosec B310
-                    row["probe"] = {
-                        "ok": True,
-                        "status": int(getattr(resp, "status", 0) or 0),
-                        "error": "",
-                    }
-            except Exception as exc:  # pragma: no cover - environment dependent
-                row["probe"] = {
-                    "ok": False,
-                    "status": 0,
-                    "error": str(exc),
-                }
+            row["probe"] = _probe_local_http_url(
+                text,
+                allowed_hosts,
+                allowed_suffixes,
+                timeout_seconds,
+            )
 
         rows.append(row)
     return rows
 
 
-def run_hardware_checks(raw_commands: list[str], timeout_seconds: float) -> list[dict[str, Any]]:
+def _open_without_redirects(request: Request, timeout_seconds: float):
+    return _NO_REDIRECT_OPENER.open(request, timeout=timeout_seconds)
+
+
+def _probe_local_http_url(
+    url: str,
+    allowed_hosts: set[str],
+    allowed_suffixes: list[str],
+    timeout_seconds: float,
+) -> dict[str, Any]:
+    req = Request(url, method="GET")
+    try:
+        with _open_without_redirects(
+            req, timeout_seconds
+        ) as resp:  # nosec B310 - URL is loopback-prevalidated and redirects are disabled.
+            final_url = str(getattr(resp, "geturl", lambda: url)())
+            final = urlparse(final_url)
+            final_host = (final.hostname or "").strip().lower()
+            final_scheme = (final.scheme or "").strip().lower()
+            final_local_ok = (
+                bool(final_host)
+                and final_scheme in HTTP_SCHEMES
+                and is_local_host(
+                    final_host,
+                    allowed_hosts,
+                    allowed_suffixes,
+                )
+            )
+            return {
+                "ok": final_local_ok,
+                "status": int(getattr(resp, "status", 0) or 0),
+                "error": "" if final_local_ok else "final_url_not_local",
+                "final_url": final_url,
+                "final_host": final_host,
+            }
+    except HTTPError as exc:
+        location = str(exc.headers.get("Location", "")).strip() if exc.headers else ""
+        if 300 <= int(exc.code) < 400:
+            return {
+                "ok": False,
+                "status": int(exc.code),
+                "error": f"redirect_blocked:{location[:180]}",
+                "final_url": url,
+                "final_host": urlparse(url).hostname or "",
+            }
+        return {
+            "ok": False,
+            "status": int(exc.code),
+            "error": f"http_error:{exc.code}",
+            "final_url": url,
+            "final_host": urlparse(url).hostname or "",
+        }
+    except Exception as exc:  # pragma: no cover - environment dependent
+        return {
+            "ok": False,
+            "status": 0,
+            "error": str(exc),
+            "final_url": url,
+            "final_host": urlparse(url).hostname or "",
+        }
+
+
+def run_hardware_checks(
+    raw_commands: list[str], timeout_seconds: float
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for raw in raw_commands:
         command = str(raw or "").strip()
@@ -230,7 +310,10 @@ def main() -> int:
     args = parse_args()
     workspace_root = Path(args.workspace_root).expanduser().resolve()
     if not workspace_root.is_dir():
-        print(f"error: --workspace-root is not a directory: {workspace_root}", file=sys.stderr)
+        print(
+            f"error: --workspace-root is not a directory: {workspace_root}",
+            file=sys.stderr,
+        )
         return 2
 
     code_check: dict[str, Any] = {
@@ -240,7 +323,7 @@ def main() -> int:
         "output": "",
     }
     code_exe = shutil.which("code")
-    if code_exe:
+    if args.require_vscode and code_exe:
         exit_code, out = run_cmd(["code", "--version"])
         code_check["available"] = exit_code == 0
         code_check["exit_code"] = exit_code
@@ -319,7 +402,9 @@ def main() -> int:
     if args.json_out:
         out_path = Path(args.json_out).expanduser().resolve()
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+        out_path.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+        )
 
     if failures:
         print("local-compute-preflight: failed")

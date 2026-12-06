@@ -1,98 +1,79 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import html
 import os
 from pathlib import Path
 import subprocess
 import sys
-import re
 
 if __package__ in {None, ""}:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    script_dir = Path(__file__).resolve().parent
+    repo_root = script_dir.parents[0]
+    sys.path.insert(0, str(script_dir))
+    sys.path.insert(0, str(repo_root))
 
-from skill_arbiter.inventory import build_inventory_snapshot
+from generate_vscode_codex_skill_matrix import render_matrix as render_vscode_matrix
+from skill_arbiter.inventory import _read_skill_frontmatter, build_inventory_snapshot
 from skill_arbiter.paths import REPO_ROOT
 
 PUBLIC_CATALOG_ADVISOR_NOTE = "_Live local advisor note omitted from public-shape catalog._"
-FRONTMATTER_RE = re.compile(r"(?s)^---\n(.*?)\n---\n?")
+_MARKDOWN_SPECIAL_CHARS = "\\`*_{}[]()#+!"
 
 
 def _md_cell(value: object, *, fallback: str = "-") -> str:
     text = str(value or "").strip()
     if not text:
         return fallback
-    return text.replace("|", "\\|").replace("\n", " ")
+    text = " ".join(text.replace("\r", " ").replace("\n", " ").split())
+    text = html.escape(text, quote=False).replace("`", "&#96;")
+    text = text.replace("|", "\\|")
+    for char in _MARKDOWN_SPECIAL_CHARS:
+        text = text.replace(char, "\\" + char)
+    return text
 
 
-def _read_skill_frontmatter(skill_path: Path) -> dict[str, str]:
-    if not skill_path.is_file():
-        return {}
-    text = skill_path.read_text(encoding="utf-8", errors="ignore")
-    match = FRONTMATTER_RE.match(text)
-    if not match:
-        return {}
-    metadata: dict[str, str] = {}
-    for raw_line in match.group(1).splitlines():
-        line = raw_line.strip()
-        if not line or ":" not in raw_line:
-            continue
-        key, value = raw_line.split(":", 1)
-        metadata[key.strip()] = value.strip().strip('"').strip("'")
-    return metadata
+def _md_code(value: object, *, fallback: str = "-") -> str:
+    return f"`{_md_cell(value, fallback=fallback)}`"
 
 
 def _repo_skill_paths(repo_root: Path) -> list[Path]:
-    result = subprocess.run(
+    discovered_paths = [repo_root / "SKILL.md"]
+    discovered_paths.extend(sorted((repo_root / "skill-candidates").glob("*/SKILL.md")))
+    git_result = subprocess.run(
         ["git", "-C", str(repo_root), "ls-files", "SKILL.md", "skill-candidates/*/SKILL.md"],
         capture_output=True,
         text=True,
         check=False,
     )
-    if result.returncode != 0:
-        error_text = str(getattr(result, "stderr", "") or "").strip()
-        raise RuntimeError(
-            "git ls-files failed while building the public skill catalog; "
-            "refusing to scan untracked skills. "
-            + (error_text if error_text else "Run the generator from a tracked git worktree.")
-        )
-    return [repo_root / line.strip() for line in result.stdout.splitlines() if line.strip()]
-
-
-def _catalog_metadata(metadata: dict[str, str]) -> dict[str, str]:
-    author = str(metadata.get("author") or "").strip()
-    canonical_source = str(metadata.get("canonical_source") or "").strip()
-    if not author or not canonical_source:
-        return {
-            "description": "",
-            "author": "",
-            "canonical_source": "",
-        }
-    return {
-        "description": str(metadata.get("description") or "").strip(),
-        "author": author,
-        "canonical_source": canonical_source,
-    }
+    paths: set[Path] = {path for path in discovered_paths if path.is_file()}
+    if git_result.returncode == 0:
+        paths.update(repo_root / line.strip() for line in git_result.stdout.splitlines() if line.strip())
+    return sorted(
+        [path for path in paths if path.is_file()],
+        key=lambda path: path.relative_to(repo_root).as_posix(),
+    )
 
 
 def collect_repo_skill_index(repo_root: Path) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     for skill_path in _repo_skill_paths(repo_root):
-        metadata = _read_skill_frontmatter(skill_path)
-        catalog_metadata = _catalog_metadata(metadata)
+        skill_dir = skill_path.parent
+        metadata = _read_skill_frontmatter(skill_dir)
         rel_path = skill_path.relative_to(repo_root).as_posix()
         if rel_path == "SKILL.md":
             scope = "repo_root"
-            skill_name = str(metadata.get("name") or "skill-arbiter")
+            skill_name = str(metadata.get("name") or repo_root.name)
         else:
             scope = "skill_candidate"
-            skill_name = skill_path.parent.name
+            skill_name = skill_dir.name
         entries.append(
             {
                 "name": skill_name,
                 "scope": scope,
-                "description": catalog_metadata["description"],
-                "author": catalog_metadata["author"],
-                "canonical_source": catalog_metadata["canonical_source"],
+                "description": str(metadata.get("description") or ""),
+                "author": str(metadata.get("author") or ""),
+                "canonical_source": str(metadata.get("canonical_source") or ""),
                 "path": rel_path,
             }
         )
@@ -118,10 +99,10 @@ def render_repo_catalog(*, repo_root: Path, generated_at: str) -> str:
         "",
         "## Discovery Notes",
         "",
-        "- `skill-catalog.md` is the intentional repo-owned discovery index.",
+        "- Each canonical `SKILL.md` carries author and canonical-source metadata in front matter.",
+        "- `skill_candidate` is an authoring/source scope, not an assertion that the skill is uninstalled or unadmitted; live deployment/admission truth comes from the parity inventory.",
+        "- `skill-catalog.md` is the intentional discovery index.",
         "- `references/skill-catalog.md` remains the deeper inventory and governance view.",
-        "- Catalog metadata is emitted only when a skill declares explicit `author` and `canonical_source` frontmatter.",
-        "- Rows without explicit provenance metadata stay blank instead of inventing attribution or copying noisy descriptions.",
         "",
         "## Repo Skills",
         "",
@@ -130,13 +111,13 @@ def render_repo_catalog(*, repo_root: Path, generated_at: str) -> str:
     ]
     for row in entries:
         lines.append(
-            "| `{name}` | `{scope}` | {description} | {author} | {canonical_source} | `{path}` |".format(
-                name=_md_cell(row["name"]),
-                scope=_md_cell(row["scope"]),
+            "| {name} | {scope} | {description} | {author} | {canonical_source} | `{path}` |".format(
+                name=_md_code(row["name"]),
+                scope=_md_code(row["scope"]),
                 description=_md_cell(row["description"]),
                 author=_md_cell(row["author"]),
                 canonical_source=_md_cell(row["canonical_source"]),
-                path=row["path"],
+                path=_md_cell(row["path"]),
             )
         )
     return "\n".join(lines) + "\n"
@@ -182,26 +163,35 @@ def render_catalog(payload: dict[str, object]) -> str:
     ]
     for row in interop_sources:
         lines.append(
-            "| `{source_id}` | `{compatibility_surface}` | `{local_presence}` | {notes} |".format(
-                source_id=row.get("source_id", ""),
-                compatibility_surface=row.get("compatibility_surface", ""),
-                local_presence=row.get("local_presence", ""),
-                notes=", ".join(str(item) for item in row.get("notes", [])),
+            "| {source_id} | {compatibility_surface} | {local_presence} | {notes} |".format(
+                source_id=_md_code(row.get("source_id", "")),
+                compatibility_surface=_md_code(row.get("compatibility_surface", "")),
+                local_presence=_md_code(row.get("local_presence", "")),
+                notes=_md_cell(", ".join(str(item) for item in row.get("notes", []))),
             )
         )
     lines.extend(
         [
             "",
-        "## Current Sources",
-        "",
+            "## Current Sources",
+            "",
+            "Source-level `recommended_action` values describe intake posture for whole upstream/source buckets.",
+            "They do not override the legitimacy state already assigned to installed skills in the matrix below.",
+            "",
         "| Source | Type | Origin | Version | Presence | Risk | Action |",
         "| --- | --- | --- | --- | --- | --- | --- |",
         ]
     )
     for row in sources:
         lines.append(
-            "| `{source_id}` | `{source_type}` | `{origin}` | `{version_or_commit}` | `{local_presence}` | `{risk_class}` | `{recommended_action}` |".format(
-                **row
+            "| {source_id} | {source_type} | {origin} | {version_or_commit} | {local_presence} | {risk_class} | {recommended_action} |".format(
+                source_id=_md_code(row.get("source_id", "")),
+                source_type=_md_code(row.get("source_type", "")),
+                origin=_md_code(row.get("origin", "")),
+                version_or_commit=_md_code(row.get("version_or_commit", "")),
+                local_presence=_md_code(row.get("local_presence", "")),
+                risk_class=_md_code(row.get("risk_class", "")),
+                recommended_action=_md_code(row.get("recommended_action", "")),
             )
         )
     if recent_work:
@@ -210,7 +200,7 @@ def render_catalog(payload: dict[str, object]) -> str:
                 "",
                 "## Recent-Work Skills",
                 "",
-                ", ".join(f"`{name}`" for name in recent_work),
+                ", ".join(_md_code(name) for name in recent_work),
             ]
         )
     lines.extend(
@@ -218,14 +208,26 @@ def render_catalog(payload: dict[str, object]) -> str:
             "",
             "## Current Skill Matrix",
             "",
-            "| Skill | Source Type | Ownership | Legitimacy | Presence | Drift | Risk | Action |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- |",
+            "| Skill | Source Type | Ownership | Legitimacy | Presence | Drift | Risk | Action | Author | Canonical Source |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
     )
     for row in skills:
+        render_row = dict(row)
+        render_row["author"] = _md_cell(row.get("author"))
+        render_row["canonical_source"] = _md_cell(row.get("canonical_source"))
         lines.append(
-            "| `{name}` | `{source_type}` | `{ownership}` | `{legitimacy_status}` | `{local_presence}` | `{drift_state}` | `{risk_class}` | `{recommended_action}` |".format(
-                **row
+            "| {name} | {source_type} | {ownership} | {legitimacy_status} | {local_presence} | {drift_state} | {risk_class} | {recommended_action} | {author} | {canonical_source} |".format(
+                name=_md_code(row.get("name", "")),
+                source_type=_md_code(row.get("source_type", "")),
+                ownership=_md_code(row.get("ownership", "")),
+                legitimacy_status=_md_code(row.get("legitimacy_status", "")),
+                local_presence=_md_code(row.get("local_presence", "")),
+                drift_state=_md_code(row.get("drift_state", "")),
+                risk_class=_md_code(row.get("risk_class", "")),
+                recommended_action=_md_code(row.get("recommended_action", "")),
+                author=render_row["author"],
+                canonical_source=render_row["canonical_source"],
             )
         )
     if incidents:
@@ -239,21 +241,33 @@ def render_catalog(payload: dict[str, object]) -> str:
             ]
         )
         for row in incidents:
-            lines.append("| `{severity}` | `{subject}` | `{ownership}` | `{legitimacy_status}` | {summary} |".format(**row))
+            lines.append(
+                "| {severity} | {subject} | {ownership} | {legitimacy_status} | {summary} |".format(
+                    severity=_md_code(row.get("severity", "")),
+                    subject=_md_code(row.get("subject", "")),
+                    ownership=_md_code(row.get("ownership", "")),
+                    legitimacy_status=_md_code(row.get("legitimacy_status", "")),
+                    summary=_md_cell(row.get("summary", "")),
+                )
+            )
     return "\n".join(lines) + "\n"
 
 
 def main() -> int:
     payload = build_inventory_snapshot()
+    output = render_catalog(payload)
     generated_at = os.environ.get("SKILL_CATALOG_GENERATED_AT") or str(payload.get("generated_at", ""))
-    (REPO_ROOT / "skill-catalog.md").write_text(
-        render_repo_catalog(repo_root=REPO_ROOT, generated_at=generated_at),
-        encoding="utf-8",
-    )
-    (REPO_ROOT / "references" / "skill-catalog.md").write_text(
-        render_catalog(payload),
-        encoding="utf-8",
-    )
+    repo_catalog_output = render_repo_catalog(repo_root=REPO_ROOT, generated_at=generated_at)
+    references_root = REPO_ROOT / "references"
+    repo_catalog_target = REPO_ROOT / "skill-catalog.md"
+    catalog_target = references_root / "skill-catalog.md"
+    matrix_target = references_root / "vscode-codex-skill-update-matrix.md"
+    repo_catalog_target.write_text(repo_catalog_output, encoding="utf-8")
+    catalog_target.write_text(output, encoding="utf-8")
+    # Keep both inventory-facing views in lockstep so repo-owned docs do not drift.
+    matrix_payload = dict(payload)
+    matrix_payload["generated_at"] = generated_at
+    matrix_target.write_text(render_vscode_matrix(matrix_payload), encoding="utf-8")
     return 0
 
 

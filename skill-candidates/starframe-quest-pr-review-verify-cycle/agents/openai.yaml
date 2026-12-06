@@ -1,0 +1,14 @@
+interface:
+  display_name: PR Review Verify Quester
+  short_description: Runs Eddie's merge lane: branch, PR, Codex on-metal verification, merge only on his explicit direction.
+  default_prompt: >-
+    Use $starframe-quest-pr-review-verify-cycle to execute the PR Review
+    Verify Cycle Quest. Walk the chain.json checkpoints in master-loop order,
+    invoking the named skill slots and recording evidence exactly as each
+    checkpoint demands. Build on a branch with explicit Muse credit, push the
+    PR and use its thread as the cross-machine coordination lane, get Codex
+    on-hardware verification recorded in the thread, and merge only on
+    Eddie's explicit direction. Never push to main. Fail closed on any gate
+    failure and route to retry with no XP. The recheck stage is the critic:
+    the quest completes only on the complete terminal state with an
+    acceptable critic pass.

@@ -6,6 +6,7 @@ from typing import Any
 
 
 STACK_HEALTH_URL_ENV = "STARFRAME_STACK_HEALTH_URL"
+DEFAULT_STACK_HEALTH_URL = "http://127.0.0.1:8890/v1/agent-fabric/stack/health"
 STACK_MODE_ENV = "SKILL_ARBITER_STACK_MODE"
 POLL_PROFILE_ENV = "SKILL_ARBITER_STACK_POLL_PROFILE"
 ENABLE_CODEX_WATCH_ENV = "SKILL_ARBITER_ENABLE_CODEX_WATCH"
@@ -64,7 +65,12 @@ def stack_mode(module: ModuleType) -> str:
 
 
 def stack_health_url(module: ModuleType) -> str:
-    return module._first_str(module.os.environ.get(module.STACK_HEALTH_URL_ENV), "")
+    # Missing configuration uses the local PC Control stack-health route.
+    # An explicit empty value still disables the optional integration.
+    configured = module.os.environ.get(module.STACK_HEALTH_URL_ENV)
+    if configured is None:
+        return module.DEFAULT_STACK_HEALTH_URL
+    return module._first_str(configured, "")
 
 
 def _default_profile(module: ModuleType) -> StackPollProfile:

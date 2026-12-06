@@ -126,6 +126,36 @@ def _load_vscode_codex_baseline_additions() -> tuple[set[str], set[str]]:
     return additions, system_additions
 
 
+def _load_local_skill_provenance_overrides() -> dict[str, dict[str, str]]:
+    """Load narrow operator-owned provenance repairs for installed local skills.
+
+    This is intentionally a small, explicit registry.  It does not suppress
+    finding codes or third-party attribution; it only prevents an approved
+    locally maintained skill from being relabelled as an unowned hostile import
+    because its text shares a signature with an external tool.
+    """
+    path = REPO_ROOT / "references" / "local-skill-provenance-overrides.json"
+    if not path.is_file():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    raw_skills = payload.get("skills") if isinstance(payload, dict) else None
+    if not isinstance(raw_skills, dict):
+        return {}
+    overrides: dict[str, dict[str, str]] = {}
+    for name, raw in raw_skills.items():
+        if not isinstance(name, str) or not isinstance(raw, dict):
+            continue
+        ownership = str(raw.get("ownership") or "").strip()
+        reason = str(raw.get("reason") or "").strip()
+        if ownership != "operator_owned" or not reason:
+            continue
+        overrides[name] = {"ownership": ownership, "reason": reason}
+    return overrides
+
+
 def _parse_third_party_skill_attribution() -> dict[str, dict[str, str]]:
     path = REPO_ROOT / "references" / "third-party-skill-attribution.md"
     if not path.is_file():

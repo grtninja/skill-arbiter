@@ -1,0 +1,14 @@
+interface:
+  display_name: GPU Foundry Characterizer
+  short_description: Characterizes GPUs by stable identity through benchmarks, golden-sample evidence, and controlled tuning with rollback.
+  default_prompt: >-
+    Use $starframe-quest-gpu-foundry-characterization to execute the GPU
+    Foundry Characterization Quest. Walk the chain.json checkpoints in
+    master-loop order, invoking the named skill slots and recording evidence
+    exactly as each checkpoint demands. Enumerate GPUs by stable identity,
+    inventory controls read-only, benchmark real local inference workloads,
+    mint the deterministic golden-sample evidence report, and tune only under
+    three-part operator authorization with restoration receipts. Fail closed
+    on any gate failure and route to retry with no XP. The recheck stage is
+    the critic: the quest completes only on the complete terminal state with
+    an acceptable critic pass.

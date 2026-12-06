@@ -5,6 +5,330 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Fail closed when a skill request-neutering audit receives a non-directory
+  root or cannot inspect its root, nested paths, or selected text files instead
+  of reporting a clean zero-file scan.
+- Add a first-class Paradox Conflict Resolver that treats the newest explicit owner instruction as the active task semantic authority, isolates stale/contradictory claim cores, rejects superseded active state, and detects mutually exclusive, missing-requirement, self-negating, and transitive requirement conflicts before normal implementation continues.
+- Prevent regenerated skill-census receipts or overlapping same-machine
+  coverage from double-counting historical capability evidence. Equivalent
+  evidence is idempotent across receipt IDs, adjacent windows remain
+  composable, and ambiguous overlaps are excluded with an explicit analytics
+  reconciliation record.
+- Make native detached NullClaw startup durable and owner-bound: persist the
+  launching task, PID, creation time, executable/script fingerprints, launch
+  specification, and endpoint; reconcile exact leases after supervisor
+  restart; reject PID reuse or ambiguous ownership; and on startup timeout
+  terminate only the verified owned tree, wait for exit, verify listener
+  release, and persist a cleanup receipt.
+- Require every agentic skill, plugin, tool, MCP, worker, automation, launcher,
+  and supervisor child to carry a finite or renewable shelf life and a closed
+  stop-or-immediate-handoff chain. The NullClaw child now self-expires on lease
+  loss or maximum lifetime and records its terminal stop reason.
+- Apply the same durable lease, hard shelf, exact process identity, listener
+  release, and terminal receipt rules to the WSL/tmux route; refuse unleased or
+  cross-owner session cleanup rather than killing by session name alone.
+- Materialize the machine lifecycle contract in emitted lease records, bind
+  child renewal to lease/owner/process/script/endpoint identity, contain lease
+  and receipt paths to the private runtime root, reject traversal and symlink
+  aliases, and clean up exact children if readiness persistence fails.
+- Bound local-agent request bodies and socket reads, reject work after lease
+  expiry, close request admission, and prove a bounded active-handler drain
+  before the child records its terminal event.
+- Remove numeric-PID and reusable-tmux-name signaling races by pinning each
+  owned process to a Windows process handle or Linux/WSL pidfd and targeting
+  tmux cleanup through its immutable session ID. If any identity cannot be
+  pinned, cleanup fails closed without partially signaling the tree.
+- Treat Windows process-handle access denial and other identity-open errors
+  as cleanup-incomplete rather than process absence, and never claim a failed
+  tmux launch was reaped when no immutable session ID was captured.
+### Changed
+
+- Bind the private collaborator authority for Penny: add the private access
+  matrix (`config/private_collaborator_access.json`), the detailed private
+  collaborator contract (`docs/PENNY_PRIVATE_COLLABORATOR_CONTRACT.md`), and
+  generic export-safe collaborator contribution rules in the root `AGENTS.md`.
+  Both private files are excluded from public export, with regressions proving
+  the exclusion and that no collaborator identity is embedded in root
+  guidance. The export-control skill now gates on collaborator-identity and
+  authorization-metadata leakage, and the SkillHub alignment generator falls
+  back to the repository-owned third-party intake candidate when the skill is
+  not installed globally.
+
+## [0.2.66] - 2026-10-20
+
+### Changed
+
+- Align repository-owned private capability issuance fixtures with the active lease expiry contract.
+- Cover UTC formats, exact expiry boundaries, conditional active/preview schema validation, and rejection before adjudicated usage or audit writes.
+- Document current issuance/adjudication expiry enforcement and separate owning-runtime pre-execution acceptance.
+
+## [0.2.65] - 2026-10-20
+
+### Changed
+
+- Issue hash-bound capability leases only from matching repository-owned private instances; preserve non-executing inline previews.
+- Bind quest and direct skill-game rewards to persisted adjudicated execution receipts, successful governance and critic acceptance.
+- Preserve shared analytics, neutral optional-report streak behavior and failed-quest evidence; prevent XP overrides from minting rewards or erasing governance penalties.
+- Keep reward regression state isolated from operator analytics and ledgers. Absolute lease-expiry enforcement remains a separate follow-on.
+
+## [0.2.64] - 2026-10-02
+
+### Security
+
+- Bump electron 39.8.6 -> 41.10.7 in apps/nullclaw-desktop, resolving 21
+  Dependabot alerts (19 electron CVEs; 2 extract-zip highs eliminated —
+  electron 41.x replaced extract-zip with @electron-internal/extract-zip).
+
+## [0.2.63] - 2026-10-02
+
+### Changed
+
+- ChatGPT relay: ChatGPT-sourced skill-game docs fixes; fail-closed
+  skill audit roots.
+
+## [0.2.62] - 2026-10-02
+
+### Changed
+
+- On-metal fleet: SoundWave as agent-host gateway; Job Object process
+  ownership fixes.
+
+## [0.2.61] - 2026-10-02
+
+### Changed
+
+- Meta-harness authority consolidation: merge quest chain definitions
+  (33 total chains).
+
+## [0.2.60] - 2026-10-02
+
+### Changed
+
+- Propagate candidate model authority: align skill docs with PAIR topology
+  (40 support-repos plugin pack).
+
+## [0.2.59] - 2026-10-02
+
+### Changed
+
+- Complete the local 4B+ model ecosystem across the fleet: Penny private
+  collaborator authority — private access matrix, export-safe contract,
+  and export-boundary enforcement.
+
+## [0.2.58] - 2026-10-02
+
+### Changed
+
+- Fix shared-host readiness and native Windows credential metadata workflow:
+  target-bound Windows Credential Manager metadata adapter for the narrow,
+  opt-in `MicrosoftAccount/` separator repair (never reads/exports/rotates
+  the credential blob); portable and Windows-native conformance coverage.
+## [0.2.57] - 2026-10-02
+
+### Changed
+
+- Automatically route skills, count the full capability chain, and broker
+  provider login through 1Password. Resolved pyproject version conflict;
+  fixed privacy-gate prose and exact-https contract wording.
+
+## [0.2.56] - 2026-10-02
+
+### Changed
+
+- P0 paradoxical-conflict detection and stale-semantic-state rejection: new
+  `skill_arbiter/paradox.py` authority-ranked claim analyzer,
+  `scripts/detect_paradox_conflicts.py` CLI, opt-in `--fail-on-semantic-conflict`
+  wiring in the admission-parity audit, tests, and full docs lockstep.
+
+## [0.2.55] - 2026-10-02
+
+### Changed
+
+- Harden analytics fingerprints: content-addressed fingerprints (dropped
+  `utc_now()`), dedup on non-empty `event_id` in `read_skill_use_events`,
+  plus a regression test.
+
+## [0.2.54] - 2026-10-02
+
+### Changed
+
+- Harden the contract cache key: fold overlay mtime/size into the key
+  (verified live, no restart needed).
+
+## [0.2.53] - 2026-10-02
+
+### Changed
+
+- Cap the `--preserve-live` size floor at the live baseline, with 2 regression
+  tests.
+
+## [0.2.52] - 2026-10-02
+
+### Changed
+
+- Add the Omni router candidate: automatically route skills, count the full
+  capability chain.
+
+## [0.2.51] - 2026-10-02
+
+### Changed
+
+- Add 24 quest chains: replaced private repo-name literals
+  (<PRIVATE_REPO_A>, <PRIVATE_REPO_B>, <PRIVATE_REPO_C>) with
+  `<PRIVATE_REPO_*>` placeholders after the privacy gate failed.
+
+## [0.2.50] - 2026-10-02
+
+### Changed
+
+- Align chain port claims with the PAIR/LM Studio topology: `:1234` is now
+  documented as the canonical PAIR-proxied model front door (not a direct
+  engine authority), with `:2337` optional/explicitly selected and `:9000`
+  MX3 service-role-only, across the affected skill candidates,
+  `meta_harness_policy.py`, `public_readiness.py`, and tests.
+
+## [0.2.49] - 2026-10-02
+
+### Changed
+
+- Document the model-route-selection residency fail-closed check in the
+  candidate SKILL.md: corrected the script path and rewrote the residency
+  sentence for the #57 merge order — the check is the pair-keyed
+  `(model_id, route)` membership in `dispatch_context.residency.resident_routes`
+  (retired `resident_model_ids` rejected outright), matching #57's selector.
+
+## [0.2.48] - 2026-10-02
+
+### Changed
+
+- Key resident model-route candidates by `(model_id, route)` so fleet identity
+  collisions no longer collapse silently; duplicate catalog entries are
+  rejected before overwrite (regression covers conflicting quant metadata).
+- Bind residency evidence, capacity admission, and capacity leases to the
+  selected route and host context; validate selected route identifiers before
+  tuple lookup.
+- Treat UTC-normalization overflow in host evidence timestamps as invalid
+  evidence (selector returns a blocked route instead of raising).
+- Isolate legacy backward-compat fixture evaluation behind
+  `--test-only-legacy-fixtures`; public `decide()` and the default JSON CLI
+  reject `backward_compat_fixture`.
+### Added
+
+- Add the platform-native Windows 1Password skill path, preserving the existing
+  Unix `tmux` workflow without making `tmux` a Windows dependency.
+- Add a target-bound Windows Credential Manager metadata adapter for the narrow,
+  opt-in `MicrosoftAccount/` separator repair. The adapter never reads,
+  exports, rotates, recreates, or authenticates with the saved credential blob.
+- Add portable and Windows-native conformance coverage for exact target/type and
+  owner binding, preserve-blob writes, idempotency, redacted output, and
+  documented domain-password blob visibility.
+- Add complete-tree upstream arbitration and provenance documentation, including
+  the published/private candidate revision and license distinction.
+
+### Changed
+
+- Align the packaged plugin manifest with the project release.
+- Separate admitted LAN application readiness from same-host model/device probes;
+  failed WinRM or optional unloaded feeders no longer reject healthy applications.
+- Require selected HTTP application health, reject empty/missing requirements,
+  preserve exact probe-host metadata, and validate the installed-layout CLI.
+- Bundle the complete repo-owned accounting helper so installed local-compute
+  works outside the authoring checkout, and honor `--no-require-vscode` without
+  launching a disabled editor probe.
+- Preserve complete storage/local-compute skill trees while deriving paths and
+  hardware roles from the current host profile, not another workstation's drives.
+- Correct the governing root validator and auditor guidance so a valid named
+  host profile is accepted without waiving unqualified wrong-root detection.
+- Preserve existing trusted-LAN consumers without new credentials, stock-model
+  substitutions, LM Studio LAN changes, or coordinator-posting-as-delivery claims.
+- Bind Windows credential metadata writes to an independently supplied intended
+  owner identifier and synchronize provider discovery with the native workflow.
+  No credentials, accounts, services, task settings, or firewall state are changed
+  by installing this release.
+
+### Skill progression
+
+- New Skill Unlocked: 1password native Windows metadata workflow.
+- 1password Leveled up to 2 (native workflow and independent owner binding).
+- New Skill Unlocked: Cybertron shared-host capability validation.
+- local-compute-usage Leveled up to 2 (installed runtime and admitted LAN consumers).
+- cybertron-fabric-host-ops Leveled up to 2 (capability-specific host checks).
+- hard-drive-load-balancing Leveled up to 2 (complete host-profile-aware workflow).
+
+## [0.2.47] - 2026-10-01
+
+### Changed
+
+- Add the `private-repo-contributor` skill candidate: explicitly requested,
+  bounded contribution work in private repositories with review/contribution
+  mode selection, exact-repository permission verification, matching the
+  GitHub integration or local Git tooling to its actual authentication state,
+  and cross-machine coordination rules. The candidate and admission-queue
+  files are excluded from public export; the skill remains unpromoted and
+  uninstalled pending personal-lockdown admission.
+
+## [0.2.46] - 2026-09-30
+
+### Changed
+
+- Remove unused standard-library imports from six skill-candidate files and one
+  test file.
+- Isolate quest-runtime test XP ledgers in temporary per-test files so the
+  test suite does not write to the installed skill ledger.
+- Restore exact-head local publication for the private repository's two
+  required GitHub status contexts after their local validation plans pass.
+
+## [0.2.45] - 2026-08-28
+
+### Changed
+
+- docs: retain affirmative model contract after main reconciliation
+- chore: refresh managed overlay registry for current caches
+- skills: require complete validated remediation paths
+- fix: reconcile lifecycle and affirmative governance contracts
+- Package Skill Arbiter as a governed Codex plugin (#24)
+- Document capability-owned MX3 to LM Studio handoff (#23)
+- feat: harden skill arbiter controlled resume gates (#20)
+- feat: publish core app evidence (#22)
+
+## [0.2.44] - 2026-08-28
+
+### Changed
+
+- docs: adopt affirmative contribution workflow
+- docs(skill): adopt affirmative Qwen checkpoint evaluation contract
+- docs(skill): adopt affirmative defender-first security contract
+- docs(skill): adopt affirmative operator-language refinement
+- docs(skill): adopt complete high-effort skill routing
+- docs(prose): make habit miner affirmative and high-effort
+- docs(skill): replace intent-gate prompting with affirmative exact-deliverable contract
+- docs(skill): replace public export prompting with affirmative release contract
+
+## [0.2.43] - 2026-08-23
+
+### Changed
+
+- Added a validated Codex plugin manifest and focused packaged governance skill while preserving the root repo-operations skill as authoritative.
+
+## [0.2.42] - 2026-08-23
+
+### Changed
+
+- Documented the capability-owned MX3 semantic/perception handoff into operator-selected LM Studio Qwen generation without routing text-only model work through MX3.
+
+## [0.2.41] - 2026-08-22
+
+### Fixed
+
+- make direct LM Studio `:1234` the canonical model authority throughout active governance, keep `:2337` optional and explicitly selected, and prevent MX3 `:9000` from re-entering model routing or fallback policy
+- clarify that Main-Arbiter is a role invariant whose live instance must be proven, so Eddie-authorized private work is not blocked on a fabricated review receipt when no arbiter task is live
+- connect the Skill Arbiter runtime and desktop panel to the loopback PC Control stack-health route by default, preserving explicit endpoint overrides and reporting required-service degradation without importing model or remediation state
+- add a WSL-compatible `ensure_nullclaw_agent.py` helper so Codex lanes can
+  cheaply verify or start the private loopback Skill Arbiter agent on
+  `127.0.0.1:17665`
+- add a Skill Arbiter WSL parity wrapper that summarizes PC-Control's local
+  skills/plugins/MCP/tooling carryover audit without duplicating the repair
+  engine
 - upgrade `apps/nullclaw-desktop` from `electron ^35.7.5` to `^39.8.6` to clear the current Dependabot/Electron advisory set for the local security console
 - make desktop startup attach against a minimal loopback readiness endpoint so transient advisor/runtime probe failures do not immediately close the Electron shell
 - harden local advisor model discovery against loopback connection resets and keep cold-start runtime supervision lighter until the dedicated runtime status lane refreshes
@@ -14,51 +338,238 @@ All notable changes to this project are documented in this file.
 - centralize the hidden Windows subprocess contract in shared runtime/path helpers so startup, release gates, and inventory-side scans reuse one modular no-window implementation
 - split inventory, stack-runtime, and agent-server orchestration behind smaller helper modules while keeping the existing test and API entry points stable
 - restore the modular desktop UI entry script at `apps/nullclaw-desktop/ui/app.js` so the HTML shell still boots through the current module graph
+- require local bearer-token authorization for loopback `POST` mutation routes
+  and route desktop mutations through the Electron main-process bridge so
+  browser-origin requests cannot invoke destructive local APIs
 
 ### Changed
 
+- add a bounded, redacted reachable-Git-history secret scanner and tests with object, finding, subprocess, and wall-time limits
+- add the private `storage-runaway-remediation` candidate and admission record for evidence-backed local-AI write-amplification incidents
+- backport the accepted public incident-reporting and repeated-compaction evidence set, including its hash-bound SVG, into the canonical private source
+- expand the private export denylist for workstation topology, private continuity, persona, and adult/media governance candidates
 - split the desktop UI into explicit entry, runtime, DOM, polling, runtime-view, and inventory-view modules so the shell no longer depends on a single monolithic `app.js`
 - break inventory and collaboration runtime code into smaller helper modules so meta-harness policy, source/baseline attribution, and collaboration evidence handling stay modular and easier to validate
+- add governed capability-pack schemas/templates and a typed dry-run composition layer above individual skills, including fail-closed task narrowing, deterministic policy/skill-lock hashes, catalog/evaluation routes, and preview-only capability leases
 
-## [0.2.28] - 2026-08-28
+## [0.2.40] - 2026-07-03
+
+### Changed
+
+- Add controlled-resume Skill Arbiter governance for local compute, operator-intent fidelity, visible workflow completion, source-rights intake, and media/adult-mode provenance candidates.
+- Add request-neutering and local-compute blocker audits so skill admission fails closed on capability-reducing or anti-local-compute drift.
+- Add candidate-only WSL skill mirror reconciliation planning and strengthen WSL stack parity reporting without mutating mirrors automatically.
+- Refresh generated skill catalog, vetting report, VS Code/Codex skill matrix, and privacy/public-release gates for the current candidate set.
+
+## [0.2.40] - 2026-08-05
+
+### Changed
+
+- Publish distinct Skill Arbiter core-app identity and atomic startup/refresh
+  checkpoints in the existing console health-refresh path.
+- Record the latest successful LM Studio Qwen handoff, MX3 Tokenlane hardware
+  receipt, and source-validated named multiple-input capability with explicit
+  provenance and no raw model output.
+- Replace the startup error page's dynamic HTML sink with text-only DOM
+  rendering and add focused evidence, route, privacy, and checkpoint tests.
+
+## [0.2.39] - 2026-05-28
+
+### Changed
+
+- Add STARFRAME-local skill candidates for browser automation, TaskFlow, TaskFlow inbox triage, Obsidian vault maintenance, and wiki maintenance with redacted reference provenance and no-launch defaults.
+- Add an include-untracked privacy scan mode so new skill-candidate trees are checked before admission or public-shape export.
+- Add a devcontainer baseline for local Skill Arbiter validation and refresh generated skill catalog, vetting, and VS Code/Codex matrix artifacts.
+- Harden Qwen image ComfyUI request tests so WSL-launched validation passes Windows PowerShell-compatible paths.
+
+## [0.2.38] - 2026-05-18
+
+### Changed
+
+- Add local AI GPU VRAM governor skill
+- feat(skills): refresh catalog governance and local-compute candidates
+- Add explicit outcome semantics to Skill Arbiter records
+- Fix local compute governance sync (#15)
+- Teach local compute GPU throughput weighting (#14)
+- Harden local-only skill orchestration helpers (#13)
+- Harden Codex Security private-first findings (#12)
+- Harden public export and imagegen skill governance (#11)
+
+## [0.2.37] - 2026-05-15
+
+### Changed
+
+- fix(release): accept sanitized repo-root readiness docs
+- fix(skills): satisfy release and privacy gates
+- fix(qwen): fail closed on missing staged references
+- feat(skills): refresh catalog governance and local-compute candidates
+- Add explicit outcome semantics to Skill Arbiter records
+- Fix local compute governance sync (#15)
+- Teach local compute GPU throughput weighting (#14)
+- Harden local-only skill orchestration helpers (#13)
+
+## [0.2.36] - 2026-05-15
+
+### Changed
+
+- fix(skills): satisfy release and privacy gates
+- fix(qwen): fail closed on missing staged references
+- feat(skills): refresh catalog governance and local-compute candidates
+- Add explicit outcome semantics to Skill Arbiter records
+- Fix local compute governance sync (#15)
+- Teach local compute GPU throughput weighting (#14)
+- Harden local-only skill orchestration helpers (#13)
+- Harden Codex Security private-first findings (#12)
+
+## [0.2.35] - 2026-05-15
+
+### Changed
+
+- fix(qwen): fail closed on missing staged references
+- feat(skills): refresh catalog governance and local-compute candidates
+- Add explicit outcome semantics to Skill Arbiter records
+- Fix local compute governance sync (#15)
+- Teach local compute GPU throughput weighting (#14)
+- Harden local-only skill orchestration helpers (#13)
+- Harden Codex Security private-first findings (#12)
+- Harden public export and imagegen skill governance (#11)
+
+## [0.2.34] - 2026-05-12
+
+### Changed
+
+- Add explicit outcome semantics for quest and collaboration record responses so local agents can distinguish submitted API writes from successful, partial, blocked, or failed delivery.
+
+## [0.2.33] - 2026-05-07
+
+### Changed
+
+- Fix local compute governance sync
+- Teach local compute GPU throughput weighting (#14)
+- Harden local-only skill orchestration helpers (#13)
+- Harden Codex Security private-first findings (#12)
+- Harden public export and imagegen skill governance (#11)
+- Add WSL NullClaw agent parity helpers (#10)
+- Add process policy guard (#9)
+- Codify skill curation feedback loop (#8)
+
+## [0.2.32] - 2026-05-02
 
 ### Fixed
 
-- restore direct LM Studio `:1234/v1` as the model authority after the merged public route guidance regression
-- keep MX3 `:9000` limited to non-model device, DFP, telemetry, RAG, and compatibility support
-- update advisor defaults, meta-harness auditing, public-readiness checks, candidate skills, and regression tests in lockstep
+- keep local-compute probes fail-closed by blocking HTTP redirects and
+  revalidating final probe URLs against the loopback allowlist
+- remove `npx` from the Playwright safety preflight so runtime detection cannot
+  execute repository-local or registry-sourced package code
+- prevent code-gap sweeps from reading untracked symlink targets outside the
+  scanned repository
+- require repo-local prompt files and loopback bridge URLs for local bridge and
+  Comfy orchestrator helpers before any HTTP request is issued
 
-## [0.2.27] - 2026-08-28
-
-### Changed
-
-- historical route guidance correction: the prior `:9000`/`:2337` authority wording is superseded; direct LM Studio `:1234` is the model authority, `:2337` is explicit hosted selection, and `:9000` is support-only
-- replace PowerShell-incompatible wildcard Python compilation guidance with bounded file enumeration and preserve complete task-chain wording in governed skill guidance
-
-
-## [0.2.26] - 2026-05-15
+## [0.2.31] - 2026-05-01
 
 ### Changed
 
-- Harden repo-family, mass-index, and cross-repo radar helpers against unsafe repo names, artifact path escapes, symlink pivots, and inherited Git execution hooks.
-- Tighten loopback CORS, advisor inventory, privacy, quarantine, and public-release safeguards with regression coverage for Codex Security hardening surfaces.
-- Add public skill catalog metadata (#4)
-- Add repository code owners
-- Level up white-hat for GitHub and supply-chain hardening
-- Add white-hat skill and refresh catalog
+- Harden Codex Security private-first findings
+- Finish Codex Security private-first hardening for issue-prompt isolation,
+  Python skill-script intake, and generated Markdown catalog escaping
+- Harden public export and imagegen skill governance (#11)
+- Add WSL NullClaw agent parity helpers (#10)
+- Add process policy guard (#9)
+- Codify skill curation feedback loop (#8)
+- Lock Codex review evidence into private PR skills (#7)
+- feat: expand private skill catalog and admission sync (#6)
+- feat: add public export tooling and desktop continuity skills (#5)
+
+## [0.2.30] - 2026-04-29
+
+### Added
+
+- add the `continue-agent-contract-alignment` candidate skill for keeping
+  Continue local-agent behavior aligned with operator-visible action state and
+  repo-owned evidence lanes
+- add the `penny-reference-locked-imagegen` candidate skill with batch manifest
+  validation, repo-owned runner admission, and protocol notes for reference
+  locked image-generation work
+
+### Changed
+
+- extend the public export approval contract so public PR exports and public
+  Codex review requests require separate explicit approval tokens
+- expand the public export denylist for private-only skill candidates and
+  public-only mirrors that must not leak through the private authoring repo
+- tighten the `openai-image-gen` skill timeout guidance around preserving the
+  active surface and repairing the image lane with evidence instead of broad
+  config churn
+
+## [0.2.29] - 2026-04-29
+
+### Changed
+
+- Add WSL NullClaw agent parity helpers
+- Avoid literal private parity root
+- Use real PC Control parity default
+- Use exact tmux session targets
+
+## [0.2.28] - 2026-04-28
+
+### Fixed
+
+- restore the Windows process-policy guard in the private authoring repo before any public export path can reuse it
+- block local-only private persona artifacts even when they appear outside the normal private package paths
+- make the local operator contract explicit: Eddie's workstation must load `skill-arbiter` from the private repo and public actions require Eddie's exact approval first
+
+### Changed
+
+- Add WSL NullClaw agent parity helpers
+- add process-policy HTTP routes, CLI enforcement, scheduled-task helper, and tests in the private lane
+- add a backend watchdog to the local desktop shell so the visible security console can recover a dropped loopback agent
+- Codify skill curation feedback loop (#8)
+- Lock Codex review evidence into private PR skills (#7)
+- feat: expand private skill catalog and admission sync (#6)
+- feat: add public export tooling and desktop continuity skills (#5)
+- catalog: add codex chat history gap audit candidate (#3)
+- governance: rescue root main state and add private PR preflight skill (#4)
+- feat: harden private skill governance and export workflow (#2)
+
+## [0.2.27] - 2026-04-21
+### Fixed
+
+- refresh immutable and whitelisted live skill installs when approved private candidates already exist so VS Code and Codex no longer keep stale overlays after arbitration
+- keep generated inventory evaluation and public-readiness surfaces aligned with canonical skill metadata and the private root skill catalog
+
+### Changed
+
+- add canonical author and source metadata across governed private skill surfaces and publish the private root `skill-catalog.md` discovery page
+- admit the private skills `openclaw-slash-runtime-parity`, `rollback-regression-triage`, `third-party-pr-radar`, and `skill-mcp-hierarchy`
+- regenerate the private skill catalog, vetting report, SkillHub alignment matrix, and VS Code/Codex skill update matrix after the complete audit pass
+
+## [0.2.26] - 2026-04-17
+
+### Changed
+
+- docs: sanitize private PR preflight skill placeholders
+- rescue: import root governance and PR template edits
+- feat: add public export tooling and desktop continuity skills
+- feat: harden private skill governance and export workflow (#2)
+- Fix private repo CI and codex-config contract gates
+- Bootstrap private-first source repo and white-hat lane
 - Fix external review hygiene self-scan
 - Harden external skill review hygiene
-- Refresh SkillHub alignment ledgers
-- Reconcile repo-owned candidate skills into Codex
 
-## [0.2.25] - 2026-04-21
+## [0.2.25] - 2026-04-11
+
+### Fixed
+
+- keep the VS Code/Codex skill matrix in lockstep with the generated live inventory so cleared watchlist skills no longer linger as stale `third_party_watch` rows
+- clarify source-level intake posture in the generated catalog so upstream bucket `manual_review` rows are not misread as installed-skill admission failures
+- harden third-party contribution handling with private export/readiness gates, CODEOWNERS coverage, and stronger public-shape validation
 
 ### Changed
 
-- add a repo-owned `skill-catalog.md` discovery index alongside `references/skill-catalog.md`
-- add explicit `author` and `canonical_source` metadata to the repo root skill plus `repo-b-hardware-first` and `white-hat`
-- make the public skill-catalog generator fail closed on untracked-skill discovery and omit provenance/description when metadata is not explicitly declared
-- align README, CONTRIBUTING, and SKILL guidance with the root catalog output and add regression coverage for tracked discovery behavior
+- add private ChatGPT Desktop continuity/direct-ops skills, extraction helpers, and validation coverage for local continuity workflows
+- add the private export workflow implementation plus supporting public-readiness tests and docs updates
+- refresh governance-chain docs, quest surfaces, candidate-skill attribution, and trusted third-party skill state across the private repo
 
 ## [0.2.24] - 2026-04-01
 
@@ -66,14 +577,14 @@ All notable changes to this project are documented in this file.
 
 - make public-release readiness fail on untracked publish-surface files so clean checkouts match the audited repo state
 - make release-hygiene inspect open working-tree and untracked release-impacting changes instead of only committed diff against merge-base
-- tighten meta-harness candidate auditing for canonical `G:\GitHub` roots, direct `:1234` model authority, explicit `:2337` hosted selection, and non-model `:9000` support-only wording
+- historical: tightened meta-harness auditing around the then-current `:9000/:2337` lane map; this was superseded by canonical direct LM Studio authority on `:1234`, optional explicit `:2337`, and service-role-only `:9000`
 - lock the public desktop launch contract to shell-free `wscript`/VBS surfaces and treat empty `cmd.exe`/`powershell.exe`/`pwsh.exe` startup flash as a failure
 
 ### Changed
 
 - add `skill_arbiter/meta_harness_policy.py` and wire it into public-readiness plus candidate-skill audit flows
 - align README, AGENTS, CONTRIBUTING, SKILL, scope docs, and PR checklist around the meta-harness rollout, the no-empty-shell startup rule, and the skill-game being part of the app harness
-- update meta-harness-sensitive candidate skills for canonical root, PC Control-first evidence, hosted `:2337` lane authority, direct LM Studio `:1234` model authority, and non-model `:9000` support guidance
+- update meta-harness-sensitive candidate skills for canonical root, PC Control-first evidence, hosted `:2337` lane authority, and LM Studio `:1234` operator-only guidance
 - refresh generated skill catalog and SkillHub alignment artifacts after the curation and publication pass
 ## [0.2.23] - 2026-03-27
 

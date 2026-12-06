@@ -1,5 +1,8 @@
 ---
-name: nano-banana-pro
+name: "nano-banana-pro"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Generate or edit images via Gemini 3 Pro Image (Nano Banana Pro)."
 ---
 
@@ -36,6 +39,17 @@ Notes
 - Use timestamps in filenames: `yyyy-mm-dd-hh-mm-ss-name.png`.
 - The script prints a `MEDIA:` line for OpenClaw to auto-attach on supported chat providers.
 - Do not read the image back; report the saved path only.
+
+## Penny / Client-Enclave Wrapper
+
+When this engine is used for Penny, client, or enclave-bound image work, pair it
+with the governing workflow skill, such as `$penny-reference-locked-imagegen`
+and `$imagegen-disconnect-recovery`.
+
+Record engine provenance, source image manifests, target folder, output
+filename, approval state, and any recovery verdict. Successful generation is not
+approval. Do not use this engine to bypass source-lock, QC, target-folder, or
+promotion rules from the governing workflow skill.
 
 ## Guardrails
 

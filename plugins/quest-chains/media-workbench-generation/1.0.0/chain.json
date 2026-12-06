@@ -1,0 +1,144 @@
+{
+  "chain_id": "media-workbench-generation",
+  "checkpoints": [
+    {
+      "checkpoint_id": "receive-brief",
+      "evidence": "operator prompt and asset intent record, prompt bytes preserved",
+      "label": "Receive the generation brief",
+      "master_loop_stage": "receive_task",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "plan-generation-lane",
+      "evidence": "lane selection (ComfyUI/Krea2/AMUSE), GPU placement, and 16GB lease plan",
+      "label": "Plan the generation lane and placement",
+      "master_loop_stage": "plan",
+      "skill_slots": [
+        "skill-hub",
+        "multitask-orchestrator"
+      ]
+    },
+    {
+      "checkpoint_id": "set-generation-goal",
+      "evidence": "goal record naming the target approved output root and continuity state",
+      "label": "Set the staged-output goal",
+      "master_loop_stage": "set_goal",
+      "skill_slots": [
+        "skill-hub",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "enter-media-workbench",
+      "evidence": "worker readiness proof on the :9040 contract, selected model route and provider identity",
+      "label": "Enter the Media Workbench worker",
+      "master_loop_stage": "entry_skill",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "submit-generation-job",
+      "evidence": "job submission receipt from the :9040 worker with job identity",
+      "label": "Submit the generation job",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-common-sense-engineering",
+        "usage-watcher"
+      ]
+    },
+    {
+      "checkpoint_id": "identity-preserve-check",
+      "evidence": "Krea2 single-subject face-preservation check result against the KREA2_SINGLE_SUBJECT_FACE_PRESERVE contract",
+      "label": "Run single-subject identity preservation check",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "session-logs",
+        "skill-auditor"
+      ]
+    },
+    {
+      "checkpoint_id": "visual-qc-stage",
+      "evidence": "visual QC sheet plus staged output path and hash; fail closed on QC failure",
+      "label": "Visual QC and stage the output",
+      "master_loop_stage": "fail_closed_or_complete",
+      "skill_slots": [
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ]
+    },
+    {
+      "checkpoint_id": "recheck-lineage",
+      "evidence": "critic verdict recorded with evidence",
+      "label": "Recheck lineage and manifests",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "media-workbench-generation-user-acceptance",
+      "label": "Eddie visual acceptance + screenshot captured",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor"
+      ],
+      "evidence": "screenshot captured and Eddie's explicit visual sign-off recorded"
+    },
+    {
+      "checkpoint_id": "continue-loop",
+      "evidence": "loopback decision record to skill-hub with open work carried forward",
+      "label": "Loop back for the next brief",
+      "master_loop_stage": "repeat",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "chain reached the complete terminal state (not fail-closed)",
+    "critic recorded an acceptable pass against every check",
+    "a staged output exists at an approved root with recorded hash",
+    "the visual QC sheet records an explicit accept decision",
+    "the lineage manifest binds prompt bytes, seed, model, provider, settings, and provenance",
+    "the :9040 worker receipt and lane evidence are attached",
+    "any QC failure produced a failed checkpoint, not a staged output",
+    "Eddie's visual acceptance recorded with screenshot evidence captured."
+  ],
+  "label": "Media Workbench Generation Quest",
+  "marketplace": "starframe-local",
+  "master_loop": [
+    "receive_task",
+    "plan",
+    "set_goal",
+    "entry_skill",
+    "chain",
+    "fail_closed_or_complete",
+    "recheck",
+    "repeat"
+  ],
+  "plugin": "quest-chains",
+  "quest_goal": "Take an operator prompt through the local media fabric: submit the job to the :9040 worker (ComfyUI/Krea2/AMUSE lane), run the Krea2 single-subject face-preservation check, and land a visually QC'd, staged still or clip with full lineage evidence. Prompt bytes, seed, model, settings, and provenance stay bound to the output.",
+  "repo": "STARFRAME-Media-Workbench",
+  "schema": "starframe.quest_chain.v1",
+  "version": "1.0.0",
+  "xp_notes": "base + 10 per done checkpoint + 5 per done step; plausibly applicable bonus_rules: new_skill_discovery +60 on first authoring; config_update_level_up +125 if a config change levels up; OVER-SKILL multiplier only if chain exceeds 10 skills XP accrues only on acceptable critic pass AND Eddie's visual acceptance with screenshot. Fail-closed routes to retry with no XP.",
+  "critic": {
+    "checks": [
+      "root cause repaired (or no defect claimed where the quest is a production run)",
+      "tests/evidence captured for every materially affected surface",
+      "docs, configs, manifests, and dependent contracts synchronized",
+      "privacy and export gates passed",
+      "no direct pushes to main; branches and PRs only",
+      "no merges without Eddie's direction",
+      "staged output carries recorded hash at an approved root",
+      "visual QC sheet records an explicit accept decision",
+      "lineage manifest binds prompt bytes, seed, model, provider, settings, asset identity, and provenance",
+      ":9040 worker receipt and lane evidence attached"
+    ],
+    "acceptable_pass": "an acceptable pass is recorded only when the staged output, visual QC accept, lineage manifest, and worker receipt are all present and attributable; any QC or identity failure fails the critic and the chain terminates fail-closed with no XP Critic pass is necessary but not sufficient for visual output — the quest completes on Eddie's visual sign-off with the screenshot captured."
+  }
+}

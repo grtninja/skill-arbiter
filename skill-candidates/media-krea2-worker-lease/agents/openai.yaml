@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Krea2 Worker Lease"
+  short_description: "Route local Krea2/Comfy media jobs through leased idle workers."
+  default_prompt: "Use local worker leases to choose an idle Krea2/Comfy lane, submit one bounded media job, sync outputs, and preserve queue state."

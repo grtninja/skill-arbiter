@@ -1,11 +1,28 @@
 ---
-name: model-usage
-description: Summarize per-model usage cost from local CodexBar cost JSON. Use when you need current-model or all-model cost breakdowns for Codex or Claude usage.
+name: "model-usage"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Summarize local model usage/cost evidence for operator-selected routing; it observes spend and history but never selects or overrides a model."
 ---
 
 # Model Usage
 
-Use this skill to report model-level usage cost from local CodexBar data.
+Use this skill to report model-level usage cost from local CodexBar data. It is an
+observation input to the operator-selection-first routing contract, not a model
+chooser or a cost-based override.
+
+## Routing contract role
+
+- The operator selects hosted remote, one large local model, or a model in a
+  multi-local catalog. This skill records usage evidence for that selection.
+- Never infer that the cheapest, most recent, or most used model should replace
+  the selection.
+- Tag reports with the observed model and period only. Pair it with
+  `local-ai-gpu-vram-governor` for current load/VRAM evidence and
+  `model-route-selection` for the final deterministic route record.
+- During `gaming-safe` or `low-vram`, report the observed cost/history normally;
+  do not recommend loading, unloading, or replacing models.
 
 ## Workflow
 

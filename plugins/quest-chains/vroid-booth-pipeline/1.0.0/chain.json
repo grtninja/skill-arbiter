@@ -1,0 +1,143 @@
+{
+  "chain_id": "vroid-booth-pipeline",
+  "checkpoints": [
+    {
+      "checkpoint_id": "receive-outfit-intent",
+      "evidence": "operator outfit reference/design selection record",
+      "label": "Receive the outfit intent",
+      "master_loop_stage": "receive_task",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "plan-outfit-assembly",
+      "evidence": "inventory of the exact saved .vroid with components and hidden layers; original vs imported donor material separated",
+      "label": "Plan the outfit assembly",
+      "master_loop_stage": "plan",
+      "skill_slots": [
+        "skill-hub",
+        "multitask-orchestrator"
+      ]
+    },
+    {
+      "checkpoint_id": "set-outfit-goal",
+      "evidence": "goal record naming the complete set and its supporting layers",
+      "label": "Set the complete-set goal",
+      "master_loop_stage": "set_goal",
+      "skill_slots": [
+        "skill-hub",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "enter-vroid-mcp",
+      "evidence": "MCP server config and loopback route identity; model already loaded, no hosted fallback",
+      "label": "Enter the VRoid MCP server",
+      "master_loop_stage": "entry_skill",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "assemble-outfit-set",
+      "evidence": "candidate outfit assembly with structural verification report; unproven assets excluded",
+      "label": "Assemble the complete outfit set",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-common-sense-engineering",
+        "session-logs"
+      ]
+    },
+    {
+      "checkpoint_id": "draft-booth-listing",
+      "evidence": "English/Japanese BOOTH product draft, original-asset check, package hashes, upload record",
+      "label": "Draft the BOOTH listing",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-auditor"
+      ]
+    },
+    {
+      "checkpoint_id": "sale-ready-verdict",
+      "evidence": "Eddie's explicit sale-ready product decision; absent that decision the checkpoint is failed",
+      "label": "Hold the sale-ready verdict",
+      "master_loop_stage": "fail_closed_or_complete",
+      "skill_slots": [
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ]
+    },
+    {
+      "checkpoint_id": "recheck-package-lineage",
+      "evidence": "critic verdict recorded with evidence",
+      "label": "Recheck package lineage",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "vroid-booth-pipeline-user-acceptance",
+      "label": "Eddie visual acceptance + screenshot captured",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor"
+      ],
+      "evidence": "screenshot captured and Eddie's explicit visual sign-off recorded"
+    },
+    {
+      "checkpoint_id": "continue-loop",
+      "evidence": "loopback decision record to skill-hub with open work carried forward",
+      "label": "Loop back for the next outfit",
+      "master_loop_stage": "repeat",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "chain reached the complete terminal state (not fail-closed)",
+    "critic recorded an acceptable pass against every check",
+    "the complete outfit set passed structural verification with unproven donor assets excluded",
+    "the BOOTH draft carries original-asset checks and package hashes",
+    "a customer ZIP exists only if Eddie gave the explicit sale-ready decision",
+    "no package was marked sale-ready from unit tests or tool output alone",
+    "accounting reflects actual records only, no invented balances",
+    "Eddie's visual acceptance recorded with screenshot evidence captured."
+  ],
+  "label": "VRoid BOOTH Pipeline Quest",
+  "marketplace": "starframe-local",
+  "master_loop": [
+    "receive_task",
+    "plan",
+    "set_goal",
+    "entry_skill",
+    "chain",
+    "fail_closed_or_complete",
+    "recheck",
+    "repeat"
+  ],
+  "plugin": "quest-chains",
+  "quest_goal": "Take a complete VRoid outfit set from design selection through candidate assembly, structural verification, BOOTH draft, and packaging. The terminal gate is Eddie's explicit sale-ready product decision: no package becomes sale-ready from passing unit tests or a tool response alone.",
+  "repo": "VRoid-Studio-MCP",
+  "schema": "starframe.quest_chain.v1",
+  "version": "1.0.0",
+  "xp_notes": "base + 10 per done checkpoint + 5 per done step; plausibly applicable bonus_rules: new_skill_discovery +60 on first authoring; config_update_level_up +125 if a config change levels up; OVER-SKILL multiplier only if chain exceeds 10 skills XP accrues only on acceptable critic pass AND Eddie's visual acceptance with screenshot. Fail-closed routes to retry with no XP.",
+  "critic": {
+    "checks": [
+      "root cause repaired (or no defect claimed where the quest is a production run)",
+      "tests/evidence captured for every materially affected surface",
+      "docs, configs, manifests, and dependent contracts synchronized",
+      "privacy and export gates passed",
+      "no direct pushes to main; branches and PRs only",
+      "no merges without Eddie's direction",
+      "BOOTH listing live and verified purchasable with original-asset checks and package hashes",
+      "Eddie's explicit sale-ready product decision recorded",
+      "unproven donor assets excluded from the customer ZIP",
+      "accounting reflects actual records only"
+    ],
+    "acceptable_pass": "an acceptable pass is recorded only when the listing is live and verified purchasable and Eddie's sale-ready decision is recorded; a package marked ready on tests or tool output alone fails the critic and the chain terminates fail-closed with no XP Critic pass is necessary but not sufficient for visual output — the quest completes on Eddie's visual sign-off with the screenshot captured."
+  }
+}

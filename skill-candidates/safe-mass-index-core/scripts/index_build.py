@@ -377,11 +377,15 @@ def main() -> int:
         print("error: --max-read-bytes must be >= 0", file=sys.stderr)
         return 2
 
-    repo_root_input = Path(args.repo_root).expanduser()
-    if repo_root_input.is_symlink():
-        print(f"error: repo root cannot be a symlink: {repo_root_input}", file=sys.stderr)
+    raw_repo_root = Path(args.repo_root).expanduser()
+    try:
+        if raw_repo_root.is_symlink():
+            print(f"error: repo root cannot be a symlink: {raw_repo_root}", file=sys.stderr)
+            return 2
+    except OSError as exc:
+        print(f"error: unable to inspect repo root: {raw_repo_root}: {exc}", file=sys.stderr)
         return 2
-    repo_root = repo_root_input.resolve()
+    repo_root = raw_repo_root.resolve()
     if not repo_root.is_dir():
         print(f"error: repo root not found: {repo_root}", file=sys.stderr)
         return 2

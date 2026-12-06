@@ -42,7 +42,7 @@ Provide concise, actionable findings. Cite file paths and line numbers."""
 agent coder:
   model: sonnet
   prompt: """You are an expert software engineer. Write clean, idiomatic code.
-Follow existing patterns in the codebase. No over-engineering."""
+Follow existing patterns in the codebase. Include every implementation and verification step required by the objective; exclude unrelated complexity."""
 
 # Critic agents - continuous quality review
 agent critic:

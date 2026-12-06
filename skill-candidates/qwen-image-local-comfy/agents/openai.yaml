@@ -1,0 +1,4 @@
+interface:
+  display_name: "Qwen Image Local Comfy"
+  short_description: "Qwen Image through local Comfy."
+  default_prompt: "Use the local Qwen Image Comfy route for this STARFRAME image generation or comparison task."

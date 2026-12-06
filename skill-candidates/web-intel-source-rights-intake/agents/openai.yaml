@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Intel Source Rights"
+  short_description: "Classify source rights and crawler boundaries."
+  default_prompt: "Use $web-intel-source-rights-intake to record source_access_class, rights_context, crawler_policy_segmentation, prompt_cache_privacy, and support-only provenance before promoting Web Intel evidence."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PAIR Fleet Engine Admission"
+  short_description: "Admit a host LM Studio engine into the PAIR cluster: identity, engine proof, quant declaration, route registration, headroom."
+  default_prompt: "Use $pair-fleet-engine-admission when a host engine joins the PAIR cluster, is rebuilt, changes quant, or moves port — admission is evidence, not ceremony."

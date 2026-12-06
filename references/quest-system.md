@@ -46,8 +46,20 @@ Meta-Harness implementation work should be treated as quests by default.
 
 Typical Meta-Harness checkpoints:
 
-- authority lanes pinned to `:9000` and `:2337`
+- PAIR-proxied model authority pinned to `:1234` (LM Studio engines on `:1235+` behind it), with `:2337` optional and `:9000` service-role-only
 - bridge capability verified
 - repo-root normalization verified
 - controlled-write or guarded mode confirmed
 - end-state activity visible on the intended surface
+
+## Third-party white-hat rule
+
+Third-party bug hunting and contribution hardening should also be treated as quests by default.
+
+Typical checkpoints:
+
+- open issues and open PRs reviewed before choosing a patch lane
+- touched surface swept for defender-relevant flaws
+- smallest safe proof captured for confirmed findings
+- lightweight contribution prepared without duplicating active maintainer work
+- post-edit white-hat recheck completed before submission or review follow-up

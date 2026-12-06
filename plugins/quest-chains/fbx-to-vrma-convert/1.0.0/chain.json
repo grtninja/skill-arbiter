@@ -1,0 +1,144 @@
+{
+  "chain_id": "fbx-to-vrma-convert",
+  "checkpoints": [
+    {
+      "checkpoint_id": "admit-source",
+      "evidence": "source identity, hash, license and intended-use state, skeleton and animation inventory (SOURCE_ADMITTED)",
+      "label": "Admit the FBX source",
+      "master_loop_stage": "receive_task",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "plan-conversion-profile",
+      "evidence": "accepted conversion profile with retarget mapping, root-motion policy, and timing treatment",
+      "label": "Plan the conversion profile",
+      "master_loop_stage": "plan",
+      "skill_slots": [
+        "skill-hub",
+        "multitask-orchestrator"
+      ]
+    },
+    {
+      "checkpoint_id": "set-conversion-goal",
+      "evidence": "goal record naming the target VRMA 1.0 artifact and intended consumer",
+      "label": "Set the VRMA artifact goal",
+      "master_loop_stage": "set_goal",
+      "skill_slots": [
+        "skill-hub",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "enter-converter",
+      "evidence": "exact converter version and pinned FBX2glTF decoder version evidence recorded",
+      "label": "Enter the converter",
+      "master_loop_stage": "entry_skill",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "decode-fbx",
+      "evidence": "embedded glTF 2.0 GLB intermediate from the pinned proprietary decode step",
+      "label": "Decode the FBX",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-common-sense-engineering",
+        "usage-watcher"
+      ]
+    },
+    {
+      "checkpoint_id": "construct-vrma",
+      "evidence": ".vrma output atomically written with SHA-256 provenance manifest (CONVERTED)",
+      "label": "Construct the VRMA 1.0 container",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "session-logs",
+        "skill-auditor"
+      ]
+    },
+    {
+      "checkpoint_id": "validate-structurally",
+      "evidence": "strict validator pass on the written candidate (STRUCTURALLY_VALID); no auto-promotion recorded",
+      "label": "Validate structurally",
+      "master_loop_stage": "fail_closed_or_complete",
+      "skill_slots": [
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ]
+    },
+    {
+      "checkpoint_id": "recheck-evidence-states",
+      "evidence": "critic verdict recorded with evidence",
+      "label": "Recheck the evidence states",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "fbx-to-vrma-convert-user-acceptance",
+      "label": "Eddie visual acceptance + screenshot captured",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor"
+      ],
+      "evidence": "screenshot captured and Eddie's explicit visual sign-off recorded"
+    },
+    {
+      "checkpoint_id": "continue-loop",
+      "evidence": "loopback decision record to skill-hub with open work carried forward",
+      "label": "Loop back for the next source",
+      "master_loop_stage": "repeat",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "chain reached the complete terminal state (not fail-closed)",
+    "critic recorded an acceptable pass against every check",
+    "the source reached SOURCE_ADMITTED with identity, hash, license, and inventory evidence",
+    "the .vrma output was constructed and atomically written with a SHA-256 provenance manifest",
+    "the strict structural/numeric validator passed the written candidate",
+    "policy admission was recorded before any Unity or runtime consideration",
+    "conversion never auto-promoted Unity verification or runtime acceptance",
+    "Eddie's visual acceptance recorded with screenshot evidence captured."
+  ],
+  "label": "FBX to VRMA Convert Quest",
+  "marketplace": "starframe-local",
+  "master_loop": [
+    "receive_task",
+    "plan",
+    "set_goal",
+    "entry_skill",
+    "chain",
+    "fail_closed_or_complete",
+    "recheck",
+    "repeat"
+  ],
+  "plugin": "quest-chains",
+  "quest_goal": "Convert an admitted Mixamo-style FBX through the pinned proprietary decode step into embedded glTF, then open VRMA 1.0 construction and strict structural/numeric validation. Evidence states stay independent: a structurally valid file is still only a candidate until Unity verification and operator runtime acceptance exist.",
+  "repo": "STARFRAME-FBX-to-VRMA",
+  "schema": "starframe.quest_chain.v1",
+  "version": "1.0.0",
+  "xp_notes": "base + 10 per done checkpoint + 5 per done step; plausibly applicable bonus_rules: new_skill_discovery +60 on first authoring; config_update_level_up +125 if a config change levels up; OVER-SKILL multiplier only if chain exceeds 10 skills XP accrues only on acceptable critic pass AND Eddie's visual acceptance with screenshot. Fail-closed routes to retry with no XP.",
+  "critic": {
+    "checks": [
+      "root cause repaired (or no defect claimed where the quest is a production run)",
+      "tests/evidence captured for every materially affected surface",
+      "docs, configs, manifests, and dependent contracts synchronized",
+      "privacy and export gates passed",
+      "no direct pushes to main; branches and PRs only",
+      "no merges without Eddie's direction",
+      "strict structural/numeric validator passed the exact written candidate",
+      "SHA-256 provenance manifest bound to source identity and hash",
+      "evidence states independent; no auto-promotion to Unity verification or runtime acceptance",
+      "policy admission recorded with license and intended-use state"
+    ],
+    "acceptable_pass": "an acceptable pass is recorded only when the validator passed the written candidate, the provenance manifest is bound, and no stage was auto-promoted; a validator failure fails the critic and the chain terminates fail-closed with no XP Critic pass is necessary but not sufficient for visual output — the quest completes on Eddie's visual sign-off with the screenshot captured."
+  }
+}

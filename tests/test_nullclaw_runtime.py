@@ -24,6 +24,8 @@ def _write_skill(root: Path, name: str, description: str = "demo skill") -> Path
             [
                 "---",
                 f"name: {name}",
+                "author: grtninja",
+                "canonical_source: https://github.com/grtninja/skill-arbiter",
                 f"description: {description}",
                 "---",
                 "",
@@ -36,7 +38,27 @@ def _write_skill(root: Path, name: str, description: str = "demo skill") -> Path
     return skill_dir
 
 
-class InventorySnapshotTests(unittest.TestCase):
+class IsolatedRuntimeStateTestCase(unittest.TestCase):
+    def setUp(self) -> None:
+        state = tempfile.TemporaryDirectory()
+        self.addCleanup(state.cleanup)
+        self.runtime_state_dir = Path(state.name)
+        env_patch = mock.patch.dict(os.environ, {
+            "LOCALAPPDATA": str(self.runtime_state_dir / "Local"),
+            "APPDATA": str(self.runtime_state_dir / "Roaming"),
+        })
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+        from scripts import skill_game
+        from skill_arbiter import skill_game_runtime
+
+        for module in (skill_game, skill_game_runtime):
+            ledger_patch = mock.patch.object(module, "DEFAULT_LEDGER", self.runtime_state_dir / "skill-game-ledger.json")
+            ledger_patch.start()
+            self.addCleanup(ledger_patch.stop)
+
+
+class InventorySnapshotTests(IsolatedRuntimeStateTestCase):
     def test_recent_work_skill_names_reads_radar_payloads_and_commits(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -97,16 +119,19 @@ class InventorySnapshotTests(unittest.TestCase):
             self.assertEqual(rows["alpha"]["origin"], "openai_builtin")
             self.assertEqual(rows["alpha"]["ownership"], "official_builtin")
             self.assertEqual(rows["alpha"]["legitimacy_status"], "official_trusted")
+            self.assertEqual(rows["alpha"]["author"], "grtninja")
+            self.assertEqual(rows["alpha"]["canonical_source"], "https://github.com/grtninja/skill-arbiter")
             self.assertEqual(rows["beta"]["source_type"], "overlay_candidate")
             self.assertEqual(rows["beta"]["ownership"], "repo_owned_candidate")
             self.assertEqual(rows["beta"]["legitimacy_status"], "owned_trusted")
+            self.assertEqual(rows["beta"]["author"], "grtninja")
             self.assertIn("recent_work_relevant", rows["beta"]["notes"])
             self.assertEqual(rows["gamma"]["source_type"], "openai_builtin_baseline")
             self.assertEqual(rows["gamma"]["drift_state"], "missing_local_builtin")
             self.assertIn("legitimacy_summary", payload)
             self.assertTrue(cache_path.is_file())
 
-    def test_official_builtin_skill_is_trusted_by_baseline_policy(self) -> None:
+    def test_official_builtin_signature_is_sensitive_not_hostile(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             skills_root = root / "skills"
@@ -132,8 +157,9 @@ class InventorySnapshotTests(unittest.TestCase):
 
             row = next(item for item in payload["skills"] if item["name"] == "cloudflare-deploy")
             self.assertEqual(row["ownership"], "official_builtin")
-            self.assertEqual(row["legitimacy_status"], "official_trusted")
-            self.assertEqual(row["risk_class"], "low")
+            self.assertEqual(row["legitimacy_status"], "official_sensitive")
+            self.assertEqual(row["risk_class"], "high")
+            self.assertEqual(row["recommended_action"], "review")
             self.assertEqual(payload["legitimacy_summary"]["blocked_hostile"], 0)
 
     def test_vscode_baseline_addition_does_not_claim_official_ownership_for_local_collision(self) -> None:
@@ -204,7 +230,7 @@ class InventorySnapshotTests(unittest.TestCase):
         self.assertEqual(row["legitimacy_status"], "owned_trusted")
         self.assertEqual(row["recommended_action"], "keep")
 
-    def test_rejected_third_party_attribution_overrides_vscode_baseline_addition(self) -> None:
+    def test_vscode_provenance_shadows_rejected_third_party_attribution_but_keeps_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             skills_root = root / "skills"
@@ -247,14 +273,65 @@ class InventorySnapshotTests(unittest.TestCase):
                                                         payload = build_inventory_snapshot(skills_root=skills_root, candidate_root=candidate_root)
 
         row = next(item for item in payload["skills"] if item["name"] == "canvas")
-        self.assertEqual(row["origin"], "third_party_openclaw")
-        self.assertEqual(row["ownership"], "third_party_imported")
-        self.assertEqual(row["legitimacy_status"], "blocked_hostile")
-        self.assertEqual(row["risk_class"], "critical")
-        self.assertEqual(row["recommended_action"], "quarantine")
+        self.assertEqual(row["origin"], "vscode_codex_baseline_addition")
+        self.assertEqual(row["ownership"], "baseline_addition")
+        self.assertEqual(row["legitimacy_status"], "official_sensitive")
+        self.assertEqual(row["risk_class"], "high")
+        self.assertEqual(row["recommended_action"], "review")
         self.assertIn("vscode_codex_baseline_addition", row["notes"])
-        self.assertIn("third_party_intake:reject", row["notes"])
+        self.assertIn("third_party_source_retained:openclaw", row["notes"])
+        self.assertIn("third_party_intake_shadowed:reject", row["notes"])
         self.assertEqual(payload["incident_count"], 1)
+
+    def test_operator_owned_local_skill_is_sensitive_not_quarantined(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skills_root = root / "skills"
+            candidate_root = root / "skill-candidates"
+            refs = root / "references"
+            cache_path = root / "inventory.json"
+            skills_root.mkdir()
+            candidate_root.mkdir()
+            refs.mkdir()
+            (refs / "local-skill-provenance-overrides.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "skills": {
+                            "gstack": {
+                                "ownership": "operator_owned",
+                                "reason": "direct local operator provenance",
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            _write_skill(skills_root, "gstack", "installed local skill with reviewable tool references")
+
+            with mock.patch("skill_arbiter.inventory.REPO_ROOT", root):
+                with mock.patch("skill_arbiter.inventory.fetch_openai_baseline", return_value={"top_level": [], "system": [], "sha": "abc123", "status": "online"}):
+                    with mock.patch("skill_arbiter.inventory._parse_third_party_sources", return_value=[]):
+                        with mock.patch("skill_arbiter.inventory._parse_threat_matrix_sources", return_value=[]):
+                            with mock.patch("skill_arbiter.inventory.scan_interop_sources", return_value=[]):
+                                with mock.patch("skill_arbiter.inventory._recent_work_skill_names", return_value=set()):
+                                    with mock.patch("skill_arbiter.inventory.request_local_advice", return_value="Use the local Qwen lane."):
+                                        with mock.patch("skill_arbiter.inventory.inventory_cache_path", return_value=cache_path):
+                                            with mock.patch("skill_arbiter.inventory.host_id", return_value="host1234"):
+                                                with mock.patch(
+                                                    "skill_arbiter.inventory._evaluate_skill_dir",
+                                                    return_value=("critical", ["curl_pipe_shell"], [{"code": "curl_pipe_shell", "title": "curl piped to shell"}]),
+                                                ):
+                                                    payload = build_inventory_snapshot(skills_root=skills_root, candidate_root=candidate_root)
+
+        row = next(item for item in payload["skills"] if item["name"] == "gstack")
+        self.assertEqual(row["origin"], "operator_curated_local")
+        self.assertEqual(row["ownership"], "operator_owned")
+        self.assertEqual(row["legitimacy_status"], "owned_sensitive")
+        self.assertEqual(row["risk_class"], "high")
+        self.assertEqual(row["recommended_action"], "review")
+        self.assertEqual(row["finding_codes"], ["curl_pipe_shell"])
+        self.assertEqual(payload["legitimacy_summary"]["blocked_hostile"], 0)
 
     def test_third_party_attribution_keeps_imported_skill_trusted_but_provenance_tracked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -466,8 +543,9 @@ class InventorySnapshotTests(unittest.TestCase):
 
             row = next(item for item in payload["skills"] if item["name"] == "clawhub")
             self.assertEqual(row["source_type"], "overlay_candidate")
-            self.assertEqual(row["legitimacy_status"], "owned_trusted")
-            self.assertEqual(row["risk_class"], "low")
+            self.assertEqual(row["legitimacy_status"], "owned_sensitive")
+            self.assertEqual(row["risk_class"], "high")
+            self.assertEqual(row["recommended_action"], "review")
             self.assertEqual(payload["incident_count"], 0)
 
     def test_rejected_third_party_candidate_is_kept_out_of_active_inventory(self) -> None:
@@ -548,7 +626,13 @@ class InventorySnapshotTests(unittest.TestCase):
         self.assertEqual(payload["incident_count"], 0)
 
 
-class AgentServerTests(unittest.TestCase):
+class AgentServerTests(IsolatedRuntimeStateTestCase):
+    def test_default_runtime_state_paths_are_fixture_owned(self) -> None:
+        from skill_arbiter.paths import accepted_risk_path, analytics_ledger_path, audit_log_path, inventory_cache_path, public_readiness_cache_path
+
+        for target in (accepted_risk_path(), analytics_ledger_path(), audit_log_path(), inventory_cache_path(), public_readiness_cache_path()):
+            self.assertTrue(target.resolve().is_relative_to(self.runtime_state_dir.resolve()), str(target))
+
     def test_inventory_refresh_is_throttled(self) -> None:
         state = NullClawState(skills_root=Path("/tmp"), candidate_root=Path("/tmp/skill-candidates"))
         base_payload = {
@@ -595,10 +679,20 @@ class AgentServerTests(unittest.TestCase):
                     "incidents": [],
                 }
             )
+            auth_headers = {"Content-Type": "application/json", "Authorization": "Bearer unit-test-token"}
+            env_patcher = mock.patch.dict(os.environ, {"SKILL_ARBITER_AGENT_TOKEN": "unit-test-token"})
+            env_patcher.start()
+            self.addCleanup(env_patcher.stop)
             server = ThreadingHTTPServer(("127.0.0.1", 0), build_handler(state))
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             base = f"http://127.0.0.1:{server.server_address[1]}"
+            with self.assertRaises(error.HTTPError) as unauthenticated_mutation:
+                request.urlopen(
+                    request.Request(f"{base}/v1/quarantine/release", data=b'{\"skill_name\":\"alpha\"}', headers={"Content-Type": "application/json"}, method="POST"),
+                    timeout=3,
+                )
+            self.assertEqual(unauthenticated_mutation.exception.code, 401)
             try:
                 with mock.patch(
                     "skill_arbiter.agent_server.load_cached_inventory",
@@ -630,7 +724,7 @@ class AgentServerTests(unittest.TestCase):
                                         with mock.patch("skill_arbiter.agent_server.skill_game_status_payload", return_value={"level": 4, "total_xp": 900, "recommended_targets": [{"name": "alpha"}], "recent_events": []}):
                                             with mock.patch(
                                                 "skill_arbiter.agent_server.record_skill_game_payload",
-                                                return_value={"xp_delta": 125, "clear_run": True, "recommended_targets": [{"name": "alpha"}], "breakdown": []},
+                                                return_value={"xp_delta": 0, "clear_run": False, "event": {"governance_outcome": "unverified", "reward_eligible": False}, "recommended_targets": [{"name": "alpha"}], "breakdown": []},
                                             ):
                                                 with mock.patch(
                                                     "skill_arbiter.agent_server.collaboration_status_payload",
@@ -674,8 +768,10 @@ class AgentServerTests(unittest.TestCase):
                                                                 release_quarantine.return_value = mock.Mock(to_dict=lambda: {"action": "release_quarantine"})
                                                                 with mock.patch("skill_arbiter.agent_server.accept_subject") as accept_subject:
                                                                     accept_subject.return_value = mock.Mock(to_dict=lambda: {"action": "accept_review"})
-                                                                    with mock.patch("skill_arbiter.agent_server.revoke_subject") as revoke_subject:
-                                                                        revoke_subject.return_value = mock.Mock(to_dict=lambda: {"action": "revoke_accept_review"})
+                                                                    revoke_patch = mock.patch("skill_arbiter.agent_server.revoke_subject")
+                                                                    self.addCleanup(revoke_patch.stop)
+                                                                    revoke_subject = revoke_patch.start()
+                                                                    revoke_subject.return_value = mock.Mock(to_dict=lambda: {"action": "revoke_accept_review"})
                                                                     with request.urlopen(f"{base}/v1/health", timeout=3) as response:
                                                                         self.assertEqual(response.headers.get("Cache-Control"), "no-store, max-age=0")
                                                                         self.assertEqual(response.headers.get("Pragma"), "no-cache")
@@ -693,15 +789,16 @@ class AgentServerTests(unittest.TestCase):
                                                                             response.headers.get("Access-Control-Allow-Origin"),
                                                                             "http://127.0.0.1:3000",
                                                                         )
-                                                                    with request.urlopen(
-                                                                        request.Request(
-                                                                            f"{base}/v1/health",
-                                                                            headers={"Origin": "null"},
-                                                                            method="GET",
-                                                                        ),
-                                                                        timeout=3,
-                                                                    ) as response:
-                                                                        self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), "null")
+                                                                    with self.assertRaises(error.HTTPError) as blocked_null_origin:
+                                                                        request.urlopen(
+                                                                            request.Request(
+                                                                                f"{base}/v1/health",
+                                                                                headers={"Origin": "null"},
+                                                                                method="GET",
+                                                                            ),
+                                                                            timeout=3,
+                                                                        )
+                                                                    self.assertEqual(blocked_null_origin.exception.code, 403)
                                                                     with self.assertRaises(error.HTTPError) as blocked_origin:
                                                                         request.urlopen(
                                                                             request.Request(
@@ -721,13 +818,13 @@ class AgentServerTests(unittest.TestCase):
                                                                     agent_runtime = json.loads(request.urlopen(f"{base}/v1/agent-runtime/status", timeout=3).read().decode("utf-8"))
                                                                     checks = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/self-checks/run", data=b"{}", headers={"Content-Type": "application/json"}, method="POST"),
+                                                                            request.Request(f"{base}/v1/self-checks/run", data=b"{}", headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
                                                                     inventory = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/inventory/refresh", data=b"{}", headers={"Content-Type": "application/json"}, method="POST"),
+                                                                           request.Request(f"{base}/v1/inventory/refresh", data=b"{}", headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
@@ -736,7 +833,7 @@ class AgentServerTests(unittest.TestCase):
                                                                             request.Request(
                                                                                 f"{base}/v1/skill-game/record",
                                                                                 data=b'{\"task\":\"inventory_refresh\",\"required_skills\":[\"skill-hub\"],\"used_skills\":[\"skill-hub\"],\"enforcer_pass\":true}',
-                                                                                headers={"Content-Type": "application/json"},
+                                                                                headers=auth_headers,
                                                                                 method="POST",
                                                                             ),
                                                                             timeout=3,
@@ -747,7 +844,7 @@ class AgentServerTests(unittest.TestCase):
                                                                             request.Request(
                                                                                 f"{base}/v1/collaboration/record",
                                                                                 data=b'{\"task\":\"stack reconcile\",\"outcome\":\"success\",\"collaborators\":[\"codex\",\"skill-arbiter\"],\"repo_scope\":[\"skill-arbiter\",\"pc-control\"],\"skills_used\":[\"skill-enforcer\"],\"proposed_skill_work\":[{\"name\":\"heterogeneous-stack-validation\",\"action\":\"create\",\"reason\":\"repeatable stack probe workflow\"}],\"stability\":\"stable\"}',
-                                                                                headers={"Content-Type": "application/json"},
+                                                                                headers=auth_headers,
                                                                                 method="POST",
                                                                             ),
                                                                             timeout=3,
@@ -756,31 +853,31 @@ class AgentServerTests(unittest.TestCase):
                                                                     cases = json.loads(request.urlopen(f"{base}/v1/mitigation/cases", timeout=3).read().decode("utf-8"))
                                                                     plan = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/mitigation/plan", data=b'{\"subject\":\"alpha\"}', headers={"Content-Type": "application/json"}, method="POST"),
+                                                                            request.Request(f"{base}/v1/mitigation/plan", data=b'{\"subject\":\"alpha\"}', headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
                                                                     execute = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/mitigation/execute", data=b'{\"case_id\":\"mitigation-alpha\",\"action\":\"quarantine\"}', headers={"Content-Type": "application/json"}, method="POST"),
+                                                                            request.Request(f"{base}/v1/mitigation/execute", data=b'{\"case_id\":\"mitigation-alpha\",\"action\":\"quarantine\"}', headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
                                                                     release = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/quarantine/release", data=b'{\"skill_name\":\"alpha\"}', headers={"Content-Type": "application/json"}, method="POST"),
+                                                                            request.Request(f"{base}/v1/quarantine/release", data=b'{\"skill_name\":\"alpha\"}', headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
                                                                     accept = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/review/accept", data=b'{\"subject\":\"alpha\"}', headers={"Content-Type": "application/json"}, method="POST"),
+                                                                            request.Request(f"{base}/v1/review/accept", data=b'{\"subject\":\"alpha\"}', headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
                                                                     revoke = json.loads(
                                                                         request.urlopen(
-                                                                            request.Request(f"{base}/v1/review/revoke", data=b'{\"subject\":\"alpha\"}', headers={"Content-Type": "application/json"}, method="POST"),
+                                                                            request.Request(f"{base}/v1/review/revoke", data=b'{\"subject\":\"alpha\"}', headers=auth_headers, method="POST"),
                                                                             timeout=3,
                                                                         ).read().decode("utf-8")
                                                                     )
@@ -799,8 +896,10 @@ class AgentServerTests(unittest.TestCase):
             self.assertEqual(agent_runtime["stack_runtime"]["local_supervision"]["vscode"]["window_count"], 2)
             self.assertTrue(checks["privacy_passed"])
             self.assertEqual(inventory["skill_count"], 2)
-            self.assertEqual(skill_game_record["xp_delta"], 125)
-            self.assertTrue(skill_game_record["clear_run"])
+            self.assertEqual(skill_game_record["xp_delta"], 0)
+            self.assertFalse(skill_game_record["clear_run"])
+            self.assertEqual(skill_game_record["event"]["governance_outcome"], "unverified")
+            self.assertFalse(skill_game_record["event"]["reward_eligible"])
             self.assertTrue(collaboration_record["event_written"])
             self.assertEqual(collaboration_record["recommended_skill_work"][0]["name"], "heterogeneous-stack-validation")
             self.assertEqual(cases["cases"], [])
@@ -809,10 +908,13 @@ class AgentServerTests(unittest.TestCase):
             self.assertEqual(release["decision"]["action"], "release_quarantine")
             self.assertEqual(accept["decision"]["action"], "accept_review")
             self.assertEqual(revoke["decision"]["action"], "revoke_accept_review")
+            revoke_subject.assert_called_once_with("alpha")
+            from skill_arbiter.paths import accepted_risk_path
+            self.assertFalse(accepted_risk_path().exists(), "mocked review routes must not write policy state")
             self.assertEqual(audit["events"], [])
 
 
-class MitigationTests(unittest.TestCase):
+class MitigationTests(IsolatedRuntimeStateTestCase):
     def test_plan_case_branches_hostile_vs_rebuildable(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             inventory = {
@@ -877,34 +979,89 @@ class MitigationTests(unittest.TestCase):
             self.assertFalse(stale.exists())
 
 
-class AdvisorSelectionTests(unittest.TestCase):
-    def test_default_model_base_url_is_direct_lmstudio(self) -> None:
-        with mock.patch.dict(os.environ, {}, clear=True):
-            from skill_arbiter.llm_advisor import _candidate_base_urls, _default_base_url
+class AdvisorSelectionTests(IsolatedRuntimeStateTestCase):
+    def test_explicit_route_precedence_selects_one_endpoint_only(self) -> None:
+        import skill_arbiter.llm_advisor as advisor_mod
 
-            self.assertEqual(_default_base_url(), "http://127.0.0.1:1234/v1")
-            candidates = _candidate_base_urls()
-            self.assertEqual(candidates[:2], ["http://127.0.0.1:1234/v1", "http://127.0.0.1:2337/v1"])
-            self.assertNotIn("http://127.0.0.1:9000/v1", candidates)
-
-    def test_service_plane_override_is_not_admitted_as_model_route(self) -> None:
         with mock.patch.dict(
             os.environ,
-            {"NULLCLAW_AGENT_BASE_URL": "http://127.0.0.1:9000/v1", "STARFRAME_SHARED_AGENT_BASE_URL": ""},
+            {
+                "NULLCLAW_AGENT_BASE_URL": "http://127.0.0.1:9000/v1",
+                "STARFRAME_SHARED_AGENT_BASE_URL": "http://127.0.0.1:2337/v1",
+            },
             clear=True,
         ):
-            from skill_arbiter.llm_advisor import _candidate_base_urls
+            self.assertEqual(advisor_mod._candidate_base_urls(), ["http://127.0.0.1:9000/v1"])
 
-            candidates = _candidate_base_urls()
-            self.assertNotIn("http://127.0.0.1:9000/v1", candidates)
-            self.assertEqual(set(candidates[:2]), {"http://127.0.0.1:1234/v1", "http://127.0.0.1:2337/v1"})
+    def test_model_inventory_preserves_configured_query(self) -> None:
+        import skill_arbiter.llm_advisor as advisor_mod
 
-    def test_default_prefers_shared_qwen_lane(self) -> None:
+        self.assertEqual(
+            advisor_mod._model_inventory_url("http://127.0.0.1:8123/v1/native?route=primary"),
+            "http://127.0.0.1:8123/v1/models?route=primary",
+        )
+
+    def test_native_model_inventory_uses_peer_models_route(self) -> None:
+        import skill_arbiter.llm_advisor as advisor_mod
+
+        response = mock.MagicMock()
+        response.read.return_value = json.dumps(
+            {"object": "list", "data": [{"id": "chosen-by-operator"}]}
+        ).encode("utf-8")
+        response.__enter__.return_value = response
+        with mock.patch("skill_arbiter.llm_advisor.request.urlopen", return_value=response) as urlopen:
+            self.assertEqual(
+                advisor_mod._fetch_models("http://127.0.0.1:8123/v1/native"),
+                ["chosen-by-operator"],
+            )
+        self.assertEqual(urlopen.call_args.args[0].full_url, "http://127.0.0.1:8123/v1/models")
+        self.assertEqual(urlopen.call_args.args[0].get_method(), "GET")
+
+    def test_http_200_error_object_is_not_a_model_inventory(self) -> None:
+        import skill_arbiter.llm_advisor as advisor_mod
+
+        response = mock.MagicMock()
+        response.status = 200
+        response.read.return_value = json.dumps(
+            {"error": "Unexpected endpoint or method"}
+        ).encode("utf-8")
+        response.__enter__.return_value = response
+        with mock.patch("skill_arbiter.llm_advisor.request.urlopen", return_value=response) as urlopen:
+            self.assertEqual(
+                advisor_mod._fetch_models("http://127.0.0.1:8123/v1/native"),
+                [],
+            )
+        self.assertEqual(urlopen.call_args.args[0].full_url, "http://127.0.0.1:8123/v1/models")
+        self.assertEqual(urlopen.call_count, 1)
+
+    def test_inventory_403_does_not_probe_another_route(self) -> None:
+        from urllib import error
+        import skill_arbiter.llm_advisor as advisor_mod
+
+        denied = error.HTTPError("http://127.0.0.1:8123/v1/models", 403, "Forbidden", None, None)
+        with mock.patch("skill_arbiter.llm_advisor.request.urlopen", side_effect=denied) as urlopen:
+            self.assertEqual(
+                advisor_mod._fetch_models("http://127.0.0.1:8123/v1/native"),
+                [],
+            )
+        self.assertEqual(urlopen.call_args.args[0].full_url, "http://127.0.0.1:8123/v1/models")
+        self.assertEqual(urlopen.call_count, 1)
+
+    def test_missing_operator_selection_is_fail_closed(self) -> None:
         with mock.patch.dict(os.environ, {}, clear=True):
             with mock.patch("skill_arbiter.llm_advisor.available_models", return_value=[]):
-                self.assertEqual(advisor_model(), "radeon-qwen3.5-4b")
+                self.assertEqual(advisor_model(), "")
 
-    def test_auto_prefers_local_qwen_coding_model(self) -> None:
+    def test_explicit_operator_selection_is_preserved(self) -> None:
+        with mock.patch.dict(
+            os.environ,
+            {"NULLCLAW_AGENT_MODEL": "huihui-qwen3.5-9b-abliterated"},
+            clear=True,
+        ):
+            with mock.patch("skill_arbiter.llm_advisor.available_models", return_value=[]):
+                self.assertEqual(advisor_model(), "huihui-qwen3.5-9b-abliterated")
+
+    def test_inventory_never_selects_a_model(self) -> None:
         response = mock.MagicMock()
         response.read.return_value = json.dumps(
             {
@@ -920,17 +1077,50 @@ class AdvisorSelectionTests(unittest.TestCase):
 
         with mock.patch("skill_arbiter.llm_advisor.enabled", return_value=True):
             with mock.patch("skill_arbiter.llm_advisor._local_only", return_value=True):
-                with mock.patch("skill_arbiter.llm_advisor._default_base_url", return_value="http://127.0.0.1:1234/v1"):
+                with mock.patch("skill_arbiter.llm_advisor._default_base_url", return_value="http://127.0.0.1:9000/v1"):
                     with mock.patch("skill_arbiter.llm_advisor._default_model", return_value="auto"):
                         with mock.patch("skill_arbiter.llm_advisor.request.urlopen", return_value=response):
                             with mock.patch("skill_arbiter.llm_advisor._cached_available_models", return_value=("phi-4-mini", "qwen2.5-coder-7b-instruct", "deepseek-coder-lite")):
-                                self.assertEqual(advisor_model(), "qwen2.5-coder-7b-instruct")
+                                self.assertEqual(advisor_model(), "")
 
-    def test_falls_back_to_first_live_loopback_endpoint(self) -> None:
+    def test_default_advisor_route_uses_openai_compatible_v1(self) -> None:
+        import skill_arbiter.llm_advisor as advisor_mod
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            advisor_mod._resolved_advisor_target.cache_clear()
+            advisor_mod._cached_available_models.cache_clear()
+            self.assertEqual(
+                advisor_mod._default_base_url(),
+                "http://127.0.0.1:1234/v1",
+            )
+
+    def test_model_inventory_uses_openai_compatible_models_route(self) -> None:
+        import skill_arbiter.llm_advisor as advisor_mod
+
+        response = mock.MagicMock()
+        response.read.return_value = b'{"data":[]}'
+        response.__enter__.return_value = response
+        response.__exit__.return_value = False
+        captured = []
+
+        def fake_urlopen(req, timeout):
+            captured.append(req.full_url)
+            return response
+
+        with mock.patch.object(advisor_mod.request, "urlopen", side_effect=fake_urlopen):
+            self.assertEqual(
+                advisor_mod._fetch_models("http://127.0.0.1:1234/v1"),
+                [],
+            )
+
+        self.assertEqual(captured, ["http://127.0.0.1:1234/v1/models"])
+        self.assertNotIn("/v1/native/models", captured[0])
+
+    def test_route_does_not_fallback_to_another_loopback_endpoint(self) -> None:
         with mock.patch("skill_arbiter.llm_advisor.enabled", return_value=True):
             with mock.patch(
                 "skill_arbiter.llm_advisor._candidate_base_urls",
-                return_value=["http://127.0.0.1:1234/v1", "http://127.0.0.1:2337/v1"],
+                return_value=["http://127.0.0.1:9000/v1", "http://127.0.0.1:2337/v1"],
             ):
                 with mock.patch(
                     "skill_arbiter.llm_advisor._endpoint_reachable",
@@ -944,14 +1134,14 @@ class AdvisorSelectionTests(unittest.TestCase):
 
                         advisor_mod._resolved_advisor_target.cache_clear()
                         advisor_mod._cached_available_models.cache_clear()
-                        self.assertEqual(advisor_base_url(), "http://127.0.0.1:2337/v1")
-                        self.assertEqual(available_models(refresh=True), ["radeon-qwen3.5-4b-trained-eval"])
+                        self.assertEqual(advisor_base_url(), "http://127.0.0.1:9000/v1")
+                        self.assertEqual(available_models(refresh=True), [])
 
     def test_available_models_tolerates_connection_reset(self) -> None:
         with mock.patch("skill_arbiter.llm_advisor.enabled", return_value=True):
             with mock.patch(
                 "skill_arbiter.llm_advisor._candidate_base_urls",
-                return_value=["http://127.0.0.1:1234/v1"],
+                return_value=["http://127.0.0.1:9000/v1"],
             ):
                 with mock.patch(
                     "skill_arbiter.llm_advisor._endpoint_reachable",
@@ -966,7 +1156,7 @@ class AdvisorSelectionTests(unittest.TestCase):
                         advisor_mod._resolved_advisor_target.cache_clear()
                         advisor_mod._cached_available_models.cache_clear()
                         self.assertEqual(available_models(refresh=True), [])
-                        self.assertEqual(advisor_base_url(), "http://127.0.0.1:1234/v1")
+                        self.assertEqual(advisor_base_url(), "http://127.0.0.1:9000/v1")
 
 
 if __name__ == "__main__":

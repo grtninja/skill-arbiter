@@ -1,6 +1,9 @@
 ---
-name: qwen-training-dataset-factory
-description: Build, enrich, distill, and validate local training datasets for the Qwen Training Workbench. Use when dataset export, weighted-study assembly, label distillation, workstation-mode enforcement, or training-input validation change together.
+name: "qwen-training-dataset-factory"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Build, enrich, distill, and validate local training datasets for the Qwen Training Workbench. Use when dataset export, weighted-study assembly, label distillation, workstation-mode enforcement, or training-input validation change together."
 ---
 
 # Qwen Training Dataset Factory
@@ -37,6 +40,15 @@ Route elsewhere when:
 5. Verify the resulting dataset contract against the intended training lane.
 6. Record what changed in the dataset schema, study weights, or label provenance.
 
+Repository-backed private corpus builders must freeze an operator-provided Git
+ref to its full immutable commit object ID before enumeration. They must read
+source bytes through the repo-owned commit-bound provenance helper, or an exact
+contract-compatible implementation, rather than from the working tree. Each
+admitted source row binds repository, resolved commit, relative path, Git blob,
+blob-byte SHA-256, and row content into one provenance-bound source-row ID.
+Generated rows must reference that ID and must be rejected when the source row
+fails admission.
+
 ## Required Evidence
 
 - input source paths or manifest identifiers
@@ -49,6 +61,9 @@ Route elsewhere when:
 
 - Do not mix unrelated experimental transforms into the same dataset pass.
 - Keep provenance explicit for generated labels and enriched metadata.
+- Never label dirty, untracked, or worktree-only bytes as committed source.
+- Reject source-dependent chunks, capsules, QA, repair, and synthetic rows when
+  their commit-bound source verification fails.
 - Fail closed when workstation mode, dataset schema, or output directories drift from the expected lane.
 - Treat training-input validation as required, not optional cleanup.
 
@@ -63,3 +78,8 @@ Do not use it for long-running training execution, desktop shell fixes, or check
 - `$qwen-training-workbench-ops`
 - `$qwen-training-checkpoint-eval`
 - `$local-compute-usage`
+
+## Skill Level-Up
+
+New Skill Unlocked: QwenTrainingDatasetFactory
+QwenTrainingDatasetFactory Leveled up to 2

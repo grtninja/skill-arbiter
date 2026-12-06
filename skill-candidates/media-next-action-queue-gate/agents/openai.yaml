@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media next-action queue gate"
+  short_description: "Fail-closed current-project-first Media queue governance."
+  default_prompt: "Enforce current-project-first, operator-review-first Media queue gates with exact blockers and no proxy readiness."

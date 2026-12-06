@@ -1,5 +1,8 @@
 ---
-name: notion
+name: "notion"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Notion API for creating and managing pages, databases, and blocks."
 ---
 

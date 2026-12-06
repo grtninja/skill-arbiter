@@ -1,0 +1,35 @@
+{
+  "claims": [
+    {
+      "id": "eddie-current-model-authority",
+      "subject": "model-routing",
+      "predicate": "authority-endpoint",
+      "value": "http://127.0.0.1:1234/v1",
+      "source": "newest-explicit-operator-instruction",
+      "authority": "operator",
+      "freshness": 2026092101,
+      "scope": "runtime"
+    },
+    {
+      "id": "canonical-model-authority",
+      "subject": "model-routing",
+      "predicate": "authority-endpoint",
+      "value": "http://127.0.0.1:1234/v1",
+      "source": "canonical-root-contract",
+      "authority": "canonical",
+      "freshness": 20260920,
+      "scope": "runtime"
+    },
+    {
+      "id": "stale-model-authority",
+      "subject": "model-routing",
+      "predicate": "authority-endpoint",
+      "value": "http://127.0.0.1:9000/v1",
+      "source": "derived-candidate-skill",
+      "authority": "derived",
+      "freshness": 20260301,
+      "scope": "runtime"
+    }
+  ],
+  "relations": []
+}

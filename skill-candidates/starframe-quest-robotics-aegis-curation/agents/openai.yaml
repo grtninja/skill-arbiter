@@ -1,0 +1,15 @@
+interface:
+  display_name: Aegis Curation Quester
+  short_description: Curates the Project Aegis corpus onto a branch and through a PR on the private robotics repo.
+  default_prompt: >-
+    Use $starframe-quest-robotics-aegis-curation to execute the Aegis Curation
+    Quest. Walk the chain.json checkpoints in master-loop order, invoking the
+    named skill slots and recording evidence exactly as each checkpoint
+    demands. Curate the Aegis papers, prototypes, and design notes into a
+    keep/exclude manifest with doctrine-alignment notes, open the work on a
+    branch with a PR that credits Muse, and use the PR thread as the
+    coordination lane. Never push to main, never merge without Eddie's
+    direction, and keep the repo private. Fail closed on any gate failure
+    and route to retry with no XP. The recheck stage is the critic: the quest
+    completes only on the complete terminal state with an acceptable critic
+    pass.

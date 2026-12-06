@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playful Banter Mode Behaviors"
+  short_description: "Private adult-mode warmth without losing rigor."
+  default_prompt: "Use $playful-banter-behaviors to verify Eddie's operator intent, preserve private/local Playful Banter Mode, and deliver the requested artifact with technical proof."

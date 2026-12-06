@@ -1,6 +1,9 @@
 ---
-name: code-gap-sweeping
-description: Sweep one or more local repositories for implementation gaps and produce deterministic, evidence-backed remediation lanes. Use when you need cross-repo detection of missing tests, docs lockstep drift, risky TODO/FIXME additions, and release-hygiene misses.
+name: "code-gap-sweeping"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Sweep one or more local repositories for implementation gaps and produce deterministic, evidence-backed remediation lanes. Use when you need cross-repo detection of missing tests, docs lockstep drift, risky TODO/FIXME additions, and release-hygiene misses."
 ---
 
 # Code Gap Sweeping
@@ -11,7 +14,7 @@ Use this skill to run a repeatable cross-repo gap scan and convert findings into
 
 1. Run the gap sweep script across one or more local repos.
 2. Review severity-ranked findings (`critical`, `high`, `medium`).
-3. Route each finding into the smallest existing skill lane that can fix it.
+3. Route each finding into the authoritative existing skill lane, expanding to affected dependencies and validation when needed.
 4. Emit machine-readable evidence for admission, planning, and release notes.
 5. For repeated multi-repo operations, generate a deterministic repo-family command matrix.
 
@@ -35,14 +38,21 @@ python3 "$CODEX_HOME/skills/code-gap-sweeping/scripts/code_gap_sweep.py" \
   --json-out /tmp/code-gap-sweep-all.json
 ```
 
-Working-tree focused sweep during active local edits:
+Strict working-tree focused sweep during active local edits:
 
 ```bash
 python3 "$CODEX_HOME/skills/code-gap-sweeping/scripts/code_gap_sweep.py" \
   --repo "skill-arbiter=." \
   --diff-mode working-tree \
-  --json-out /tmp/code-gap-sweep-working-tree.json
+  --base-ref main \
+  --json-out /tmp/code-gap-sweep-working-tree-strict.json
 ```
+
+Do not remove `--diff-mode working-tree` from this command when the task is a
+working-tree sweep. If an older installed copy rejects `--diff-mode`, treat that
+installed skill as stale: either refresh/admit the repo-owned script before
+claiming working-tree sweep evidence, or run a degraded `--base-ref <ref>` sweep
+and ledger that it was not strict working-tree evidence.
 
 Full pipeline matrix for repo families (`repo_a`/`repo_b`/`repo_c`/`repo_d`):
 

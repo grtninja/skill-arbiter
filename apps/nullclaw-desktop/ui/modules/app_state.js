@@ -40,6 +40,8 @@ function defaultPollProfile() {
 export const state = {
   currentCaseId: "",
   inventoryState: defaultInventoryState(),
+  inventoryRows: defaultInventoryState(),
+  inventoryQuery: "",
   casesState: [],
   lastPassiveInventoryRefreshAt: 0,
   bootstrapHydrated: false,

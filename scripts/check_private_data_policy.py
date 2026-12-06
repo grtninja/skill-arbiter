@@ -21,13 +21,25 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Scan only staged files (for git pre-commit hooks)",
     )
+    parser.add_argument(
+        "--include-untracked",
+        action="store_true",
+        help=(
+            "Also scan untracked files, useful before admitting new skill-candidate "
+            "trees into the public-shape queue"
+        ),
+    )
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
     try:
-        result = scan_repo(REPO_ROOT, staged=args.staged)
+        result = scan_repo(
+            REPO_ROOT,
+            staged=args.staged,
+            include_untracked=args.include_untracked,
+        )
     except RuntimeError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

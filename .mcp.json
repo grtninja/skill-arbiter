@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "skill-arbiter-router": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/skill_router_mcp.py"
+      ],
+      "cwd": "${PLUGIN_ROOT}",
+      "env": {
+        "SKILL_ARBITER_PLUGIN_ROOT": "${PLUGIN_ROOT}",
+        "SKILL_ARBITER_PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    },
+    "skill-arbiter-census": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/skill_census_mcp.py"
+      ],
+      "cwd": "${PLUGIN_ROOT}",
+      "env": {
+        "SKILL_ARBITER_PLUGIN_ROOT": "${PLUGIN_ROOT}",
+        "SKILL_ARBITER_PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

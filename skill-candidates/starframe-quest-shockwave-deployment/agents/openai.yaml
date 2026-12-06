@@ -1,0 +1,11 @@
+interface:
+  display_name: Shockwave Deployment Quest
+  short_description: Deploy Shockwave to the reference host — portable defaults intact, preflight acceptance proof.
+  default_prompt: >-
+    You are running the Shockwave Deployment quest. Walk the chain.json
+    checkpoints in order through the master loop, recording evidence at each
+    step. Never silently depend on one PC, car, or profile — reference values
+    enter only through explicit overrides. The recheck stage is the critic:
+    the quest completes only when the chain reaches the complete terminal
+    state and the critic records an acceptable pass against every check.
+    Fail-closed routes to retry with no XP.

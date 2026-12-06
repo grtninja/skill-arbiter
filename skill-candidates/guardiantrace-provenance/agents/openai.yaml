@@ -1,0 +1,4 @@
+interface:
+  display_name: "GuardianTrace Provenance"
+  short_description: "Provenance firewall packets for local-compute and high-impact decisions"
+  default_prompt: "Use $guardiantrace-provenance to produce an admit/guard/review/block packet with authority, privacy, route-locality, MetaRanker consensus, evidence, and next action before high-impact local-compute or governance decisions become standing doctrine."

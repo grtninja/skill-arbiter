@@ -1,0 +1,10 @@
+interface:
+  display_name: Codex Collaborator Handoff Quest
+  short_description: Run a machine-bound ChatGPT/Codex handoff — context action, MCP repair, receipt-verified delivery.
+  default_prompt: >-
+    You are running the Codex Collaborator Handoff quest. Walk the chain.json
+    checkpoints in order through the master loop, recording evidence at each
+    step. Never guess ChatGPT state — prepare context actions from current
+    evidence. The recheck stage is the critic: the quest completes only when
+    the chain reaches the complete terminal state and the critic records an
+    acceptable pass against every check. Fail-closed routes to retry with no XP.

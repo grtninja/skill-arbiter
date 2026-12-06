@@ -1,0 +1,4 @@
+interface:
+  display_name: "MX3 Model Cohabitation Governance"
+  short_description: "Keep the right small LLM hot beside Qwen Image/Comfy and foreground gaming/test workloads."
+  default_prompt: "Use $mx3-model-cohabitation-governance when Eddie needs 9B/LLM + Qwen Image/Comfy loaded together, when 27B reloads unexpectedly, or when local AI must share GPU/VRAM with a game. Verify runtime truth and memory headroom before changing models."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Output Anchor QC"
+  short_description: "Grade media outputs and learning signals"
+  default_prompt: "Use this skill to grade local media outputs against STARFRAME anchors, visible proof, production QC, and media-learning dimensions while preserving keeper/reject boundaries."

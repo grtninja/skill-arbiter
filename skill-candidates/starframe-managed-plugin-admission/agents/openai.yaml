@@ -1,0 +1,7 @@
+interface:
+  display_name: STARFRAME Managed Plugin Admission
+  short_description: Validate and route managed plugin skills through admitted local overlays.
+  default_prompt: >-
+    Use $starframe-managed-plugin-admission to validate enabled plugin source
+    hashes and route every recorded plugin gap through its admitted STARFRAME
+    overlay before accepting plugin output.

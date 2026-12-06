@@ -8,6 +8,15 @@ from types import ModuleType
 from .contracts import IncidentRecord, SkillRecord, SourceRecord
 
 
+def _skill_metadata(module: ModuleType, skill_dir: Path) -> dict[str, str]:
+    metadata = module._read_skill_frontmatter(skill_dir)
+    return {
+        "description": str(metadata.get("description") or ""),
+        "author": str(metadata.get("author") or ""),
+        "canonical_source": str(metadata.get("canonical_source") or ""),
+    }
+
+
 def _build_installed_rows(
     module: ModuleType,
     *,
@@ -18,6 +27,7 @@ def _build_installed_rows(
     vscode_baseline_additions: set[str],
     vscode_system_additions: set[str],
     third_party_attribution: dict[str, dict[str, str]],
+    local_provenance_overrides: dict[str, dict[str, str]],
     candidates: set[str],
     recent_work: set[str],
     current_host: str,
@@ -59,7 +69,7 @@ def _build_installed_rows(
                         name=system_entry.name,
                         source_type="installed_system",
                         origin=system_origin,
-                        description=module._read_skill_description(system_entry),
+                        **_skill_metadata(module, system_entry),
                         local_presence="installed",
                         version_or_commit=str(openai_baseline.get("sha") or ""),
                         drift_state=drift_state,
@@ -81,18 +91,37 @@ def _build_installed_rows(
         attribution = third_party_attribution.get(entry.name, {})
         third_party_source_label = str(attribution.get("source_label") or "").strip()
         intake_recommendation = str(attribution.get("intake_recommendation") or "").strip()
-        if entry.name in candidates:
-            origin = "overlay_candidate_installed"
-        elif entry.name in vscode_baseline_additions:
-            origin = "vscode_codex_baseline_addition"
-            notes.append("vscode_codex_baseline_addition")
-        elif entry.name not in openai_top_level and entry.name not in vscode_baseline_additions:
-            drift_state = "local_only"
-            notes.append("installed skill not tracked by overlay or OpenAI baseline")
+        override = local_provenance_overrides.get(entry.name, {})
+        override_reason = str(override.get("reason") or "").strip()
         if entry.name in openai_top_level:
             origin = "openai_builtin"
             third_party_source_label = ""
             intake_recommendation = ""
+        elif override_reason:
+            origin = "operator_curated_local"
+            notes.append("operator_curated_local")
+            notes.append(f"operator_provenance:{override_reason}")
+        elif entry.name in vscode_baseline_additions:
+            origin = "vscode_codex_baseline_addition"
+            notes.append("vscode_codex_baseline_addition")
+        elif entry.name in candidates:
+            origin = "overlay_candidate_installed"
+        elif entry.name not in openai_top_level and entry.name not in vscode_baseline_additions:
+            drift_state = "local_only"
+            notes.append("installed skill not tracked by overlay or OpenAI baseline")
+        local_provenance_wins = origin in {
+            "openai_builtin",
+            "operator_curated_local",
+            "vscode_codex_baseline_addition",
+        }
+        ownership_source_label = "" if local_provenance_wins else third_party_source_label
+        if third_party_source_label and local_provenance_wins:
+            notes.extend(
+                [
+                    f"third_party_source_retained:{third_party_source_label}",
+                    f"third_party_intake_shadowed:{intake_recommendation or 'unknown'}",
+                ]
+            )
         elif third_party_source_label:
             origin = f"third_party_{third_party_source_label}"
             notes.extend(
@@ -106,7 +135,7 @@ def _build_installed_rows(
             entry.name,
             "installed_skill",
             origin,
-            third_party_source_label=third_party_source_label,
+            third_party_source_label=ownership_source_label,
         )
         legitimacy_status, legitimacy_reason = module._legitimacy_for_skill(
             ownership,
@@ -153,7 +182,7 @@ def _build_installed_rows(
                 name=entry.name,
                 source_type="installed_skill",
                 origin=origin,
-                description=module._read_skill_description(entry),
+                **_skill_metadata(module, entry),
                 local_presence="installed",
                 version_or_commit=str(openai_baseline.get("sha") or ""),
                 drift_state=drift_state,
@@ -190,6 +219,8 @@ def _append_missing_builtins(
                 source_type="openai_builtin_baseline",
                 origin="openai_builtin",
                 description="",
+                author="",
+                canonical_source="",
                 local_presence="missing",
                 version_or_commit=str(openai_baseline.get("sha") or ""),
                 drift_state="missing_local_builtin",
@@ -254,7 +285,7 @@ def _append_candidate_rows(
                 name=name,
                 source_type="overlay_candidate",
                 origin="skill_candidates",
-                description=module._read_skill_description(skill_dir),
+                **_skill_metadata(module, skill_dir),
                 local_presence="candidate_only",
                 version_or_commit="",
                 drift_state="missing_overlay_install",
@@ -363,6 +394,7 @@ def build_inventory_snapshot(
     openai_system = set(openai_baseline["system"])
     vscode_baseline_additions, vscode_system_additions = module._load_vscode_codex_baseline_additions()
     third_party_attribution = module._parse_third_party_skill_attribution()
+    local_provenance_overrides = module._load_local_skill_provenance_overrides()
     candidates = module._candidate_names(overlay_root)
     recent_work = module._recent_work_skill_names(overlay_root)
     skill_rows, incidents = _build_installed_rows(
@@ -374,6 +406,7 @@ def build_inventory_snapshot(
         vscode_baseline_additions=vscode_baseline_additions,
         vscode_system_additions=vscode_system_additions,
         third_party_attribution=third_party_attribution,
+        local_provenance_overrides=local_provenance_overrides,
         candidates=candidates,
         recent_work=recent_work,
         current_host=current_host,

@@ -1,5 +1,8 @@
 ---
-name: sonoscli
+name: "sonoscli"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Control Sonos speakers (discover/status/play/volume/group)."
 ---
 

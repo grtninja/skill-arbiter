@@ -1,0 +1,8 @@
+interface:
+  display_name: STARFRAME Skill Metadata Compatibility
+  short_description: Validate additive upstream skill metadata without widening permissions.
+  default_prompt: >-
+    Use $starframe-upstream-skill-metadata-compatibility to validate an upstream
+    skill through a named source-controlled metadata profile, preserve its
+    provenance, and keep runtime-sensitive hooks or tool declarations behind a
+    separate admission gate.

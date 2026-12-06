@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Mapping
+from urllib.parse import urlparse
 
 validate_comfy_resources: Any = None
 
@@ -34,12 +35,21 @@ DEFAULT_BASE_URL = "http://127.0.0.1:9000"
 DEFAULT_TIMEOUT_SECONDS = 8.0
 DEFAULT_STATUS_MAX_AGE_SECONDS = 60
 DEFAULT_MAX_HINTS = 12
+HTTP_SCHEMES = {"http", "https"}
 
 REQUIRED_RESOURCES = (
     "shim.comfy.status",
     "shim.comfy.queue",
     "shim.comfy.history",
 )
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        return None
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
 def parse_args() -> argparse.Namespace:
@@ -91,10 +101,21 @@ def _is_loopback_host(host: str) -> bool:
         return False
 
 
+def _require_loopback_http_url(raw_url: str, label: str) -> str:
+    text = str(raw_url or "").strip().rstrip("/")
+    parsed = urlparse(text)
+    host = str(parsed.hostname or "").strip()
+    if parsed.scheme not in HTTP_SCHEMES or not _is_loopback_host(host):
+        raise ValueError(f"{label} must be an http(s) loopback URL")
+    if parsed.username or parsed.password:
+        raise ValueError(f"{label} must not include credentials")
+    return text
+
+
 def _request_json(method: str, url: str, timeout_seconds: float) -> dict[str, Any]:
     request = urllib.request.Request(url=url, method=method, headers={"Accept": "application/json"})
     try:
-        with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+        with _NO_REDIRECT_OPENER.open(request, timeout=timeout_seconds) as response:
             raw = response.read().decode("utf-8", errors="replace").strip()
             payload = json.loads(raw) if raw else {}
             return {
@@ -111,6 +132,14 @@ def _request_json(method: str, url: str, timeout_seconds: float) -> dict[str, An
             "error": f"invalid_json:{str(exc)}",
         }
     except urllib.error.HTTPError as exc:
+        if 300 <= int(exc.code) < 400:
+            location = str(exc.headers.get("Location", "")).strip() if exc.headers else ""
+            return {
+                "ok": False,
+                "status": int(exc.code),
+                "payload": {},
+                "error": f"redirect_blocked:{location[:180]}",
+            }
         detail = ""
         try:
             detail = exc.read().decode("utf-8", errors="replace").strip()
@@ -328,6 +357,18 @@ def run(args: argparse.Namespace, environ: dict[str, str] | None = None) -> tupl
     base_url = args.base_url
     if base_url_override and base_url == DEFAULT_BASE_URL:
         base_url = base_url_override
+    try:
+        base_url = _require_loopback_http_url(base_url, "--base-url")
+    except ValueError as exc:
+        payload["status"] = "policy_violation"
+        payload["reason_codes"].append("policy_violation")
+        payload["validation"] = {
+            "status": "policy_violation",
+            "reason_codes": ["policy_violation"],
+            "detail": str(exc),
+            "cloud_fallback_count": 0,
+        }
+        return EXIT_POLICY_VIOLATION, _finalize(payload, started_mono)
 
     mcp_status = get_mcp_status(base_url, args.timeout_seconds)
     payload["mcp_probe"] = {

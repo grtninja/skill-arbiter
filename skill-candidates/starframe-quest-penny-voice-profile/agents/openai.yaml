@@ -1,0 +1,9 @@
+interface:
+  display_name: Penny Voice Profile Quest
+  short_description: Run the Penny Voice Profile quest — sample curation to governed Penny Velvet Ember profile.
+  default_prompt: >-
+    Use starframe-quest-penny-voice-profile when the request matches this lane: Penny voice research
+    advancing the Penny Velvet Ember profile — sample curation, TTS adapter application, blind or
+    structured listening eval plus acoustic metrics, and profile governance into the voice stack
+    contract. Follow the quest chain checkpoints in order, keep raw audio and transcripts out of
+    git, and let the critic at the recheck stage rule on completion.

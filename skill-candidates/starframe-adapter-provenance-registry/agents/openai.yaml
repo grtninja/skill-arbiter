@@ -1,0 +1,4 @@
+interface:
+  display_name: "STARFRAME Adapter Provenance"
+  short_description: "Register local adapter provenance lessons"
+  default_prompt: "Use this skill to create candidate-only STARFRAME adapter/provenance records, including media-learning signals, rejects, QC benchmarks, boundary conflicts, trust context, and downstream admission routes."

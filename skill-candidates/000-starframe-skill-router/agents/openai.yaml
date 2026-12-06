@@ -1,0 +1,6 @@
+interface:
+  display_name: STARFRAME Skill Router
+  short_description: Resolve omitted skills and managed-plugin overlays from authoritative paths.
+  default_prompt: >-
+    Use $000-starframe-skill-router to resolve the smallest applicable local
+    skill chain and validate any required managed-plugin overlay before action.

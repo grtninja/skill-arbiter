@@ -1,0 +1,4 @@
+interface:
+  display_name: "TaskFlow Inbox Triage"
+  short_description: "Backlog and inbox triage through durable flows"
+  default_prompt: "Use $taskflow-inbox-triage to turn recent chat, workstream, PR, and repo signals into a source-backed STARFRAME backlog flow."

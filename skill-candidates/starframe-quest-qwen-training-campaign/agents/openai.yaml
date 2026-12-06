@@ -1,0 +1,9 @@
+interface:
+  display_name: Qwen Training Campaign Quest
+  short_description: Run the Qwen Training Campaign quest — dataset microbatch to eval-gated promotion on the 9041 worker.
+  default_prompt: >-
+    Use starframe-quest-qwen-training-campaign when the request matches this lane: a Penny
+    teacher-student training campaign on the :9041 worker, from dataset-factory microbatch through
+    continuation fine-tune, checkpoint eval replay, and a promotion gate on the STARFRAME model
+    plane. Follow the quest chain checkpoints in order, prove the 4B pilot recipe before any 27B
+    destination work, and fail closed on eval regression.

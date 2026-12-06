@@ -1,0 +1,33 @@
+{
+  "schema": "starframe.plugin_overlay_evidence_contract.v1",
+  "source_exposed_names": [
+    "openai-developers:openai-api-troubleshooting"
+  ],
+  "endpoint_proof": {
+    "required": true,
+    "accepted_routes": [
+      "configured_no_prompt_tool_route",
+      "official_openai_api_response",
+      "http://127.0.0.1:9000/v1"
+    ]
+  },
+  "bounded_task_types": [
+    "transport_classification",
+    "api_error_classification",
+    "redacted_reprobe",
+    "current_documentation_lookup"
+  ],
+  "windows_visible_artifact_required": true,
+  "expert_verification_required": true,
+  "operator_intent_acceptance_required": true,
+  "no_model_text_only_acceptance": true,
+  "managed_cache_immutable": true,
+  "newest_operator_input_wins": true,
+  "forbidden_actions": [
+    "approval_prompt_or_escalation",
+    "credential_custody",
+    "unbounded_paid_retry",
+    "legacy_model_dispatch",
+    "advice_as_repair_acceptance"
+  ]
+}

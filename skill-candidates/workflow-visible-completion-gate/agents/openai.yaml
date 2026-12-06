@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workflow Visible Completion"
+  short_description: "Grade long-horizon work by visible completion."
+  default_prompt: "Use $workflow-visible-completion-gate to test whether a workflow produced real visible completion and useful-work artifacts instead of benchmark chatter or partial-step theater."

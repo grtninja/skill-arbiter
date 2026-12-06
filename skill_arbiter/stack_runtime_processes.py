@@ -156,24 +156,31 @@ def _local_supervision_snapshot(
     model_list = module.available_models(refresh=refresh)
     qwen_models = [model for model in model_list if "qwen" in model.lower() or "huihui" in model.lower()]
     selected_model = module.advisor_model(refresh=refresh)
+    advisor_route = module.advisor_base_url()
+    advisor_state = module.advisor_status()
     findings = [
         f"vscode_windows={vscode_windows if module._codex_watch_enabled() else 'disabled'}",
         f"codex_processes={codex_processes if module._codex_watch_enabled() else 'disabled'}",
         f"active_tasks={len(active_tasks)}",
         f"qwen_models={len(qwen_models)}",
-        f"advisor_model={selected_model}",
+        f"advisor_model={selected_model or 'selection_required'}",
     ]
     supervisor_note = ""
     if include_advisor_note:
         supervisor_note = module.request_local_advice("agent_runtime_supervision", findings, timeout_s=0.8)
     if not supervisor_note:
-        if qwen_models:
+        if selected_model:
             supervisor_note = (
-                f"Watching {len(active_tasks)} active task(s) through local Qwen lane "
+                f"Watching {len(active_tasks)} active task(s) through the operator-selected model "
                 f"{selected_model}; richer advisor reply unavailable, continue supervised polling."
             )
+        elif advisor_state.get("status") == "selection_required":
+            supervisor_note = (
+                f"Advisor provider {advisor_route} is reachable with {len(model_list)} visible model(s), "
+                "but no model is selected. Choose an explicit model before local advice or mitigation automation."
+            )
         else:
-            supervisor_note = "Local supervisor is watching VS Code and host activity, but no live Qwen lane responded yet."
+            supervisor_note = "Local supervisor is watching VS Code and host activity; advisor model selection is not admitted."
     payload = {
         "available": True,
         "observed_process_count": len(rows),
@@ -189,6 +196,8 @@ def _local_supervision_snapshot(
         "active_tasks": list(dict.fromkeys(active_tasks))[:8],
         "advisor": {
             "selected_model": selected_model,
+            "base_url": advisor_route,
+            "status": advisor_state.get("status", "unknown"),
             "available_models": model_list[:24],
             "qwen_models": qwen_models[:16],
             "note": supervisor_note,

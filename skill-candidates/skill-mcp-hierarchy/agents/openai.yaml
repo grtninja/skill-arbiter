@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill MCP Hierarchy"
+  short_description: "Choose one task-authoritative MCP or app surface and stop before discovery sprawl."
+  default_prompt: "Use $skill-mcp-hierarchy when multiple MCP servers or apps are available and the task needs a clear authority order, focused tool selection, and explicit stop rules against unnecessary connector discovery."

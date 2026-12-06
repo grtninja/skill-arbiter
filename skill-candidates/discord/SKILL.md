@@ -1,5 +1,8 @@
 ---
-name: discord
+name: "discord"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Discord ops via the message tool (channel=discord)."
 ---
 

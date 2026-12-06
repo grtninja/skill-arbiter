@@ -292,12 +292,21 @@ def untracked_todo_fixme_additions(repo_path: Path) -> list[str]:
     raw = run_git(repo_path, ["ls-files", "--others", "--exclude-standard"])
     files = [line.strip() for line in raw.splitlines() if line.strip()]
     evidence: list[str] = []
+    repo_root = repo_path.resolve()
     for rel in files:
         candidate = repo_path / rel
-        if not candidate.is_file():
+        if candidate.is_symlink():
             continue
         try:
-            lines = candidate.read_text(encoding="utf-8", errors="replace").splitlines()
+            resolved = candidate.resolve(strict=True)
+        except OSError:
+            continue
+        if resolved != repo_root and repo_root not in resolved.parents:
+            continue
+        if not resolved.is_file():
+            continue
+        try:
+            lines = resolved.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             continue
         for line in lines:

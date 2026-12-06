@@ -1,0 +1,4 @@
+interface:
+  display_name: "STARFRAME Local Skill Alias Governance"
+  short_description: "Namespace local overlays without deleting skills"
+  default_prompt: "Use $starframe-local-skill-alias-governance to resolve local and system skill-name collisions additively, validate candidate overrides, and preserve both skill trees."

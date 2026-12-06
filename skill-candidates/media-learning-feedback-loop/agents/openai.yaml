@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Learning Feedback Loop"
+  short_description: "Media outputs become local learning signals"
+  default_prompt: "Use this skill to turn media keepers, rejects, QC notes, and operator feedback into STARFRAME learning records while keeping rejects negative-only and acceptance visible."

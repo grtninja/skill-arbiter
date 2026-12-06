@@ -1,0 +1,4 @@
+interface:
+  display_name: local-model-first-routing
+  short_description: Deterministic STARFRAME model and local-route selection.
+  default_prompt: Verify operator intent, build a deterministic route decision record, and preserve local-first/fallback/acceptance gates.

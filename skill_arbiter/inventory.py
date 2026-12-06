@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+# This module is a compatibility facade. inventory_builder consumes the imported
+# symbols through the module object passed below, so they are intentional even
+# when static analysis does not see a direct reference here.
 # ruff: noqa: F401
 
 import sys
@@ -19,6 +22,7 @@ _extract_tokens_from_subject = _baselines._extract_tokens_from_subject
 _candidate_names_from_radar = _baselines._candidate_names_from_radar
 _candidate_names = _baselines._candidate_names
 
+_read_skill_frontmatter = _evaluation._read_skill_frontmatter
 _read_skill_description = _evaluation._read_skill_description
 _risk_from_codes = _evaluation._risk_from_codes
 _evaluate_skill_dir = _evaluation._evaluate_skill_dir
@@ -75,6 +79,10 @@ def fetch_openai_baseline():
 
 def _load_vscode_codex_baseline_additions():
     return _run_baselines(_baselines._load_vscode_codex_baseline_additions)
+
+
+def _load_local_skill_provenance_overrides():
+    return _run_baselines(_baselines._load_local_skill_provenance_overrides)
 
 
 def _parse_third_party_skill_attribution():

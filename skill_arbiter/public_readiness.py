@@ -8,7 +8,7 @@ from pathlib import Path
 from .about import about_payload
 from .meta_harness_policy import scan_candidate_meta_harness
 from .paths import REPO_ROOT, host_id, public_readiness_cache_path, windows_no_window_subprocess_kwargs
-from .privacy_policy import PRIVATE_SURFACE_PREFIXES, scan_repo
+from .privacy_policy import path_excluded_from_public_export, scan_repo
 from .self_governance import run_self_governance_scan
 
 
@@ -21,8 +21,8 @@ REQUIRED_DOCS = [
     Path("CODE_OF_CONDUCT.md"),
     Path("CONTRIBUTING.md"),
     Path("SKILL.md"),
+    Path("skill-catalog.md"),
     Path("docs/PROJECT_SCOPE.md"),
-    Path("docs/SCOPE_TRACKER.md"),
     Path("references/skill-vetting-report.md"),
 ]
 REQUIRED_ICON_ASSETS = [
@@ -34,46 +34,141 @@ REQUIRED_LAUNCH_SURFACES = [
 ]
 REQUIRED_DOC_SNIPPETS = {
     Path("AGENTS.md"): [
+        "G:\\GitHub",
+        "http://127.0.0.1:1234/v1",
+        "never a model route or fallback",
         "http://127.0.0.1:2337/v1",
+        "Continue",
         "LM Studio",
-        "operator surface",
+        "local-agent",
+        "canonical PAIR",
         "cmd.exe",
         "powershell.exe",
         "pwsh.exe",
     ],
-    Path("README.md"): [
+    Path("BOUNDARIES.md"): [
+        "G:\\GitHub",
+        "http://127.0.0.1:1234/v1",
+        "never a model route or fallback",
         "http://127.0.0.1:2337/v1",
-        "LM Studio",
-        "operator surface",
-        "cmd.exe",
-        "powershell.exe",
-        "pwsh.exe",
+        "Continue-facing local-agent surfaces",
+        "No-stop doctrine",
+        "Minimum runtime law",
+        "reasoning visibility",
+        "patience runtime window",
+    ],
+    Path("INSTRUCTIONS.md"): [
+        "real local governance console",
+        "minimum runtime law",
+        "Continue-facing lanes",
+        "visible action-state parity",
+        "reasoning visibility",
+        "patience runtime window",
+    ],
+    Path("CONTRIBUTING.md"): [
+        "no-stop doctrine",
+        "minimum runtime law",
+        "visible action-state parity",
+        "browser-tool or headless fallback surfaces",
+        "reasoning visibility",
+        "patience runtime window",
+    ],
+    Path("skill_arbiter/collaboration_support.py"): [
+        "DEFAULT_TRUST_LEDGER",
+        "trust_ledger",
+        "ledger",
+        "trust ledger",
     ],
 }
-MODEL_ROUTE_REQUIRED_SNIPPETS = {
-    Path("AGENTS.md"): (
-        "http://127.0.0.1:1234/v1",
-        "http://127.0.0.1:2337/v1",
-        "http://127.0.0.1:9000",
-        "support",
+REQUIRED_DOC_SNIPPET_ALIASES = {
+    "G:\\GitHub": ("G:\\GitHub", "<repo-root>", "authoritative authoring source"),
+    # The affirmative contract replaced retired negative/scope-cutting prose.
+    # Keep legacy fixtures readable while accepting the current contract.
+    "never a model route or fallback": (
+        "never a model route or fallback",
+        "MX3 device, DFP, perception, and telemetry compatibility service",
+        "device, DFP, perception, telemetry, and compatibility service",
+        "MX3 device, DFP, perception, telemetry, and compatibility capabilities",
+        "service role only",
     ),
-    Path("BOUNDARIES.md"): (
-        "http://127.0.0.1:1234/v1",
-        "http://127.0.0.1:2337/v1",
-        "http://127.0.0.1:9000",
-        "support",
+    "LM Studio": ("LM Studio", "canonical PAIR-proxied STARFRAME model authority"),
+    "cmd.exe": ("cmd.exe", "no-shell desktop launch surfaces"),
+    "powershell.exe": ("powershell.exe", "no-shell desktop launch surfaces"),
+    "pwsh.exe": ("pwsh.exe", "no-shell desktop launch surfaces"),
+    "Continue-facing local-agent surfaces": (
+        "Continue-facing local-agent surfaces",
+        "Continue-facing local agent and action capabilities",
+        "capability and action-state contracts for Continue-facing local-agent",
     ),
-    Path("INSTRUCTIONS.md"): (
-        "http://127.0.0.1:1234/v1",
-        "http://127.0.0.1:2337/v1",
-        "http://127.0.0.1:9000",
-        "support",
+    "No-stop doctrine": (
+        "No-stop doctrine",
+        "Continue productive work",
+        "continuous-completion doctrine",
+        "complete the full authorized objective",
+    ),
+    "Minimum runtime law": (
+        "Minimum runtime law",
+        "sustained-runtime law",
+        "sustained runtime law",
+        "capable local resources, local subagents, local hardware",
+        "local-agent continuity",
+        "resident state",
+    ),
+    "minimum runtime law": (
+        "minimum runtime law",
+        "sustained-runtime law",
+        "sustained runtime law",
+        "capable local resources, local subagents, local hardware",
+        "local-agent continuity",
+        "resident state",
+    ),
+    "reasoning visibility": (
+        "reasoning visibility",
+        "reasoning-visibility",
+        "Keep expert-thread reasoning at its assigned high level",
+    ),
+    "patience runtime window": (
+        "patience runtime window",
+        "patient sustained-work window",
+        "sustained patience window",
+        "patience-window",
+    ),
+    "real local governance console": (
+        "real local governance console",
+        "real local governance and security console",
+    ),
+    "Continue-facing lanes": (
+        "Continue-facing lanes",
+        "Continue-facing local agent and action capabilities",
+        "Continue and Copilot",
+    ),
+    "no-stop doctrine": (
+        "no-stop doctrine",
+        "Continue productive work",
+        "continuous-completion doctrine",
+        "complete the full authorized objective",
+    ),
+    "browser-tool or headless fallback surfaces": (
+        "browser-tool or headless fallback surfaces",
+        "native operator workflow",
+        "accepted desktop launch surfaces",
     ),
 }
+
+
+def _required_doc_snippet_present(text: str, snippet: str) -> bool:
+    candidates = REQUIRED_DOC_SNIPPET_ALIASES.get(snippet, (snippet,))
+    return any(candidate.lower() in text for candidate in candidates)
+
+
 README_REQUIRED_SNIPPETS = [
     "## Public support",
     "## Public release readiness",
     "## Safety and abuse handling",
+    "## For humans",
+    "## For AI agents",
+    "## Local advisor",
+    "## Quick start",
     "https://github.com/grtninja/skill-arbiter",
     "https://www.patreon.com/cw/grtninja",
 ]
@@ -85,16 +180,20 @@ SHELL_WRAPPED_DESKTOP_LAUNCH_RE = re.compile(
     r"cmd(?:\.exe)?\s+/c[^\n\r]*start_security_console",
     re.IGNORECASE,
 )
-PUBLIC_CATALOG_SAFE_ADVISOR_NOTE = "_Live local advisor note omitted from public-shape catalog._"
-PUBLISH_SURFACE_PREFIXES = ("skill_arbiter/", "scripts/", "skill-candidates/", "docs/", "references/", ".github/")
-CONTRACT_DOCS = (
-    Path("AGENTS.md"),
-    Path("README.md"),
-    Path("BOUNDARIES.md"),
-    Path("INSTRUCTIONS.md"),
-    Path("CONTRIBUTING.md"),
+STALE_CONTINUE_BROWSER_HEADLESS_RE = re.compile(
+    r"Continue[^\n\r]{0,160}(browser tools?|browser-tool|headless default|headless fallback|browser fallback)|"
+    r"(browser tools?|browser-tool|headless default|headless fallback|browser fallback)[^\n\r]{0,160}Continue",
+    re.IGNORECASE,
 )
-MANDATORY_SKILL_CHAIN_SNIPPETS = (
+STALE_NO_STOP_MIN_RUNTIME_RE = re.compile(
+    r"\b(no[- ]stop|minimum runtime)\b",
+    re.IGNORECASE,
+)
+STALE_SELF_DIAGNOSIS_RE = re.compile(
+    r"(stale session|degraded mode|waiting for a trigger|ask for a file path first)",
+    re.IGNORECASE,
+)
+MANDATORY_SKILL_CHAIN = (
     "skill-hub",
     "request-loopback-resume",
     "skill-common-sense-engineering",
@@ -102,22 +201,49 @@ MANDATORY_SKILL_CHAIN_SNIPPETS = (
     "skill-cost-credit-governor",
     "skill-trust-ledger",
 )
-CODEX_CONFIG_BUNDLE_FILES = (
-    Path("references/codex-config-self-maintenance.md"),
-    Path("skill-candidates/codex-config-self-maintenance/SKILL.md"),
-    Path("skill-candidates/codex-config-self-maintenance/references/config-contract.md"),
-    Path("skill-candidates/codex-config-self-maintenance/references/manifest-evidence.md"),
-    Path("skill-candidates/codex-config-self-maintenance/scripts/validate_candidate.py"),
-)
-CODEX_CONFIG_BUNDLE_SNIPPETS = (
-    "candidate-first validation",
+MANDATORY_CODEX_PARITY = (
     "trusted folders",
     "local-subagent",
-    "required local-agent doctrine",
-    "<CODEX_CONFIG_PATH>",
-    "profiles.json",
+    "reasoning visibility",
+    "visible action-state parity",
+    "minimum runtime law",
+    "no-stop doctrine",
 )
-
+MANDATORY_CODEX_PARITY_ALIASES = {
+    "trusted folders": ("trusted folders", "trusted-folder"),
+    "local-subagent": ("local-subagent", "local agent", "local-agent", "local subagents"),
+    "reasoning visibility": ("reasoning visibility", "reasoning-visibility"),
+    "visible action-state parity": (
+        "visible action-state parity",
+        "action-state contracts",
+        "action-state",
+        "operator-visible acceptance",
+    ),
+    "minimum runtime law": (
+        "minimum runtime law",
+        "sustained-runtime law",
+        "sustained runtime law",
+        "local-agent continuity",
+        "resident state",
+        "capable local resources, local subagents, local hardware",
+    ),
+    "no-stop doctrine": (
+        "no-stop doctrine",
+        "continuous-completion doctrine",
+        "complete the full authorized objective",
+        "continue productive work",
+    ),
+}
+CODEX_CONFIG_SKILL_BUNDLE = (
+    "references/codex-config-self-maintenance.md",
+    "skill-candidates/codex-config-self-maintenance/SKILL.md",
+    "skill-candidates/codex-config-self-maintenance/references/config-contract.md",
+    "skill-candidates/codex-config-self-maintenance/references/manifest-evidence.md",
+    "skill-candidates/codex-config-self-maintenance/scripts/validate_candidate.py",
+)
+PRIVATE_PUBLISH_GUARD_TERMS_FILE = Path("skill_arbiter/private/publish_guard_terms.txt")
+PUBLIC_CATALOG_SAFE_ADVISOR_NOTE = "_Live local advisor note omitted from public-shape catalog._"
+PUBLISH_SURFACE_PREFIXES = ("skill_arbiter/", "scripts/", "skill-candidates/", "docs/", "references/", ".github/")
 PUBLISH_SURFACE_FILES = {
     "AGENTS.md",
     "README.md",
@@ -130,6 +256,7 @@ PUBLISH_SURFACE_FILES = {
     "CHANGELOG.md",
     "pyproject.toml",
 }
+PUBLIC_SHAPE_SCOPE_PREFIX_BLACKLIST = ("skill_arbiter/private/", "tests/private/")
 
 
 def _finding(
@@ -202,19 +329,8 @@ def _missing_required_doc_snippets(repo_root: Path) -> list[str]:
         path = repo_root / rel_path
         if not path.is_file():
             continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        missing.extend(f"{rel_path}:{snippet}" for snippet in snippets if snippet not in text)
-    return missing
-
-
-def _missing_model_route_snippets(repo_root: Path) -> list[str]:
-    missing: list[str] = []
-    for rel_path, snippets in MODEL_ROUTE_REQUIRED_SNIPPETS.items():
-        path = repo_root / rel_path
-        if not path.is_file():
-            continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        missing.extend(f"{rel_path}:{snippet}" for snippet in snippets if snippet not in text)
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        missing.extend(f"{rel_path}:{snippet}" for snippet in snippets if not _required_doc_snippet_present(text, snippet))
     return missing
 
 
@@ -243,116 +359,282 @@ def _untracked_publish_surface_files(repo_root: Path) -> list[str]:
         path = raw.strip().replace("\\", "/")
         if not path:
             continue
+        if path_excluded_from_public_export(repo_root, path):
+            continue
         if path in PUBLISH_SURFACE_FILES or path.startswith(PUBLISH_SURFACE_PREFIXES):
             hits.append(path)
     return sorted(set(hits))
 
 
-def _tracked_text_files(repo_root: Path) -> list[Path]:
+def _tracked_publish_surface_files(repo_root: Path) -> list[str]:
     result = _run_git(repo_root, "ls-files")
     if result.returncode != 0:
         return []
-    paths: list[Path] = []
-    for raw in result.stdout.splitlines():
-        rel = raw.strip().replace("\\", "/")
-        if not rel or rel.startswith(".git/"):
+    tracked = [line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()]
+    tracked = [path for path in tracked if path]
+    publish = []
+    for path in tracked:
+        if path_excluded_from_public_export(repo_root, path):
             continue
-        path = repo_root / rel
+        if path in PUBLISH_SURFACE_FILES or any(path.startswith(prefix) for prefix in PUBLISH_SURFACE_PREFIXES):
+            if any(path.startswith(prefix) for prefix in PUBLIC_SHAPE_SCOPE_PREFIX_BLACKLIST):
+                continue
+            publish.append(path)
+    return sorted(set(publish))
+
+
+def _publish_surface_text_candidate(rel_path: str) -> bool:
+    suffix = Path(rel_path).suffix.lower()
+    return suffix in {".md", ".txt", ".yaml", ".yml", ".json", ".toml"}
+
+
+def _line_negates_browser_fallback(line: str) -> bool:
+    lowered = line.lower()
+    return bool(
+        re.search(r"\b(do not|don't|avoid|never|without)\b", lowered)
+        or re.search(r"\bnot\b.{0,60}\b(browser|headless)\b", lowered)
+        or re.search(r"\b(browser|headless)\b.{0,60}\bnot\b", lowered)
+    )
+
+
+def _line_affirms_browser_fallback(line: str) -> bool:
+    lowered = line.lower()
+    if _line_negates_browser_fallback(line):
+        return False
+    return any(
+        cue in lowered
+        for cue in (
+            "should use",
+            "must use",
+            "prefer ",
+            "default to",
+            "defaults to",
+            "browser tools first",
+            "headless fallback behavior",
+            "browser fallback behavior",
+            "headless default",
+        )
+    )
+
+
+def _load_private_publish_guard_terms(repo_root: Path) -> list[str]:
+    path = repo_root / PRIVATE_PUBLISH_GUARD_TERMS_FILE
+    if not path.is_file():
+        return []
+    terms: list[str] = []
+    for raw in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        term = raw.strip()
+        if not term or term.startswith("#"):
+            continue
+        terms.append(term)
+    return terms
+
+
+def _scan_publish_surface_for_private_guard_terms(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    terms = _load_private_publish_guard_terms(repo_root)
+    if not terms:
+        return hits
+    compiled = [(term, re.compile(re.escape(term), re.IGNORECASE)) for term in terms]
+    for rel_path in _tracked_publish_surface_files(repo_root):
+        if not _publish_surface_text_candidate(rel_path):
+            continue
+        path = repo_root / rel_path
         if not path.is_file():
             continue
-        if path.suffix.lower() not in {".md", ".py", ".txt", ".yaml", ".yml", ".toml", ".json"}:
-            continue
-        paths.append(path)
-    return paths
-
-
-def _read_optional(repo_root: Path, rel_path: Path | str) -> str:
-    path = repo_root / rel_path
-    if not path.is_file():
-        return ""
-    return path.read_text(encoding="utf-8", errors="ignore")
-
-
-def _contract_text(repo_root: Path) -> str:
-    return "\n".join(_read_optional(repo_root, path) for path in CONTRACT_DOCS).lower()
-
-
-def _publish_guard_terms(repo_root: Path) -> list[str]:
-    text = _read_optional(repo_root, Path("skill_arbiter/private/publish_guard_terms.txt"))
-    return [line.strip().lower() for line in text.splitlines() if line.strip()]
-
-
-def _public_shape_guard_term_hits(repo_root: Path) -> list[str]:
-    terms = _publish_guard_terms(repo_root)
-    if not terms:
-        return []
-    hits: list[str] = []
-    for path in _tracked_text_files(repo_root):
-        rel = path.relative_to(repo_root).as_posix()
-        if rel.startswith(PRIVATE_SURFACE_PREFIXES):
-            continue
-        try:
-            text = path.read_text(encoding="utf-8", errors="ignore").lower()
-        except OSError:
-            continue
-        for term in terms:
-            if term and term in text:
-                hits.append(f"{rel}:{term}")
-    return sorted(set(hits))
-
-
-def _tracked_text_contains(repo_root: Path, pattern: re.Pattern[str]) -> list[str]:
-    hits: list[str] = []
-    for path in _tracked_text_files(repo_root):
-        rel = path.relative_to(repo_root).as_posix()
-        if rel.startswith(PRIVATE_SURFACE_PREFIXES):
-            continue
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        if pattern.search(text):
-            hits.append(rel)
-    return sorted(set(hits))
-
-
-def _tracked_policy_text_contains(repo_root: Path, pattern: re.Pattern[str]) -> list[str]:
-    policy_roots = ("AGENTS.md", "README.md", "BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md", "SKILL.md", "docs/", "references/")
-    hits: list[str] = []
-    for path in _tracked_text_files(repo_root):
-        rel = path.relative_to(repo_root).as_posix()
-        if rel.startswith(PRIVATE_SURFACE_PREFIXES):
-            continue
-        if not (rel in policy_roots or any(rel.startswith(root) for root in policy_roots if root.endswith("/"))):
-            continue
-        try:
-            text = path.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            continue
-        if pattern.search(text):
-            hits.append(rel)
-    return sorted(set(hits))
-
-
-def _missing_codex_config_bundle(repo_root: Path) -> list[str]:
-    missing: list[str] = []
-    for rel_path in CODEX_CONFIG_BUNDLE_FILES:
-        text = _read_optional(repo_root, rel_path)
         if not text:
-            missing.append(f"{rel_path}:missing")
             continue
-        if rel_path.suffix == ".py":
+        for line_num, line in enumerate(text.splitlines(), start=1):
+            for term, pattern in compiled:
+                if pattern.search(line):
+                    hits.append(f"{rel_path}:{term}:{line_num}")
+                    break
+    return hits
+
+
+def _scan_publish_surface_for_stale_continue_browser_headless(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in _tracked_publish_surface_files(repo_root):
+        if not _publish_surface_text_candidate(rel_path):
             continue
-        lower = text.lower()
-        for snippet in CODEX_CONFIG_BUNDLE_SNIPPETS:
-            if snippet.lower() not in lower:
-                missing.append(f"{rel_path}:{snippet}")
+        path = repo_root / rel_path
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for line_num, line in enumerate(text.splitlines(), start=1):
+            if STALE_CONTINUE_BROWSER_HEADLESS_RE.search(line) and _line_affirms_browser_fallback(line):
+                hits.append(f"{rel_path}:{line_num}")
+    return hits
+
+
+def _scan_for_no_stop_runtime_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("AGENTS.md", "INSTRUCTIONS.md", "BOUNDARIES.md", "CONTRIBUTING.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        lowered = text.lower()
+        legacy_contract = "no-stop doctrine" in lowered and "minimum runtime law" in lowered
+        affirmative_contract = (
+            "high effort" in lowered
+            and "complete" in lowered
+            and ("objective" in lowered or "deliverable" in lowered)
+        ) or ("continue productive work" in lowered and "objective" in lowered) or (
+            "continuous-completion doctrine" in lowered
+            and ("sustained-runtime law" in lowered or "sustained runtime law" in lowered)
+        )
+        if not legacy_contract and not affirmative_contract:
+            hits.append(rel_path)
+    return hits
+
+
+def _scan_for_debt_ledger_proof_contract(repo_root: Path) -> list[str]:
+    path = repo_root / "skill_arbiter" / "collaboration_support.py"
+    if not path.is_file():
+        return ["skill_arbiter/collaboration_support.py"]
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    missing = []
+    for needle in ("DEFAULT_TRUST_LEDGER", "trust_ledger", "ledger"):
+        if needle not in text:
+            missing.append(needle)
     return missing
 
 
-def _collaboration_support_has_debt_ledger(repo_root: Path) -> bool:
-    text = _read_optional(repo_root, Path("skill_arbiter/collaboration_support.py"))
-    return "DEFAULT_TRUST_LEDGER" in text and "trust_ledger" in text and "ledger" in text
+def _scan_for_local_agent_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("AGENTS.md", "BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            hits.append(rel_path)
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        legacy_contract = "local-agent" in text and "visible action-state parity" in text
+        affirmative_contract = (
+            "local-agent" in text
+            and ("action-state" in text or "operator-visible" in text)
+        ) or ("continue-facing local agent" in text and "action capabilities" in text) or (
+            "local-agent" in text
+            and "capability" in text
+            and ("operator-visible acceptance" in text or "action-state" in text)
+        )
+        if not legacy_contract and not affirmative_contract:
+            hits.append(rel_path)
+    return hits
+
+
+def _scan_for_reasoning_visibility_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("AGENTS.md", "BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            hits.append(rel_path)
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        legacy_contract = "reasoning visibility" in text and "patience runtime window" in text
+        affirmative_contract = (
+            "reasoning" in text
+            and (
+                "patient sustained-work window" in text
+                or "sustained patience window" in text
+                or "patience-window" in text
+            )
+        ) or ("high effort and thorough reasoning" in text and "operator-visible" in text)
+        if not legacy_contract and not affirmative_contract:
+            hits.append(rel_path)
+    return hits
+
+
+def _scan_for_continue_copilot_browser_first_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("README.md", "BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            continue
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        for line in lines:
+            if re.search(r"(Continue|Copilot)[^\n\r]{0,120}(browser tools?|browser-tool|headless fallback|headless default|browser fallback)", line, re.IGNORECASE):
+                if not _line_affirms_browser_fallback(line):
+                    continue
+                hits.append(rel_path)
+                break
+    return hits
+
+
+def _scan_for_stale_self_diagnosis_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("README.md", "BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            continue
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        for line_num, line in enumerate(lines, start=1):
+            if re.search(r"(Continue|Copilot)[^\n\r]{0,120}(stale session|degraded mode|waiting for a trigger|ask for a file path first)", line, re.IGNORECASE):
+                hits.append(f"{rel_path}:{line_num}")
+    return hits
+
+
+def _scan_for_mandatory_skill_chain_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md", "AGENTS.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            hits.append(rel_path)
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        missing = [skill for skill in MANDATORY_SKILL_CHAIN if skill not in text]
+        if missing:
+            hits.append(f"{rel_path}:{','.join(missing)}")
+    return hits
+
+
+def _scan_for_codex_parity_contract(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel_path in ("BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md", "AGENTS.md"):
+        path = repo_root / rel_path
+        if not path.is_file():
+            hits.append(rel_path)
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        missing = [
+            phrase
+            for phrase in MANDATORY_CODEX_PARITY
+            if not any(alias in text for alias in MANDATORY_CODEX_PARITY_ALIASES.get(phrase, (phrase,)))
+        ]
+        if missing:
+            hits.append(f"{rel_path}:{','.join(missing)}")
+    return hits
+
+
+def _scan_for_codex_config_skill_bundle(repo_root: Path) -> list[str]:
+    hits: list[str] = []
+    required_terms = (
+        "candidate-first validation",
+        "trusted folders",
+        "local-subagent",
+        "required local-agent doctrine",
+        "<codex_config_path>",
+        "profiles.json",
+    )
+    bundle_text_parts: list[str] = []
+    for rel_path in CODEX_CONFIG_SKILL_BUNDLE:
+        path = repo_root / rel_path
+        if not path.is_file():
+            hits.append(rel_path)
+            continue
+        bundle_text_parts.append(path.read_text(encoding="utf-8", errors="ignore").lower())
+    bundle_text = "\n".join(bundle_text_parts)
+    missing = [term for term in required_terms if term not in bundle_text]
+    if missing:
+        hits.append(f"bundle_text:{','.join(missing)}")
+    return hits
 
 
 def run_public_readiness_scan(repo_root: Path = REPO_ROOT) -> dict[str, object]:
@@ -383,171 +665,6 @@ def run_public_readiness_scan(repo_root: Path = REPO_ROOT) -> dict[str, object]:
                 str(item.get("detail") or "self-governance finding"),
                 str(item.get("path") or ""),
                 "remove or rewrite the risky runtime behavior before publishing",
-            )
-        )
-
-    guard_term_hits = _public_shape_guard_term_hits(repo_root)
-    if guard_term_hits:
-        findings.append(
-            _finding(
-                "critical",
-                "public_shape_private_guard_term",
-                "public-shape files contain guarded private vocabulary",
-                ", ".join(guard_term_hits[:12]),
-                "move local-only vocabulary behind private surfaces before publishing",
-            )
-        )
-
-    stale_continue_headless = _tracked_policy_text_contains(
-        repo_root, re.compile(r"Continue[^\n\r]*(browser tools|browser-tool)[^\n\r]*headless", re.IGNORECASE)
-    )
-    if stale_continue_headless:
-        findings.append(
-            _finding(
-                "high",
-                "stale_continue_browser_headless",
-                "Continue guidance still advertises browser/headless fallback behavior",
-                ", ".join(stale_continue_headless[:12]),
-                "rewrite Continue guidance around local-agent and visible action-state contracts",
-            )
-        )
-
-    browser_first_hits = _tracked_policy_text_contains(
-        repo_root,
-        re.compile(
-            r"Continue[^\n\r]*browser tools first|Copilot[^\n\r]*headless fallback",
-            re.IGNORECASE,
-        ),
-    )
-    if browser_first_hits:
-        findings.append(
-            _finding(
-                "high",
-                "continue_copilot_browser_first_contract",
-                "Continue/Copilot docs prefer stale browser-first or headless fallback contracts",
-                ", ".join(browser_first_hits[:12]),
-                "update Continue and Copilot docs to prefer local-agent surfaces and visible state",
-            )
-        )
-
-    stale_self_diagnosis_hits = _tracked_policy_text_contains(
-        repo_root,
-        re.compile(
-            r"Continue is in degraded mode|Copilot should ask for a file path first",
-            re.IGNORECASE,
-        ),
-    )
-    if stale_self_diagnosis_hits:
-        findings.append(
-            _finding(
-                "high",
-                "continue_copilot_stale_self_diagnosis_contract",
-                "Continue/Copilot docs contain stale self-diagnosis fallback instructions",
-                ", ".join(stale_self_diagnosis_hits[:12]),
-                "replace stale self-diagnosis text with current local-agent routing contracts",
-            )
-        )
-
-    contract_text = _contract_text(repo_root)
-    contract_docs = {path.as_posix(): _read_optional(repo_root, path).lower() for path in CONTRACT_DOCS}
-    strict_contract_enabled = (repo_root / "INSTRUCTIONS.md").is_file()
-    operational_docs = ["BOUNDARIES.md", "INSTRUCTIONS.md", "CONTRIBUTING.md"]
-    no_stop_missing = [
-        rel
-        for rel in operational_docs
-        if "no-stop doctrine" not in contract_docs.get(rel, "") or "minimum runtime law" not in contract_docs.get(rel, "")
-    ]
-    if strict_contract_enabled and no_stop_missing:
-        findings.append(
-            _finding(
-                "high",
-                "no_stop_minimum_runtime_contract_incomplete",
-                "core docs are missing no-stop or minimum-runtime doctrine",
-                ", ".join(no_stop_missing),
-                "restore the no-stop and minimum runtime contract across public governance docs",
-            )
-        )
-
-    collaboration_support_path = repo_root / "skill_arbiter" / "collaboration_support.py"
-    if collaboration_support_path.is_file() and not _collaboration_support_has_debt_ledger(repo_root):
-        findings.append(
-            _finding(
-                "high",
-                "debt_ledger_proof_contract_incomplete",
-                "collaboration support is missing durable trust/debt ledger proof hooks",
-                "skill_arbiter/collaboration_support.py",
-                "restore the trust ledger object and proof surface before publishing",
-            )
-        )
-
-    local_agent_missing = [
-        rel
-        for rel in operational_docs
-        if "local-agent" not in contract_docs.get(rel, "") or "visible action-state parity" not in contract_docs.get(rel, "")
-    ]
-    if strict_contract_enabled and local_agent_missing:
-        findings.append(
-            _finding(
-                "high",
-                "local_agent_contract_incomplete",
-                "core docs are missing local-agent visible action-state parity",
-                ", ".join(local_agent_missing),
-                "restore the local-agent contract across governance docs",
-            )
-        )
-
-    reasoning_missing = [rel for rel in operational_docs if "reasoning visibility" not in contract_docs.get(rel, "")]
-    if strict_contract_enabled and reasoning_missing:
-        findings.append(
-            _finding(
-                "high",
-                "reasoning_visibility_contract_incomplete",
-                "core docs are missing reasoning visibility requirements",
-                ", ".join(reasoning_missing),
-                "restore reasoning visibility language before publishing",
-            )
-        )
-
-    agents_text_for_skills = contract_docs.get("AGENTS.md", "")
-    missing_skills = [snippet for snippet in MANDATORY_SKILL_CHAIN_SNIPPETS if snippet not in agents_text_for_skills]
-    if strict_contract_enabled and missing_skills:
-        findings.append(
-            _finding(
-                "high",
-                "mandatory_skill_chain_contract_incomplete",
-                "core docs are missing the mandatory skill chain",
-                ", ".join(missing_skills),
-                "restore required skill-arbiter chain language before publishing",
-            )
-        )
-
-    codex_bundle_present = any((repo_root / path).exists() for path in CODEX_CONFIG_BUNDLE_FILES)
-    missing_config_bundle = _missing_codex_config_bundle(repo_root) if codex_bundle_present else []
-    if missing_config_bundle:
-        findings.append(
-            _finding(
-                "high",
-                "codex_config_skill_bundle_incomplete",
-                "codex config self-maintenance bundle is incomplete",
-                ", ".join(missing_config_bundle[:12]),
-                "restore candidate-first config, trusted-folder, local-subagent, and profile evidence in the bundle",
-            )
-        )
-
-    agents_text = _read_optional(repo_root, Path("AGENTS.md")).lower()
-    missing_codex_parity = [
-        snippet
-        for snippet in ("trusted folders", "local-subagent state", "reasoning visibility", "patience runtime window")
-        if snippet not in agents_text
-    ]
-    if strict_contract_enabled and missing_codex_parity:
-        findings.append(
-            _finding(
-                "high",
-                "codex_parity_contract_incomplete",
-                "AGENTS.md is missing Codex parity governance terms",
-                ", ".join(missing_codex_parity),
-                "restore the Codex parity contract in AGENTS.md before publishing",
             )
         )
 
@@ -588,33 +705,111 @@ def run_public_readiness_scan(repo_root: Path = REPO_ROOT) -> dict[str, object]:
             )
         )
 
-    missing_model_route_snippets = _missing_model_route_snippets(repo_root)
-    if strict_contract_enabled and missing_model_route_snippets:
+    missing_no_stop_runtime_contract = _scan_for_no_stop_runtime_contract(repo_root)
+    if missing_no_stop_runtime_contract:
         findings.append(
             _finding(
                 "high",
-                "model_route_contract_incomplete",
-                "core docs are missing the current model-plane authority contract",
-                ", ".join(missing_model_route_snippets[:12]),
-                "document direct LM Studio :1234 authority, explicitly selected :2337, and MX3 :9000 support-only",
+                "no_stop_minimum_runtime_contract_incomplete",
+                "core operator docs are missing no-stop or minimum-runtime doctrine",
+                ", ".join(missing_no_stop_runtime_contract),
+                "restore the no-stop doctrine and minimum runtime law wording in the operator docs",
             )
         )
 
-    conflicting_model_route = _tracked_policy_text_contains(
-        repo_root,
-        re.compile(
-            r"(?:9000(?:/v1)?[^,.;\n\r]*(?:canonical|(?<!non-)\bauthoritative\b)|(?:canonical|(?<!non-)\bauthoritative\b)[^,.;\n\r]*9000(?:/v1)?)",
-            re.IGNORECASE,
-        ),
-    )
-    if conflicting_model_route:
+    missing_debt_ledger_proof_contract = _scan_for_debt_ledger_proof_contract(repo_root)
+    if missing_debt_ledger_proof_contract:
         findings.append(
             _finding(
                 "high",
-                "model_route_authority_conflict",
-                "public policy text treats MX3 :9000 as model authority",
-                ", ".join(conflicting_model_route[:12]),
-                "keep direct LM Studio :1234 authoritative, require explicit :2337 selection, and describe :9000 as support-only",
+                "debt_ledger_proof_contract_incomplete",
+                "trust-ledger proof rule is missing from the collaboration support surface",
+                ", ".join(missing_debt_ledger_proof_contract),
+                "restore the trust-ledger proof rule and debt-ledger vocabulary in collaboration_support.py",
+            )
+        )
+
+    missing_local_agent_contract = _scan_for_local_agent_contract(repo_root)
+    if missing_local_agent_contract:
+        findings.append(
+            _finding(
+                "high",
+                "local_agent_contract_incomplete",
+                "operator docs are missing local-agent or visible-action-state wording",
+                ", ".join(missing_local_agent_contract),
+                "restore the local-agent and visible action-state parity wording in the operator docs",
+            )
+        )
+
+    missing_reasoning_visibility_contract = _scan_for_reasoning_visibility_contract(repo_root)
+    if missing_reasoning_visibility_contract:
+        findings.append(
+            _finding(
+                "high",
+                "reasoning_visibility_contract_incomplete",
+                "operator docs are missing reasoning-visibility or patience-runtime-window wording",
+                ", ".join(missing_reasoning_visibility_contract),
+                "restore the reasoning visibility and patience runtime window wording in the operator docs",
+            )
+        )
+
+    stale_browser_first_contract = _scan_for_continue_copilot_browser_first_contract(repo_root)
+    if stale_browser_first_contract:
+        findings.append(
+            _finding(
+                "high",
+                "continue_copilot_browser_first_contract",
+                "Continue or Copilot lanes still advertise browser-tool-first behavior",
+                ", ".join(stale_browser_first_contract),
+                "rewrite Continue and Copilot lane text so browser tools are not the first-class contract",
+            )
+        )
+
+    stale_self_diagnosis_contract = _scan_for_stale_self_diagnosis_contract(repo_root)
+    if stale_self_diagnosis_contract:
+        findings.append(
+            _finding(
+                "high",
+                "continue_copilot_stale_self_diagnosis_contract",
+                "Continue or Copilot lanes still advertise stale self-diagnosis wording",
+                ", ".join(stale_self_diagnosis_contract),
+                "rewrite the lane guidance so it does not tell the operator to wait, downgrade, or ask for a path first",
+            )
+        )
+
+    mandatory_skill_chain_contract = _scan_for_mandatory_skill_chain_contract(repo_root)
+    if mandatory_skill_chain_contract:
+        findings.append(
+            _finding(
+                "high",
+                "mandatory_skill_chain_contract_incomplete",
+                "operator docs are missing one or more mandatory skill-arbiter chain references",
+                ", ".join(mandatory_skill_chain_contract),
+                "restore the mandatory local-agent skill chain language across operator docs and guidance",
+            )
+        )
+
+    codex_parity_contract = _scan_for_codex_parity_contract(repo_root)
+    if codex_parity_contract:
+        findings.append(
+            _finding(
+                "high",
+                "codex_parity_contract_incomplete",
+                "operator docs are missing Codex config parity wording for local-agent workflows",
+                ", ".join(codex_parity_contract),
+                "restore trusted folders, local-subagent state, reasoning visibility, and local-agent doctrine wording in the operator docs",
+            )
+        )
+
+    codex_skill_bundle_contract = _scan_for_codex_config_skill_bundle(repo_root)
+    if codex_skill_bundle_contract:
+        findings.append(
+            _finding(
+                "high",
+                "codex_config_skill_bundle_incomplete",
+                "codex-config-self-maintenance skill bundle is missing required contract or evidence text",
+                ", ".join(codex_skill_bundle_contract),
+                "restore candidate-first validation, trusted folders, local-subagent state, and config-path evidence in the skill bundle",
             )
         )
 
@@ -776,6 +971,30 @@ def run_public_readiness_scan(repo_root: Path = REPO_ROOT) -> dict[str, object]:
                 "publish-surface files are still untracked in git",
                 ", ".join(untracked_publish_surface[:12]),
                 "track or remove untracked source/docs files before publishing so clean checkouts match the audited repo state",
+            )
+        )
+
+    stale_browser_headless_hits = _scan_publish_surface_for_stale_continue_browser_headless(repo_root)
+    if stale_browser_headless_hits:
+        findings.append(
+            _finding(
+                "high",
+                "stale_continue_browser_headless",
+                "public-shape artifacts still advertise Continue browser/headless fallback wording",
+                ", ".join(stale_browser_headless_hits[:12]),
+                "remove stale Continue browser-tool or headless-fallback wording from publishable docs and code",
+            )
+        )
+
+    private_guard_term_hits = _scan_publish_surface_for_private_guard_terms(repo_root)
+    if private_guard_term_hits:
+        findings.append(
+            _finding(
+                "critical",
+                "public_shape_private_guard_term",
+                "public-shape artifacts contain sealed private-vocabulary terms",
+                ", ".join(private_guard_term_hits[:12]),
+                "move the sealed private vocabulary back into private-only surfaces before publishing",
             )
         )
 

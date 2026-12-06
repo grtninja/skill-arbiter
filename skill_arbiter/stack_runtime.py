@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+# This module preserves the pre-split stack_runtime import surface while
+# delegating implementation to the stack_runtime_* modules below.
+# ruff: noqa: F401
+
 import copy
 import ipaddress
 import json
@@ -13,7 +17,7 @@ from shutil import which
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-from .llm_advisor import advisor_model, available_models, request_local_advice
+from .llm_advisor import advisor_base_url, advisor_model, advisor_status, available_models, request_local_advice
 from .paths import windows_no_window_subprocess_kwargs
 from .stack_runtime_common import _first_dict, _first_int, _first_str, _pick_dict, _pick_str, _sanitize_path_hint
 from .stack_runtime_processes import (
@@ -27,6 +31,7 @@ from .stack_runtime_processes import (
 )
 from .stack_runtime_profiles import (
     ENABLE_CODEX_WATCH_ENV,
+    DEFAULT_STACK_HEALTH_URL,
     KNOWN_STACK_MODES,
     POLL_PROFILE_ENV,
     POLL_PROFILE_OVERRIDES,

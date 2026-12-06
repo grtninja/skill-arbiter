@@ -1,0 +1,3 @@
+display_name: Heartbeat Governor Modulation
+short_description: Keep active heartbeats focused, skill-aware, and STARFRAME-safe.
+default_prompt: Update the active heartbeat using the current lane evidence, Eddie's cadence limits, /skill reminders, reset-resistance language, and a learning loop for future skill updates.

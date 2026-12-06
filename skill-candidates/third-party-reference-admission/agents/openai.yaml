@@ -1,0 +1,4 @@
+interface:
+  display_name: "Third-Party Reference Admission"
+  short_description: "Admit third-party reference repos as bounded local evidence/tools with provenance and export boundaries"
+  default_prompt: "Use $third-party-reference-admission to admit third-party reference repositories as bounded local evidence or implementation probes; preserve source provenance, license/privacy/public-export boundaries, and block only concrete unsafe actions."

@@ -48,7 +48,7 @@ class NullClawStateBase:
             "application": about["application"],
             "version": about["version"],
             "host_id": self.host_id,
-            "policy_mode": "guarded_auto",
+            "policy_mode": "guarded_operator",
             "skills_root": "$CODEX_HOME/skills",
             "candidate_root": self._candidate_root_label(),
             "inventory_ready": self._module.inventory_cache_path().is_file(),

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Speech I2V Tail"
+  short_description: "Final-keyframe speech I2V with QC"
+  default_prompt: "Use $media-speech-i2v-tail to generate a forward-only speech tail from the accepted final keyframe and calibrated voice audio."

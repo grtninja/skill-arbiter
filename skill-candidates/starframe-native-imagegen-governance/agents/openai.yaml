@@ -1,0 +1,4 @@
+interface:
+  display_name: "STARFRAME Native Imagegen Governance"
+  short_description: "Protect native imagegen routing, timeouts, and private request fidelity"
+  default_prompt: "Use $starframe-native-imagegen-governance for Eddie's protected native image-generation, no-fallback, timeout-recovery, source-lock, or private STARFRAME visual-routing requirements; keep $imagegen as the general system baseline."

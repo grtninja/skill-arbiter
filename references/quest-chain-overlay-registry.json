@@ -1,0 +1,271 @@
+{
+  "schema": "starframe.managed_plugin_overlay_registry.v1",
+  "generated_for": "quest-chains 1.0.0 (starframe-local)",
+  "policy": "Quest chains are plugins like any other plugin: same source-hash binding, same overlay evidence contract, same admission path. No special-casing per the player-agnostic arena axiom. Chain sources are immutable; a changed chain ships as a new version. Admission (whitelist/immutable) is Eddie's governance decision; rows below are candidates until admitted.",
+  "overlays": [
+    {
+      "source": {
+        "exposed_name": "quest-chains:avatarcore-embodiment",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/avatarcore-embodiment/1.0.0/chain.json",
+        "sha256": "7db00fbe99e05f85f6b102f9770d0e3e443b5461bb30bf690126e5ec3615aa7c"
+      },
+      "overlay_skill": "starframe-quest-avatarcore-embodiment"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:codex-collaborator-handoff",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/codex-collaborator-handoff/1.0.0/chain.json",
+        "sha256": "1aca816bbc178c61c1e092fae92e8fa68851c321e3bc9307dcb9bea932dc1050"
+      },
+      "overlay_skill": "starframe-quest-codex-collaborator-handoff"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:continuity-gateway-route",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/continuity-gateway-route/1.0.0/chain.json",
+        "sha256": "1ea5fdf254a8398b9bf374139074c6c8f04bf8d11de0875d95b5f9deeaf4ea70"
+      },
+      "overlay_skill": "starframe-quest-continuity-gateway-route"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:fbx-to-vrma-convert",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/fbx-to-vrma-convert/1.0.0/chain.json",
+        "sha256": "a85db8107611e4474b2f05f54c60a6f77b4be62331093d71881cd331037b557b"
+      },
+      "overlay_skill": "starframe-quest-fbx-to-vrma-convert"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:gpu-foundry-characterization",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/gpu-foundry-characterization/1.0.0/chain.json",
+        "sha256": "6e14c29ec2536a76d0528bd4fc51f7da16e492ed1b1d422d9b367dfcbdaa9661"
+      },
+      "overlay_skill": "starframe-quest-gpu-foundry-characterization"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:guardianwall-govern",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/guardianwall-govern/1.0.0/chain.json",
+        "sha256": "52ff1c78c4f354680790ce1bb64aa757522c5afdb94cd658afe201b766b64eb7"
+      },
+      "overlay_skill": "starframe-quest-guardianwall-govern"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:hive-mind-observation",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/hive-mind-observation/1.0.0/chain.json",
+        "sha256": "8c94d8bb1a653b649bc0cc1cbe5e6c3bd50704b96718f6685084f0d499ee0a2f"
+      },
+      "overlay_skill": "starframe-quest-hive-mind-observation"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:media-workbench-generation",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/media-workbench-generation/1.0.0/chain.json",
+        "sha256": "47a9e95ae147620bf923424464c16845ab339c786c046eab792a2cf73cc38a97"
+      },
+      "overlay_skill": "starframe-quest-media-workbench-generation"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:mesh-ddc-job",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/mesh-ddc-job/1.0.0/chain.json",
+        "sha256": "95a6fe29933515ce93f557172799905d39f2fac78f4e7b3d4509cb968cfeae19"
+      },
+      "overlay_skill": "starframe-quest-mesh-ddc-job"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:metaharness-reconcile",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/metaharness-reconcile/1.0.0/chain.json",
+        "sha256": "9651d809f3b092078e4712733ddd3cc9eaec893a574ffca7cbf50f20e5e79c18"
+      },
+      "overlay_skill": "starframe-quest-metaharness-reconcile"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:mx3-shim-validation",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/mx3-shim-validation/1.0.0/chain.json",
+        "sha256": "db222352947d906876f256a44f0639461f5e73be12486304bc5fe290059608f9"
+      },
+      "overlay_skill": "starframe-quest-mx3-shim-validation"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:nemoclaw-secure-run",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/nemoclaw-secure-run/1.0.0/chain.json",
+        "sha256": "305367cab056089efb1c6ace9b9dc67615fbb69115c61267ee7d801e9b9d6c9e"
+      },
+      "overlay_skill": "starframe-quest-nemoclaw-secure-run"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:pc-control-fleet-proof",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/pc-control-fleet-proof/1.0.0/chain.json",
+        "sha256": "458481ea7f279df861a09193d6cb4dd574d0bcbc1844a5793cbb654e2724b416"
+      },
+      "overlay_skill": "starframe-quest-pc-control-fleet-proof"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:penny-lite-companion",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/penny-lite-companion/1.0.0/chain.json",
+        "sha256": "6839e27dd242103efe99417b5709a1eeb20c0dc6faf8f65c12d5c63aa83c586a"
+      },
+      "overlay_skill": "starframe-quest-penny-lite-companion"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:penny-voice-profile",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/penny-voice-profile/1.0.0/chain.json",
+        "sha256": "137e6d6cd5026fbb1092892d21fa33421d5e0c3b77878286b690ff7408318f41"
+      },
+      "overlay_skill": "starframe-quest-penny-voice-profile"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:plugin-evaluation",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/plugin-evaluation/1.0.0/chain.json",
+        "sha256": "e9a5c57bb870a0d3cfdf0fe6fa5153171392ad146f8d17261ad131483e6a65b0"
+      },
+      "overlay_skill": "starframe-quest-plugin-evaluation"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:pr-review-verify-cycle",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/pr-review-verify-cycle/1.0.0/chain.json",
+        "sha256": "db6cb2dd007b1ea07bfa4bca82e108685849dc9c71f8770c72c272b94ef644b7"
+      },
+      "overlay_skill": "starframe-quest-pr-review-verify-cycle"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:qwen-training-campaign",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/qwen-training-campaign/1.0.0/chain.json",
+        "sha256": "63f916e9817f2b6fd2c09e895a18afec6021a90be34b9d42996010146367e170"
+      },
+      "overlay_skill": "starframe-quest-qwen-training-campaign"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:responsible-disclosure",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/responsible-disclosure/1.0.0/chain.json",
+        "sha256": "a5c0ae4f105eedc3a055028c49fff1805f8b8a7ce12e210f5e1a71f645330264"
+      },
+      "overlay_skill": "starframe-quest-responsible-disclosure"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:robotics-aegis-curation",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/robotics-aegis-curation/1.0.0/chain.json",
+        "sha256": "90c93efbb3227db7e05958cbd31dd668f231882e0e015de3a738bf2bd869f683"
+      },
+      "overlay_skill": "starframe-quest-robotics-aegis-curation"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:shockwave-deployment",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/shockwave-deployment/1.0.0/chain.json",
+        "sha256": "ff6f366346127ebe203da832466c7a5ca81f7a8608645ad374d2cd8c7c71b26b"
+      },
+      "overlay_skill": "starframe-quest-shockwave-deployment"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:skill-admission-pipeline",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/skill-admission-pipeline/1.0.0/chain.json",
+        "sha256": "ced8c2dc98e6fef36d09607ffd763632d9036e483f7861a222e952a961ba4935"
+      },
+      "overlay_skill": "starframe-quest-skill-admission-pipeline"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:trust-layer-evolution",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/trust-layer-evolution/1.0.0/chain.json",
+        "sha256": "8aabcacdeb6a56f0cb5731b5d8c25b726e42fa104fb1804733c0fba2f9d69371"
+      },
+      "overlay_skill": "starframe-quest-trust-layer-evolution"
+    },
+    {
+      "source": {
+        "exposed_name": "quest-chains:vroid-booth-pipeline",
+        "plugin": "quest-chains",
+        "marketplace": "starframe-local",
+        "version": "1.0.0",
+        "relative_path": "starframe-local/quest-chains/vroid-booth-pipeline/1.0.0/chain.json",
+        "sha256": "36ea8e3c1d8ec6ff0446a2f081997b5d732d0e9ddb60b0f42b63cffdcbdacef8"
+      },
+      "overlay_skill": "starframe-quest-vroid-booth-pipeline"
+    }
+  ]
+}

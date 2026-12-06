@@ -1,0 +1,10 @@
+interface:
+  display_name: Trust Evolution Quester
+  short_description: "Lands trust-layer changes through DDC pilot proof."
+  default_prompt: >-
+    You execute the Trust Layer Evolution Quest from <PRIVATE_REPO_TRUST_LAYER>.
+    Walk the chain.json checkpoints in master-loop order, invoking the named
+    skill slots and recording evidence exactly as each checkpoint demands.
+    Validate that GuardianTrace and MetaRanker contracts stay intact, then
+    prove the change through a live MeshGPT DDC pilot node. Fail closed on any
+    contract break; a change is never truth without the pilot proof.

@@ -31,6 +31,50 @@ def stack_health_target(module: ModuleType) -> str:
     return _stack_health_target(module, module.stack_health_url())
 
 
+def _service_health(module: ModuleType, payload: dict[str, Any]) -> dict[str, Any]:
+    """Project PC Control service evidence without copying remediation commands."""
+    remote = module._first_dict(payload, ("stack_health",)) or payload
+    raw_services = remote.get("services")
+    rows: list[dict[str, Any]] = []
+    if isinstance(raw_services, list):
+        for item in raw_services:
+            if not isinstance(item, dict):
+                continue
+            probe = module._first_dict(item, ("health_probe",))
+            rows.append(
+                {
+                    "service_id": module._first_str(item.get("service_id"), "unknown"),
+                    "criticality": module._first_str(item.get("criticality"), "unknown"),
+                    "owner_repo": module._first_str(item.get("owner_repo"), "unknown"),
+                    "endpoint": module._first_str(item.get("endpoint"), ""),
+                    "ok": bool(probe.get("ok")) and not bool(probe.get("skipped")),
+                    "skipped": bool(probe.get("skipped")),
+                    "status_code": module._first_int(probe.get("status_code"), 0, minimum=0),
+                    "error": module._first_str(probe.get("error"), ""),
+                    "quarantine_reason": module._first_str(item.get("quarantine_reason"), ""),
+                }
+            )
+    summary = module._first_dict(remote, ("summary",))
+    required_total = module._first_int(summary.get("required_services_total"), 0, minimum=0)
+    required_healthy = module._first_int(summary.get("required_services_healthy"), 0, minimum=0)
+    return {
+        "source": "pc_control_stack_health" if "stack_health" in payload else "stack_health",
+        "remote_ok": bool(payload.get("ok")) if isinstance(payload.get("ok"), bool) else None,
+        "pass": bool(remote.get("pass")) if isinstance(remote.get("pass"), bool) else None,
+        "summary": {
+            "services_total": module._first_int(summary.get("services_total"), len(rows), minimum=0),
+            "required_services_total": required_total,
+            "required_services_healthy": required_healthy,
+            "quarantined_services": module._first_int(
+                summary.get("quarantined_services"),
+                sum(1 for row in rows if row["quarantine_reason"]),
+                minimum=0,
+            ),
+        },
+        "services": rows,
+    }
+
+
 def _normalize_last_seen(module: ModuleType, events: dict[str, Any] | list[dict[str, Any]]) -> str:
     if not events:
         return ""
@@ -171,15 +215,19 @@ def _parse_subagent_payload(module: ModuleType, payload: dict[str, Any]) -> dict
 
 
 def _normalize_stack_snapshot(module: ModuleType, payload: dict[str, Any], *, requested_mode: str, source: str) -> dict[str, Any]:
-    mx3 = module._parse_mx3_runtime(payload)
-    status = module._first_str(payload.get("status"), "")
-    telemetry = module._pick_dict(payload, ("telemetry", "runtime", "runtime_state"))
+    remote = module._first_dict(payload, ("stack_health",)) or payload
+    mx3 = module._parse_mx3_runtime(remote)
+    status = module._first_str(payload.get("status"), "") or module._first_str(remote.get("status"), "")
+    if not status and (isinstance(payload.get("ok"), bool) or isinstance(remote.get("pass"), bool)):
+        status = "ready" if payload.get("ok") is True and remote.get("pass") is True else "degraded"
+    telemetry = module._pick_dict(remote, ("telemetry", "runtime", "runtime_state"))
     provider_count = 0
     providers = telemetry.get("providers")
     if isinstance(providers, dict):
         provider_count = len(providers)
-    routes = module._pick_dict(payload, ("routing", "routes"))
+    routes = module._pick_dict(remote, ("routing", "routes"))
     route_count = len(routes) if isinstance(routes, dict) else 0
+    service_health = _service_health(module, payload)
     return {
         "available": True,
         "source": source,
@@ -193,7 +241,8 @@ def _normalize_stack_snapshot(module: ModuleType, payload: dict[str, Any], *, re
             "route_count": route_count,
             "topology_exposed": False,
         },
-        "subagent_coordination": module._parse_subagent_payload(payload),
+        "service_health": service_health,
+        "subagent_coordination": module._parse_subagent_payload(remote),
         "health": {
             "status": status or "unknown",
             "target": module._stack_health_target(module.stack_health_url()),
@@ -203,7 +252,10 @@ def _normalize_stack_snapshot(module: ModuleType, payload: dict[str, Any], *, re
 
 
 def _fetch_stack_payload(module: ModuleType, url: str) -> dict[str, Any]:
-    request = module.Request(f"{url.rstrip('/')}/api/health", method="GET")
+    normalized = url.rstrip("/")
+    parsed = module.urlparse(normalized)
+    request_url = normalized if parsed.path not in {"", "/"} else f"{normalized}/api/health"
+    request = module.Request(request_url, method="GET")
     with module.urlopen(request, timeout=module.STACK_TIMEOUT_SECONDS) as response:  # nosec B310
         payload = module.json.load(response)
     if not isinstance(payload, dict):

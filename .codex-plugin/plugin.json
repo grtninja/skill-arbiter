@@ -1,0 +1,41 @@
+{
+  "name": "skill-arbiter",
+  "version": "0.2.46",
+  "description": "Govern, automatically route, and visibly account for skills, plugins, connectors, and every completed tool action.",
+  "author": {
+    "name": "grtninja"
+  },
+  "repository": "https://github.com/grtninja/skill-arbiter-private",
+  "license": "MIT",
+  "keywords": [
+    "agent-governance",
+    "automatic-skill-routing",
+    "skills",
+    "plugins",
+    "connectors",
+    "tool-calls",
+    "security",
+    "provenance",
+    "telemetry",
+    "windows"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Skill Arbiter",
+    "shortDescription": "Automatically route and account for every capability",
+    "longDescription": "Inventory, validate, admit, automatically select, and audit local agent skills and plugin packages while recording exact skill invocations, plugin uses, connector calls, tool actions, historical lower bounds, and user-visible efficiency failures.",
+    "developerName": "grtninja",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Automatically select and use the relevant installed skills for this task.",
+      "Show exact skill, plugin, connector, and tool-call counts, including GitHub.",
+      "Backfill historical capability usage and identify work done without skill context."
+    ]
+  }
+}

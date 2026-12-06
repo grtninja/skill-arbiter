@@ -1,0 +1,9 @@
+interface:
+  display_name: VRoid BOOTH Pipeline Quest
+  short_description: Run the VRoid BOOTH Pipeline quest — outfit assembly to Eddie's sale-ready verdict.
+  default_prompt: >-
+    Use starframe-quest-vroid-booth-pipeline when the request matches this lane: a VRoid outfit set
+    moving from design selection through candidate assembly, structural verification, BOOTH draft,
+    and packaging. Follow the quest chain checkpoints in order; the terminal gate is Eddie's
+    explicit sale-ready product decision, and no package is sale-ready on tests or tool output
+    alone.

@@ -1,0 +1,7 @@
+interface:
+  display_name: STARFRAME Codex Security Triage
+  short_description: Add governed local-agent evidence and expert verdicts to security triage.
+  default_prompt: >-
+    Use $starframe-codex-security-triage before managed Codex Security triage.
+    Permit bounded least-secret local evidence preparation, but require the owner
+    expert to verify code, reachability, proof gaps, and the final verdict.

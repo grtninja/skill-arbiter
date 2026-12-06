@@ -1,6 +1,9 @@
 ---
-name: skill-openclaw-nullclaw-integration
-description: Reconcile OpenClaw and NullClaw upstream changes into router-aware MeshGPT, MX3 shim, and AvatarCore lanes with privacy-safe attribution, release-provenance gating, and deterministic test gates.
+name: "skill-openclaw-nullclaw-integration"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Reconcile OpenClaw and NullClaw upstream changes into router-aware MeshGPT, MX3 shim, and AvatarCore lanes with privacy-safe attribution, release-provenance gating, and deterministic test gates."
 ---
 
 # Skill OpenClaw NullClaw Integration

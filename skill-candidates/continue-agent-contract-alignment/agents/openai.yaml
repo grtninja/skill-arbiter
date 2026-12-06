@@ -1,0 +1,4 @@
+interface:
+  display_name: "Continue Agent Contract Alignment"
+  short_description: "Repair Continue tool and visible-chat contract drift"
+  default_prompt: "Use $continue-agent-contract-alignment to validate the current Continue agent/tool syntax and operator-visible outcome without interfering with another active VS Code worker."

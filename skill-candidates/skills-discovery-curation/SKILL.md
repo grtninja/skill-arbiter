@@ -1,6 +1,9 @@
 ---
-name: skills-discovery-curation
-description: Discover, triage, and prioritize Codex skills for a repository or workspace. Use for one-time audits and recurring curation runs after cross-repo MX3/shim drift scans.
+name: "skills-discovery-curation"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Discover, triage, and prioritize Codex skills for a repository or workspace. Use for one-time audits and recurring curation runs after cross-repo MX3/shim drift scans."
 ---
 
 # Skills Discovery and Curation
@@ -13,8 +16,8 @@ Use this skill to build a practical skill portfolio for a repo.
 2. Capture the current meta-harness authority contract for the curation pass:
    - PC Control evidence/status surfaces first
    - canonical repo root `G:\GitHub` on the maintainer workstation
-- direct LM Studio authoritative model lane `http://127.0.0.1:1234/v1`
-- `http://127.0.0.1:2337/v1` only when explicitly selected; `http://127.0.0.1:9000` is non-model MX3 support only
+   - canonical PAIR-proxied model front door `http://127.0.0.1:1234/v1`, optional explicit `:2337`, and service-role-only `:9000`
+   - `http://127.0.0.1:1234/v1` as canonical only after a live selected-model request
 3. Inventory available skills and currently installed skills.
 4. If maintaining multiple repos, run `$skills-cross-repo-radar` first.
 5. When the ask is about recent Codex work, inspect recent local workstreams/continuity artifacts as evidence in addition to git history.
@@ -28,7 +31,7 @@ Use this skill to build a practical skill portfolio for a repo.
 13. Require arbiter evidence status `pass` before admitting candidates.
 14. Propose a minimal prioritized skill set (core first, optional second) with usage guardrail status.
 15. Provide admission plan using local `skill-arbiter` lockdown flow.
-16. For meta-harness or whole-PC curation, normalize repo paths to `G:\GitHub`, capture PC Control status/evidence first, and treat direct LM Studio `http://127.0.0.1:1234/v1` as model authority, selecting `http://127.0.0.1:2337/v1` explicitly and keeping `:9000` support-only.
+16. For meta-harness or whole-PC curation, normalize repo paths to `G:\GitHub`, capture PC Control status/evidence first, and treat `http://127.0.0.1:1234/v1` as canonical, `:2337` as optional and explicitly selected, and `:9000` as service-role-only.
 
 ## Discovery Commands
 

@@ -1,6 +1,9 @@
 ---
-name: repo-b-wsl-hybrid-ops
-description: Operate and diagnose the Windows-host plus WSL-auxiliary split for <PRIVATE_REPO_B>. Use when validating hybrid service reachability, enforcing hardware-on-Windows boundaries, or debugging cross-host connectivity for ComfyUI and LM Studio helpers.
+name: "repo-b-wsl-hybrid-ops"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Operate and diagnose the Windows-host plus WSL-auxiliary split for $PRIVATE_REPO_B. Use when validating hybrid service reachability, enforcing hardware-on-Windows boundaries, or debugging cross-host connectivity for ComfyUI and LM Studio helpers."
 ---
 
 # REPO_B Shim WSL Hybrid Ops
@@ -44,7 +47,7 @@ python tools/hybrid_doctor.py --pretty
 
 LM Studio note:
 
-- `http://127.0.0.1:1234/v1` is the direct LM Studio model authority and the success gate for the model lane; use `:2337/v1` only when explicitly selected and keep MX3 `:9000` support-only.
+- `http://127.0.0.1:1234/v1` is the canonical PAIR-proxied model front door; use it as the model gate while keeping WSL and service readiness separately evidenced.
 
 Hardware strict (Windows-only):
 

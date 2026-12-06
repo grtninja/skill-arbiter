@@ -1,5 +1,8 @@
 ---
-name: eightctl
+name: "eightctl"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Control Eight Sleep pods (status, temperature, alarms, schedules)."
 ---
 

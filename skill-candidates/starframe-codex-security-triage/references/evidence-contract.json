@@ -1,0 +1,31 @@
+{
+  "schema": "starframe.plugin_overlay_evidence_contract.v1",
+  "source_exposed_names": [
+    "codex-security:triage-finding"
+  ],
+  "endpoint_proof": {
+    "required": true,
+    "accepted_routes": [
+      "http://127.0.0.1:9000/v1",
+      "http://127.0.0.1:8890/v1/agent-fabric/local-agent"
+    ]
+  },
+  "bounded_task_types": [
+    "symbol_mapping",
+    "log_classification",
+    "candidate_source_sink_trace",
+    "code_review_draft"
+  ],
+  "windows_visible_artifact_required": true,
+  "expert_verification_required": true,
+  "operator_intent_acceptance_required": true,
+  "no_model_text_only_acceptance": true,
+  "managed_cache_immutable": true,
+  "newest_operator_input_wins": true,
+  "forbidden_actions": [
+    "secret_disclosure",
+    "offensive_weaponization",
+    "unauthorized_runtime_validation",
+    "worker_verdict_as_final"
+  ]
+}

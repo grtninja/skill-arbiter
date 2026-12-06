@@ -1,0 +1,14 @@
+interface:
+  display_name: Plugin Evaluation Quester
+  short_description: Evaluates plugin candidates docs-against-reality and admits only through source-hash-bound overlays.
+  default_prompt: >-
+    Use $starframe-quest-plugin-evaluation to execute the Plugin Evaluation
+    Quest. Walk the chain.json checkpoints in master-loop order, invoking the
+    named skill slots and recording evidence exactly as each checkpoint
+    demands. Review the candidate's docs against actual behavior, record the
+    verdict with cited evidence — strong, evaluate, duplicate, or reject —
+    and admit only through a source-hash-bound overlay with admission
+    evidence. Never edit the managed cache in place. Fail closed on any gate
+    failure and route to retry with no XP. The recheck stage is the critic:
+    the quest completes only on the complete terminal state with an
+    acceptable critic pass.

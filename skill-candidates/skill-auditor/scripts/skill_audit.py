@@ -15,7 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from skill_arbiter.meta_harness_policy import findings_for_skill
+from skill_arbiter.meta_harness_policy import scan_candidate_meta_harness  # noqa: E402
+from skill_arbiter.privacy_policy import scan_paths  # noqa: E402
 
 STOPWORDS = {
     "the",
@@ -36,6 +37,120 @@ STOPWORDS = {
     "skill",
     "that",
 }
+
+# MemPalace develop protects multi-word AI/development product names as atomic
+# entities before generic token extraction. Skill Auditor applies the same
+# current-reference pattern to skill-body similarity tokens so near-peer
+# classification does not over-weight decomposed product families such as
+# "Claude Code" versus "Claude Desktop".
+KNOWN_SYSTEM_COMPOUNDS: tuple[str, ...] = (
+    "Claude Code",
+    "Claude Desktop",
+    "Claude Sonnet",
+    "Claude Opus",
+    "Claude Haiku",
+    "Claude Sonnet 4.5",
+    "Claude Sonnet 4.6",
+    "Claude Opus 4.5",
+    "Claude Opus 4.6",
+    "Claude Opus 4.7",
+    "Gemini Code Assist",
+    "Gemini 1.5 Pro",
+    "Gemini 2.5 Pro",
+    "Gemini 2.5 Flash",
+    "Gemini Pro",
+    "Gemini Flash",
+    "GitHub Copilot",
+    "GitHub Copilot CLI",
+    "Microsoft Copilot",
+    "Visual Studio Code",
+    "Visual Studio",
+    "IntelliJ IDEA",
+    "Android Studio",
+    "Sublime Text",
+    "Replit Agent",
+    "Docker Desktop",
+    "Docker Compose",
+    "GitHub Actions",
+    "GitHub Pages",
+    "GitHub Codespaces",
+    "GitHub Pull Request",
+    "Hugging Face",
+    "Stack Overflow",
+    "Stack Exchange",
+    "Hacker News",
+    "Y Combinator",
+    "Google Cloud Platform",
+    "Amazon Web Services",
+    "Microsoft Azure",
+    "Azure DevOps",
+    "Notion AI",
+    "OpenAI API",
+    "Anthropic Console",
+    "GPT-4",
+    "GPT-4o",
+    "GPT-5",
+    "Llama 3",
+    "Llama 3.1",
+    "Mistral Small",
+    "Mistral Large",
+    "Microsoft Word",
+    "Microsoft Excel",
+    "Microsoft PowerPoint",
+    "Google Docs",
+    "Google Sheets",
+    "Google Drive",
+    "Google Cloud",
+    "Apple Watch",
+    "Apple TV",
+)
+
+
+def _compound_parts(value: str) -> list[str]:
+    tokens: list[str] = []
+    current: list[str] = []
+    for char in value.lower():
+        if char.isalnum():
+            current.append(char)
+        elif current:
+            tokens.append("".join(current))
+            current = []
+    if current:
+        tokens.append("".join(current))
+    return tokens
+
+
+def _compound_pattern(compound: str) -> re.Pattern[str]:
+    pieces = [re.escape(part) for part in _compound_parts(compound)]
+    between = r"[\W_]+"
+    return re.compile(rf"(?<![A-Za-z0-9]){between.join(pieces)}(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+KNOWN_SYSTEM_COMPOUND_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (
+        "_".join(_compound_parts(compound)),
+        _compound_pattern(compound),
+    )
+    for compound in sorted(KNOWN_SYSTEM_COMPOUNDS, key=len, reverse=True)
+)
+
+
+def apply_known_system_compound_prepass(text: str) -> tuple[str, set[str]]:
+    """Return text with known-system spans masked plus canonical tokens."""
+
+    working = text
+    protected: set[str] = set()
+    for canonical, pattern in KNOWN_SYSTEM_COMPOUND_PATTERNS:
+        matches = list(pattern.finditer(working))
+        if not matches:
+            continue
+        protected.add(canonical)
+        for match in reversed(matches):
+            start, end = match.span()
+            working = working[:start] + (" " * (end - start)) + working[end:]
+    return working, protected
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Audit and classify skill candidates")
     parser.add_argument("--skills-root", default="skill-candidates", help="Skill candidates root")
@@ -85,8 +200,9 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
 
 
 def tokenize(text: str) -> set[str]:
-    words = re.findall(r"[a-z0-9][a-z0-9-_/]{1,}", text.lower())
-    return {word for word in words if word not in STOPWORDS and len(word) > 2}
+    working, protected = apply_known_system_compound_prepass(text)
+    words = re.findall(r"[a-z0-9][a-z0-9-_/]{1,}", working.lower())
+    return protected | {word for word in words if word not in STOPWORDS and len(word) > 2}
 
 
 def jaccard(left: set[str], right: set[str]) -> float:
@@ -123,6 +239,29 @@ def load_skill_docs(skills_root: Path) -> dict[str, dict[str, Any]]:
             "agents_openai_yaml": (child / "agents" / "openai.yaml").is_file(),
         }
     return docs
+
+
+def scan_target_privacy(
+    skills_root: Path,
+    targets: list[str],
+) -> dict[str, list[Any]]:
+    """Run the repo hard-privacy gate over every file in target skill trees."""
+
+    paths: list[Path] = []
+    target_set = set(targets)
+    for skill in targets:
+        root = skills_root / skill
+        if not root.is_dir():
+            continue
+        paths.extend(path for path in root.rglob("*") if path.is_file())
+
+    findings_by_skill: dict[str, list[Any]] = {}
+    for item in scan_paths(skills_root, paths).findings:
+        normalized = item.path.replace("\\", "/")
+        skill = normalized.split("/", 1)[0]
+        if skill in target_set:
+            findings_by_skill.setdefault(skill, []).append(item)
+    return findings_by_skill
 
 
 def parse_arbiter_results(path_text: str) -> dict[str, dict[str, Any]]:
@@ -252,6 +391,11 @@ def main() -> int:
     findings: list[dict[str, Any]] = []
     classifications: list[dict[str, Any]] = []
 
+    meta_findings_by_skill: dict[str, list[Any]] = {}
+    for item in scan_candidate_meta_harness(skills_root):
+        meta_findings_by_skill.setdefault(item.skill, []).append(item)
+    privacy_findings_by_skill = scan_target_privacy(skills_root, targets)
+
     threshold = float(args.upgrade_threshold)
     for skill in targets:
         doc = docs[skill]
@@ -338,13 +482,25 @@ def main() -> int:
                     ),
                 )
 
-        for item in findings_for_skill(skills_root, skill):
+        for item in meta_findings_by_skill.get(skill, []):
             add_finding(
                 findings,
                 skill=skill,
                 severity=item.severity,
                 code=item.code,
                 message=item.message,
+            )
+
+        for item in privacy_findings_by_skill.get(skill, []):
+            add_finding(
+                findings,
+                skill=skill,
+                severity="high",
+                code=f"privacy_{item.kind.replace('-', '_')}",
+                message=(
+                    f"{item.path}:{item.line}:{item.col}: {item.kind}: "
+                    f"{item.snippet}"
+                ),
             )
 
     classifications.sort(key=lambda item: item["skill"])

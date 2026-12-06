@@ -1,0 +1,7 @@
+interface:
+  display_name: STARFRAME Superpowers Local-Agent Evidence
+  short_description: Govern Superpowers dispatch, plans, and reviews through local evidence gates.
+  default_prompt: >-
+    Use $starframe-superpowers-local-agent-evidence before Superpowers dispatch,
+    plan execution, or review. Preserve newest operator intent, route bounded work
+    to admitted local agents, and require Windows artifacts plus owner verification.

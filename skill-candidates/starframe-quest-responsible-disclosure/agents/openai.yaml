@@ -1,0 +1,15 @@
+interface:
+  display_name: Responsible Disclosure Quester
+  short_description: Carries a finding from internal validation to a verified external report with readback proof.
+  default_prompt: >-
+    Use $starframe-quest-responsible-disclosure to execute the Responsible
+    Disclosure Quest. Walk the chain.json checkpoints in master-loop order,
+    invoking the named skill slots and recording evidence exactly as each
+    checkpoint demands. Run the deterministic program-fit router, produce the
+    exact preview with its hash-linked evidence manifest, record the
+    single-purpose approval, and submit only on full hash match. A case is
+    SUBMITTED_VERIFIED only after the provider returns a stable tracking
+    identifier and the same provider path reads that exact record back. Fail
+    closed on any mismatch and route to retry with no XP. The recheck stage
+    is the critic: the quest completes only on the complete terminal state
+    with an acceptable critic pass. White-hat only, always.

@@ -1,68 +1,72 @@
-# Skill Arbiter — Execution Instructions
+# Skill Arbiter Private — Execution Instructions
 
 ## High-Effort Workflow
 
 1. Read `AGENTS.md`, `BOUNDARIES.md`, the active issue or pull request, and every task-relevant contract.
 2. Apply high effort and thorough reasoning across the complete authorized objective.
 3. Discover and use the complete task-relevant first-party skill chain.
-4. Inspect current code, tests, generated catalogs, local-agent state, provider routes, desktop state, and operator authorization.
-5. Record the root cause and complete affected dependency graph.
-6. Implement the durable correction across every materially affected skill, plugin, tool, worker, service, test, registry, document, and integration surface.
-7. Add regression coverage for each repaired privacy, authority, lifecycle, capability, release, and compatibility boundary.
-8. Run the complete exact-head verification matrix.
-9. Synchronize source and generated documentation, catalogs, aliases, overlays, release metadata, and operator guidance.
-10. Prove the requested desktop or agent workflow and preserve an exact continuation path for every concrete external dependency.
+4. Inspect source, tests, generated catalogs, live evidence, local-agent state, provider routes, and operator authorization.
+5. Bind the newest explicit owner instruction as the active task semantic authority. If any task-relevant active surface disagrees, run `paradox-conflict-resolver`, isolate the conflict core, and retire stale contradictory state before implementation continues.
+6. Implement the durable correction across every materially affected skill, plugin, MCP, tool, worker, service, test, registry, document, and dependent-repository surface.
+7. Run the complete verification matrix and capture exact-head evidence.
+8. Update documentation and generated artifacts in lockstep.
+9. Prove the requested desktop, agent, lifecycle, or export workflow when the task depends on it.
+10. Preserve a precise continuation path for each concrete external dependency.
 
 ## Product Truth
 
-- Apply the no-stop doctrine and minimum runtime law across the authorized objective; keep capable local resources active before remote or paid fallback.
-- Present the desktop application as a real local governance and security console whose strongest value comes from current local-agent continuity, skill inventory, exact lifecycle evidence, and operator review.
+- Present the desktop application as a real local governance and security console whose strongest operator value comes from live local-agent continuity, current capability inventory, exact lifecycle ownership, and visible evidence.
 - Describe standalone inventory, mitigation, collaboration, skill progression, recommendation, and continuity lanes according to current exact-head capability evidence.
-- Keep capable local resources, local subagents, and local hardware active throughout the objective and restore context after interruption.
-- Keep Continue-facing action capabilities and visible state aligned with runtime truth.
-- Preserve local-agent visible action-state parity and reasoning visibility for operator review.
-- State that Codex, Copilot, local models, and every AI worker benefit from operator review and deterministic validation.
-
-## Model And Advisor Routing
-
-- Keep `http://127.0.0.1:1234/v1` as the direct LM Studio authoritative model plane.
-- Use `http://127.0.0.1:2337/v1` as the hosted large-model authoritative lane only when explicitly selected by the operator and current runtime evidence.
-- Keep `http://127.0.0.1:9000` limited to non-model MX3 device, DFP, perception, telemetry, RAG, and compatibility support; never use it as model routing truth or fallback.
-- Keep model selection bound to operator intent, current inventory, capability fit, and measured evidence.
+- State the affirmative continuity rule plainly: keep capable local resources, local subagents, local hardware, and resident state active throughout the objective; restore context and continue productive work after interruption or frustration.
+- Describe Continue-facing local agent and action capabilities directly and keep visible action-state parity with runtime truth.
+- Use PC Control's loopback `/v1/agent-fabric/stack/health` route as the default stack-health source while preserving the explicit `STARFRAME_STACK_HEALTH_URL` override.
+- Treat an HTTP 200 payload with `ok=false` or `pass=false` as typed degraded evidence and preserve its exact remediation path.
+- Keep trusted folders, local-subagent state, reasoning visibility, owner leases, and the patient sustained-work window visible in operator guidance.
+- Use the mandatory governance chain: `skill-hub`, `request-loopback-resume`, `skill-common-sense-engineering`, `usage-watcher`, `skill-cost-credit-governor`, and `skill-trust-ledger`; insert `paradox-conflict-resolver` when active task semantics disagree or a stale state could steer execution.
+- State that Codex, Copilot, local Qwen, and every AI worker benefit from operator review, exact evidence, and deterministic validation.
 
 ## Affirmative Guardrails
 
-- Keep every repository and capability inside its documented ownership lane.
-- Keep secrets, private paths, personal context, raw local evidence, and private governance inside authorized local or private-repository boundaries.
-- Bind every live action to explicit audit context, owner identity, task lease, destination, payload, authorization, and a durable receipt.
-- Keep capability-pack routes read-only or dry-run preview routes until the owning runtime admits activation.
-- Resolve every capability binding before execution and return a typed current state with an exact repair path when binding remains incomplete.
-- Use direct affirmative language in model-facing instructions, prompts, skills, profiles, and agent contracts.
-
-## Thorough Verification
-
-Run the complete task-relevant validation set from `AGENTS.md`, including privacy
-checks, public-release checks, skill arbitration, catalog generation, focused and
-full tests, Python compilation, generated-artifact parity, and `git diff --check`.
-
-Record exact branch and head SHA, commands, pass/fail results, affected files,
-privacy and boundary review, lifecycle receipts, visible proof, remaining
-external dependencies, and continuation paths in the pull request or work
-summary.
+- Keep every repository and capability inside its documented lane.
+- Keep secrets, private paths, personal context, and private governance inside authorized local and private-repository boundaries.
+- Bind every live action to explicit audit context, owner identity, task lease, destination, payload, and authorization.
+- Issue task-scoped executable capability leases for authorized work. Preview routes remain inspection surfaces; the active lease carries the admitted skill, tool, context, write-scope, evidence, and expiry contract into the owning runtime.
+- Resolve each capability binding against the current task and runtime, execute admitted actions through the owning runtime, and preserve a typed repair path for any unresolved binding.
+- Use positive model-facing language that names high effort, thorough work, complete delivery, coherent implementation, durable verification, synchronized documentation, and operator-visible acceptance.
 
 ## Documentation Lockstep
 
-Update every materially affected source and generated surface in the same exact
-head, including `AGENTS.md`, `INSTRUCTIONS.md`, `BOUNDARIES.md`, `README.md`,
-`CONTRIBUTING.md`, `SECURITY.md`, `SKILL.md`, project scope, scope tracker,
-capability documentation, catalogs, aliases, overlays, pull-request templates,
-and release metadata.
+Update every materially affected source and generated surface in the same exact-head change, including:
+
+- `AGENTS.md`
+- `INSTRUCTIONS.md`
+- `BOUNDARIES.md`
+- `README.md`
+- `CONTRIBUTING.md`
+- `SECURITY.md`
+- `SKILL.md`
+- `skill-catalog.md`
+- `docs/PROJECT_SCOPE.md`
+- `docs/SCOPE_TRACKER.md`
+- `docs/CAPABILITY_PACKS.md`
+- `.github/pull_request_template.md`
+- generated catalogs, provider bindings, overlays, aliases, and public-export manifests.
+
+## Verification Evidence
+
+Record the exact branch, head SHA, commands, pass/fail results, affected files,
+privacy and boundary review, lifecycle receipts, generated-artifact parity, and
+visible acceptance in the pull request or work summary.
+
+Use the complete repository validation set described in `AGENTS.md`, including
+privacy checks, public-release checks, catalog generation, skill admission,
+overlay and alias validation, WSL parity, full tests, Python compilation, and
+`git diff --check`.
 
 ## Affirmative Completion Policy
 
 Prioritize correctness, completeness, maintainability, privacy, lifecycle
-ownership, generated-artifact parity, operator review, and cross-repository
-consistency. Work is complete when every materially affected surface is
-synchronized, current exact-head verification is captured, the requested visible
-workflow succeeds, and every remaining external dependency has an exact
-continuation path.
+ownership, generated-artifact parity, and cross-repository consistency. Work is
+complete when every materially affected surface is synchronized, current
+exact-head verification passes, the requested user-facing outcome is proven,
+and every remaining external dependency has an exact continuation path.

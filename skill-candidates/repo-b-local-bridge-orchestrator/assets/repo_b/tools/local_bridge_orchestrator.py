@@ -9,10 +9,12 @@ import os
 import subprocess
 import sys
 import time
+import ipaddress
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 try:
     from local_bridge_validate import validate_bridge_response
@@ -42,6 +44,15 @@ INDEX_STOP_REASONS = {
     "max_seconds_reached",
     "max_read_bytes_reached",
 }
+HTTP_SCHEMES = {"http", "https"}
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        return None
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
 def parse_args() -> argparse.Namespace:
@@ -104,6 +115,42 @@ def dedupe(values: list[str]) -> list[str]:
     return ordered
 
 
+def is_loopback_host(host: str) -> bool:
+    candidate = str(host or "").strip()
+    if not candidate:
+        return False
+    if candidate.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(candidate).is_loopback
+    except ValueError:
+        return False
+
+
+def require_loopback_http_url(raw_url: str, label: str) -> str:
+    text = str(raw_url or "").strip().rstrip("/")
+    parsed = urlparse(text)
+    host = str(parsed.hostname or "").strip()
+    if parsed.scheme not in HTTP_SCHEMES or not is_loopback_host(host):
+        raise ValueError(f"{label} must be an http(s) loopback URL")
+    if parsed.username or parsed.password:
+        raise ValueError(f"{label} must not include credentials")
+    return text
+
+
+def require_contained_file(root: Path, raw_path: str, label: str) -> Path:
+    resolved_root = root.expanduser().resolve()
+    requested = Path(str(raw_path or "")).expanduser()
+    if not requested.is_absolute():
+        requested = resolved_root / requested
+    resolved = requested.resolve(strict=False)
+    if resolved != resolved_root and resolved_root not in resolved.parents:
+        raise ValueError(f"{label} must stay inside the repository root")
+    if not resolved.is_file():
+        raise ValueError(f"{label} is not a file")
+    return resolved
+
+
 def parse_allowed_roots(raw_value: str, repo_root: Path) -> list[Path]:
     raw_value = raw_value.strip()
     if not raw_value:
@@ -157,7 +204,7 @@ def request_json(
         body = json.dumps(payload, ensure_ascii=True).encode("utf-8")
     request = urllib.request.Request(url=url, method=method, headers=headers, data=body)
     try:
-        with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+        with _NO_REDIRECT_OPENER.open(request, timeout=timeout_seconds) as response:
             raw = response.read().decode("utf-8", errors="replace").strip()
             parsed = json.loads(raw) if raw else {}
             return {
@@ -167,6 +214,14 @@ def request_json(
                 "error": "",
             }
     except urllib.error.HTTPError as exc:
+        if 300 <= int(exc.code) < 400:
+            location = str(exc.headers.get("Location", "")).strip() if exc.headers else ""
+            return {
+                "ok": False,
+                "status": int(exc.code),
+                "payload": {},
+                "error": f"redirect_blocked:{location[:180]}",
+            }
         message = f"http_error:{exc.code}"
         try:
             body_text = exc.read().decode("utf-8", errors="replace").strip()
@@ -453,7 +508,6 @@ def run(args: argparse.Namespace, environ: dict[str, str] | None = None) -> tupl
     started_mono = time.monotonic()
     env = dict(os.environ if environ is None else environ)
     repo_root = Path(args.repo_root).expanduser().resolve()
-    prompt_path = Path(args.prompt_file).expanduser().resolve()
     index_dir = Path(args.index_dir)
     output = output_template(args.task)
 
@@ -461,6 +515,20 @@ def run(args: argparse.Namespace, environ: dict[str, str] | None = None) -> tupl
     if not settings["ok"]:
         output["status"] = "policy_violation"
         output["reason_codes"].extend(settings["reason_codes"])
+        return EXIT_POLICY_VIOLATION, finalize_payload(output, started_mono)
+
+    try:
+        bridge_url = require_loopback_http_url(args.bridge_url, "--bridge-url")
+        prompt_path = require_contained_file(repo_root, args.prompt_file, "--prompt-file")
+    except ValueError as exc:
+        output["status"] = "policy_violation"
+        output["reason_codes"].append("policy_violation")
+        output["validation"] = {
+            "status": "policy_violation",
+            "reason_codes": ["schema_invalid"],
+            "detail": str(exc),
+            "cloud_fallback_count": 0,
+        }
         return EXIT_POLICY_VIOLATION, finalize_payload(output, started_mono)
 
     if validate_bridge_response is None:
@@ -474,17 +542,7 @@ def run(args: argparse.Namespace, environ: dict[str, str] | None = None) -> tupl
         }
         return EXIT_POLICY_VIOLATION, finalize_payload(output, started_mono)
 
-    if not prompt_path.is_file():
-        output["status"] = "policy_violation"
-        output["reason_codes"].append("policy_violation")
-        output["validation"] = {
-            "status": "prompt_not_found",
-            "reason_codes": ["schema_invalid"],
-            "cloud_fallback_count": 0,
-        }
-        return EXIT_POLICY_VIOLATION, finalize_payload(output, started_mono)
-
-    probe = probe_bridge(args.bridge_url, args.timeout_seconds)
+    probe = probe_bridge(bridge_url, args.timeout_seconds)
     output["bridge_probe"] = probe
     if not probe["ok"]:
         output["status"] = "bridge_unavailable"
@@ -564,7 +622,7 @@ def run(args: argparse.Namespace, environ: dict[str, str] | None = None) -> tupl
     task_body = build_task_payload(args.task, args.scope, prompt_text, all_candidates)
     bridge_task = request_json(
         "POST",
-        f"{args.bridge_url.rstrip('/')}/api/agent/tasks",
+        f"{bridge_url}/api/agent/tasks",
         args.timeout_seconds,
         payload=task_body,
     )
