@@ -72,7 +72,7 @@ jobs:
         run: |
           cd repo
           python3 -m venv .venv-ci
-          ./.venv-ci/bin/python -m pip install --disable-pip-version-check pytest
+          ./.venv-ci/bin/python -m pip install --disable-pip-version-check pytest -r requirements.txt
 
       - name: Test suite
         run: |
