@@ -614,6 +614,14 @@ def _scan_for_codex_parity_contract(repo_root: Path) -> list[str]:
 
 
 def _scan_for_codex_config_skill_bundle(repo_root: Path) -> list[str]:
+    # The bundle is the operator's private fleet config-maintenance skill.
+    # This contract applies only to trees that carry the private surface or
+    # any part of the bundle itself; the public mirror ships neither, so the
+    # requirement does not apply there.
+    if not (repo_root / PRIVATE_PUBLISH_GUARD_TERMS_FILE).is_file() and not any(
+        (repo_root / rel_path).is_file() for rel_path in CODEX_CONFIG_SKILL_BUNDLE
+    ):
+        return []
     hits: list[str] = []
     required_terms = (
         "candidate-first validation",
