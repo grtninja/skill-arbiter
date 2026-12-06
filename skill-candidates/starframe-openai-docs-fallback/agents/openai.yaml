@@ -1,0 +1,12 @@
+interface:
+  display_name: "STARFRAME OpenAI Docs Fallback"
+  short_description: "Use official docs fallback with STARFRAME provenance"
+  default_prompt: "Use $starframe-openai-docs-fallback only when the current system OpenAI Docs route needs a verified STARFRAME fallback, private authority check, or historical named-model comparison."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "openaiDeveloperDocs"
+      description: "OpenAI Developer Docs MCP server"
+      transport: "streamable_http"
+      url: "https://developers.openai.com/mcp"

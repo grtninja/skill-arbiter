@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-arbiter.dev/schemas/capability-lease.v1alpha1.json",
+  "title": "CapabilityLease",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "packRef",
+    "taskEnvelopeId",
+    "actor",
+    "policyHash",
+    "skillLockHash",
+    "revoked",
+    "expiresAt",
+    "requiredSkills",
+    "skillDigests",
+    "leaseHash"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "skill-arbiter.dev/v1alpha1"
+    },
+    "kind": {
+      "const": "CapabilityLease"
+    },
+    "packRef": {
+      "type": "object",
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "taskEnvelopeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effectiveSkills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effectiveTools": {
+      "type": "object"
+    },
+    "effectiveContext": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "writeScopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requiredConfirmations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "policyHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "skillLockHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "auditRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expiresAt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Preview values may be symbolic. Active leases require an absolute RFC3339 UTC expiry that is checked at issuance and adjudication."
+    },
+    "revoked": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "preview",
+        "active",
+        "revoked"
+      ]
+    },
+    "requiredSkills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skillDigests": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "leaseHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "skill-arbiter-dev",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+  "postCreateCommand": "python3 -m pip install --upgrade pip && python3 -m pip install -r requirements.txt && (cd apps/nullclaw-desktop && npm install)",
+  "forwardPorts": [
+    17665
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.debugpy",
+        "ms-vscode.powershell",
+        "ms-vscode.makefile-tools"
+      ]
+    }
+  },
+  "remoteEnv": {
+    "SKILL_ARBITER_DEVCONTAINER": "1"
+  },
+  "onCreateCommand": "python3 -m py_compile scripts/check_private_data_policy.py scripts/check_public_release.py scripts/check_secret_hygiene.py scripts/ensure_nullclaw_agent.py scripts/nullclaw_agent.py scripts/check_wsl_stack_parity.py",
+  "postAttachCommand": "python3 scripts/check_private_data_policy.py"
+}

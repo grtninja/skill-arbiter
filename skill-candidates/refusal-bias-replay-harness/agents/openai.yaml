@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refusal Bias Replay Harness"
+  short_description: "Build local A/B refusal-bias replay cases"
+  default_prompt: "Use this skill to design privacy-preserving local A/B replay cases that isolate persona, gender, voice, or context variables and classify refusal/compliance behavior without public disclosure."

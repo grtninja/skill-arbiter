@@ -1,0 +1,3 @@
+display_name: Stop Slop STARFRAME Wrapper
+short_description: Polish STARFRAME prose while preserving evidence classes and visible-proof boundaries.
+default_prompt: Use the stop-slop STARFRAME wrapper to clean up this text without changing facts, blockers, or acceptance status.

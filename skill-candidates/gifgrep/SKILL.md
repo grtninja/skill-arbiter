@@ -1,5 +1,8 @@
 ---
-name: gifgrep
+name: "gifgrep"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Search GIF providers with CLI/TUI, download results, and extract stills/sheets."
 ---
 

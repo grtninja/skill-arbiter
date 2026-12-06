@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from .llm_advisor import advisor_base_url, advisor_model, advisor_status, available_models, enabled as advisor_enabled
 from .paths import REPO_ROOT
@@ -61,8 +60,8 @@ def about_payload(host_id: str) -> dict[str, object]:
                 "fields": ["name", "event_count", "state", "repo_scope", "last_seen"],
                 "routing_policy": {
                     "operator_mode_authoritative": True,
-                    "preferred_lane_order": ["local_openclaw", "cloud_sidecar_low_reasoning"],
-                    "cloud_default": "lower_reasoning_sidecar",
+                    "preferred_lane_order": ["local_openclaw", "cloud_sidecar_bounded_high_reasoning"],
+                    "cloud_default": "lower_cost_bounded_high_reasoning_sidecar",
                     "fast_mode_permitted": False,
                 },
             },
@@ -73,7 +72,7 @@ def about_payload(host_id: str) -> dict[str, object]:
             "base_url": advisor_base_url(),
             "mode": "local_only",
             "selection_policy": "shared loopback Qwen agent lane by default; operator override only for specialized lanes",
-            "subagent_policy": "local OpenClaw-compatible subagents first; cloud sidecars lower-reasoning by default; user-selected mode remains authoritative",
+            "subagent_policy": "local OpenClaw-compatible subagents first; cloud sidecars use lower-cost bounded worker tiers with admitted high reasoning by default; user-selected mode remains authoritative",
             "available_models": available_models(),
             "status": advisor["status"],
             "detail": advisor["detail"],

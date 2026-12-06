@@ -1,0 +1,4 @@
+interface:
+  display_name: "Obsidian Vault Maintainer"
+  short_description: "Obsidian-safe STARFRAME vault maintenance"
+  default_prompt: "Use $obsidian-vault-maintainer when a STARFRAME wiki or memory vault must remain Obsidian-friendly without destructive renames or app-launch assumptions."

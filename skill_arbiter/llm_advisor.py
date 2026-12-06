@@ -24,11 +24,6 @@ def _local_only(url_text: str) -> bool:
     return hostname in {"127.0.0.1", "localhost", "::1"}
 
 
-def _model_route_allowed(url_text: str) -> bool:
-    parsed = parse.urlparse(url_text)
-    return _local_only(url_text) and parsed.port in {1234, 2337} and parsed.path.rstrip("/") == "/v1"
-
-
 def _default_base_url() -> str:
     return os.environ.get(
         "NULLCLAW_AGENT_BASE_URL",
@@ -36,18 +31,23 @@ def _default_base_url() -> str:
     ).rstrip("/")
 
 
-def _hosted_large_base_url() -> str:
-    return os.environ.get("STARFRAME_HOSTED_LARGE_BASE_URL", "http://127.0.0.1:2337/v1").rstrip("/")
-
-
 def _default_model() -> str:
-    return os.environ.get(
+    """Return only an operator-provided model id.
+
+    Model inventory is discovery evidence, not selection authority.  An empty
+    result is intentional: the caller must expose ``selection_required``
+    rather than silently choosing a first, smallest, largest, or name-ranked
+    model.
+    """
+    for key in (
         "NULLCLAW_AGENT_MODEL",
-        os.environ.get(
-            "STARFRAME_SHARED_AGENT_MODEL",
-            os.environ.get("MX3_LMSTUDIO_TOOL_MODEL", "radeon-qwen3.5-4b"),
-        ),
-    )
+        "STARFRAME_OPERATOR_MODEL_ID",
+        "STARFRAME_SHARED_AGENT_MODEL",
+    ):
+        value = os.environ.get(key, "").strip()
+        if value and value.lower() not in {"auto", "preferred", "default", "none", "null"}:
+            return value
+    return ""
 
 
 def enabled() -> bool:
@@ -55,35 +55,42 @@ def enabled() -> bool:
 
 
 def _candidate_base_urls() -> list[str]:
-    configured = [
-        _default_base_url(),
-        _hosted_large_base_url(),
-        os.environ.get("MX3_SHARED_AGENT_BASE_URL", "").rstrip("/"),
-        os.environ.get("LMSTUDIO_BASE_URL", "").rstrip("/"),
-    ]
-    fallbacks = [
-        "http://127.0.0.1:1234/v1",
-        "http://127.0.0.1:2337/v1",
-    ]
-    ordered: list[str] = []
-    for item in [*configured, *fallbacks]:
-        text = str(item or "").strip().rstrip("/")
-        if not text or not _model_route_allowed(text) or text in ordered:
-            continue
-        ordered.append(text)
-    return ordered
+    # Resolve exactly one operator-selected route.  Environment-variable
+    # precedence is selection, not an ordered fallback chain: if the selected
+    # route is unavailable, advice fails closed instead of probing another
+    # provider that may have different authority or data-handling semantics.
+    selected = _default_base_url().strip().rstrip("/")
+    if not selected or not _local_only(selected):
+        return []
+    return [selected]
+
+
+def _model_inventory_url(base_url: str) -> str:
+    """Use the selected provider's inventory route without changing its host."""
+    parsed = parse.urlsplit(base_url.rstrip("/"))
+    path = parsed.path.rstrip("/")
+    if path.endswith("/v1/native"):
+        # LM Studio's native chat route has a peer OpenAI-compatible model list.
+        path = path[: -len("/native")]
+    return parse.urlunsplit(parsed._replace(path=f"{path}/models"))
 
 
 def _fetch_models(base_url: str, timeout_s: float = 1.5) -> list[str]:
-    req = request.Request(f"{base_url}/models", headers={"Content-Type": "application/json"}, method="GET")
+    req = request.Request(_model_inventory_url(base_url), headers={"Content-Type": "application/json"}, method="GET")
     try:
         with request.urlopen(req, timeout=timeout_s) as response:
             body = json.loads(response.read().decode("utf-8"))
     except _NETWORK_FAILURES:
         return []
-    rows = body.get("data") or []
+    if not isinstance(body, dict) or "error" in body:
+        return []
+    rows = body.get("data")
+    if not isinstance(rows, list):
+        return []
     models: list[str] = []
     for row in rows:
+        if not isinstance(row, dict):
+            continue
         model_id = str(row.get("id") or "").strip()
         if model_id:
             models.append(model_id)
@@ -109,11 +116,10 @@ def _resolved_advisor_target(candidate_urls: tuple[str, ...], enabled_flag: bool
         if not _endpoint_reachable(base_url):
             continue
         models = _fetch_models(base_url, timeout_s=0.8)
-        if models:
-            return (base_url, tuple(models))
-    fallback = _default_base_url()
-    if enabled() and _local_only(fallback) and _endpoint_reachable(fallback):
-        return (fallback, ())
+        # Reachability of the selected provider is meaningful even when its
+        # model inventory is auth-gated or temporarily unavailable.  Do not
+        # probe another lane as an implicit fallback.
+        return (base_url, tuple(models))
     return ("", ())
 
 
@@ -123,13 +129,11 @@ def advisor_model(refresh: bool = False) -> str:
         _base_url, available = _resolve_target(refresh=True)
     else:
         available = available_models(refresh=False)
-    if configured and configured.lower() not in {"auto", "preferred", "default"}:
-        if not available or configured in available:
-            return configured
-        return _select_model(available)
-    if not available:
-        return os.environ.get("STARFRAME_SHARED_AGENT_MODEL", "radeon-qwen3.5-4b").strip() or "radeon-qwen3.5-4b"
-    return _select_model(available)
+    if not configured:
+        return ""
+    if available and configured not in available:
+        return ""
+    return configured
 
 
 def advisor_base_url() -> str:
@@ -158,6 +162,11 @@ def advisor_status(timeout_s: float = 0.4) -> dict[str, str]:
         with socket.create_connection((host, port), timeout=timeout_s):
             model = advisor_model(refresh=True)
             model_count = len(models or ())
+            if not model:
+                return {
+                    "status": "selection_required",
+                    "detail": f"reachable at {host}:{port}; explicit operator model selection required; visible_models={model_count}",
+                }
             return {"status": "online", "detail": f"reachable at {host}:{port}; model={model}; visible_models={model_count}"}
     except OSError:
         return {"status": "offline", "detail": f"unreachable at {host}:{port}"}
@@ -176,26 +185,13 @@ def available_models(refresh: bool = False) -> list[str]:
     return list(_cached_available_models(candidate_urls, enabled()))
 
 
-def _model_score(model_id: str) -> tuple[int, int, int, str]:
-    lowered = model_id.lower()
-    qwen = 1 if "qwen" in lowered else 0
-    coder = 1 if "coder" in lowered or "code" in lowered else 0
-    small = 1 if any(token in lowered for token in ("3b", "4b", "7b", "mini", "small", "turbo")) else 0
-    return (-qwen, -coder, -small, lowered)
-
-
-def _select_model(models: list[str]) -> str:
-    ranked = sorted(models, key=_model_score)
-    if ranked:
-        return ranked[0]
-    return os.environ.get("STARFRAME_SHARED_AGENT_MODEL", "radeon-qwen3.5-4b").strip() or "radeon-qwen3.5-4b"
-
-
 def request_local_advice(subject: str, findings: list[str], timeout_s: float = 4.0) -> str:
     base_url, available = _resolve_target(refresh=True)
     if not enabled() or not _local_only(base_url):
         return ""
-    model_id = advisor_model(refresh=not bool(available))
+    model_id = advisor_model(refresh=False)
+    if not model_id:
+        return ""
     prompt = (
         "You are the NullClaw local security advisor. "
         "Respond in 2 short sentences. Focus on coding-agent/skill security, current operator progress, and next host-safe action.\n"

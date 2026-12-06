@@ -1,0 +1,14 @@
+# Host Digital Immunology skill agent binding
+source: private-starframe
+admission_scope: local-only
+model_authority:
+  local_primary: http://127.0.0.1:9000/v1
+  hosted_large: http://127.0.0.1:2337/v1
+privacy:
+  public_export: false
+  private_machine_details: redacted-by-default
+safety:
+  malware: forbidden
+  biotech_protocols: forbidden
+  clinical_advice: forbidden
+  high_impact_actions: approval_required

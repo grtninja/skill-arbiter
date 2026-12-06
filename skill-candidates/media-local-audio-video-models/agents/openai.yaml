@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Local Audio Video Models"
+  short_description: "Free local audio model routing"
+  default_prompt: "Plan and integrate free local audio, speech, lipsync, and music models for this Media Workbench project."

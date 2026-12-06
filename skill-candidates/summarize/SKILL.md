@@ -1,5 +1,8 @@
 ---
-name: summarize
+name: "summarize"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Summarize or extract text/transcripts from URLs, podcasts, and local files (great fallback for “transcribe this YouTube/video”)."
 ---
 
@@ -59,8 +62,12 @@ Default model is `google/gemini-3-flash-preview` if none is set.
 Optional config file: `~/.summarize/config.json`
 
 ```json
-{ "model": "openai/gpt-5.2" }
+{ "model": "<admitted-local-model>" }
 ```
+
+Prefer an admitted loopback/local summarization model. If a hosted fallback is
+actually required, keep it inside the current GPT-5.6 tier policy (normally
+Luna/high for a bounded summary, with Luna low forbidden) and record why local execution was insufficient.
 
 Optional services:
 

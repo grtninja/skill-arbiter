@@ -1,6 +1,9 @@
 ---
-name: acp-router
-description: "Route plain-language requests for Pi, Claude Code, Codex, OpenCode, Gemini CLI, or ACP harness work into either OpenClaw ACP runtime sessions or direct acpx-driven sessions (\"telephone game\" flow). For coding-agent thread requests, read this skill first, then use only `sessions_spawn` for thread creation."
+name: "acp-router"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Route plain-language requests for Pi, Claude Code, Codex, OpenCode, Gemini CLI, or ACP harness work into either the local ACP runtime or direct pinned-acpx session routing. For coding-agent thread requests, read this skill first, then use only `sessions_spawn` for thread creation."
 ---
 
 # ACP Harness Router
@@ -93,7 +96,7 @@ Required behavior when ACP backend is unavailable:
 
 1. Do not immediately ask the user to pick an alternate path.
 2. First attempt automatic local repair:
-   - ensure plugin-local pinned acpx is installed in `extensions/acpx`
+   - ensure the extension-owned pinned `acpx` binary is present under the local ACP extension path
    - verify `${ACPX_CMD} --version`
 3. After reinstall/repair, restart the gateway and explicitly offer to run that restart for the user.
 4. Retry ACP thread spawn once after repair.
@@ -106,20 +109,19 @@ When offering fallback, keep ACP first:
 
 Do not default to subagent runtime for these requests.
 
-## ACPX install and version policy (direct acpx path)
+## ACPX binary policy (direct acpx path)
 
-For this repo, direct `acpx` calls must follow the same pinned policy as the `@openclaw/acpx` extension.
+For this repo, direct `acpx` calls must follow the same pinned policy as the ACP extension.
 
 1. Prefer plugin-local binary, not global PATH:
    - `./extensions/acpx/node_modules/.bin/acpx`
 2. Resolve pinned version from extension dependency:
    - `node -e "console.log(require('./extensions/acpx/package.json').dependencies.acpx)"`
-3. If binary is missing or version mismatched, install plugin-local pinned version:
-   - `cd extensions/acpx && npm install --omit=dev --no-save acpx@<pinnedVersion>`
+3. If the binary is missing or version mismatched, stop and use the repo-owned ACP extension repair workflow to restore the pinned local artifact.
 4. Verify before use:
    - `./extensions/acpx/node_modules/.bin/acpx --version`
 5. If install/repair changed ACPX artifacts, restart the gateway and offer to run the restart.
-6. Do not run `npm install -g acpx` unless the user explicitly asks for global install.
+6. Do not use global installs or ephemeral package execution from this skill.
 
 Set and reuse:
 
@@ -185,29 +187,28 @@ ${ACPX_CMD} codex sessions close oc-codex-<conversationId>
 - `gemini`
 - `kimi`
 
-### Built-in adapter commands in acpx
+### Built-in adapter aliases in acpx
 
-Defaults are:
+Common built-in aliases are:
 
-- `pi -> npx pi-acp`
-- `claude -> npx -y @zed-industries/claude-agent-acp`
-- `codex -> npx @zed-industries/codex-acp`
-- `opencode -> npx -y opencode-ai acp`
-- `gemini -> gemini`
-- `kimi -> kimi acp`
+- `pi`
+- `claude`
+- `codex`
+- `opencode`
+- `gemini`
+- `kimi`
 
-If `~/.acpx/config.json` overrides `agents`, those overrides replace defaults.
+If the local ACPX config overrides agent aliases, those overrides replace defaults.
 
 ### Failure handling
 
 - `acpx: command not found`:
-  - for thread-spawn ACP requests, install plugin-local pinned acpx in `extensions/acpx` immediately
-  - restart gateway after install and offer to run the restart automatically
+  - for thread-spawn ACP requests, repair the extension-owned pinned `acpx` artifact through the repo-owned local ACP repair path
+  - restart gateway after repair and offer to run the restart automatically
   - then retry once
-  - do not ask for install permission first unless policy explicitly requires it
-  - do not install global `acpx` unless explicitly requested
+  - do not use global installs or ephemeral package execution from this skill
 - adapter command missing (for example `claude-agent-acp` not found):
-  - for thread-spawn ACP requests, first restore built-in defaults by removing broken `~/.acpx/config.json` agent overrides
+  - for thread-spawn ACP requests, first restore built-in defaults by fixing broken local ACPX agent overrides through the repo-owned repair path
   - then retry once before offering fallback
   - if user wants binary-based overrides, install exactly the configured adapter binary
 - `NO_SESSION`: run `${ACPX_CMD} <agent> sessions new --name <sessionName>` then retry prompt.

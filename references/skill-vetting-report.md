@@ -4,10 +4,10 @@ This document is machine-generated from the live inventory model and is safe for
 
 ## Summary
 
-- Generated: `2026-04-06T12:48:32.523964Z`
+- Generated: `2026-12-06T13:45:26.017074Z`
 - Host ID: `<LOCAL_HOST_ID>`
-- Official trusted: `39`
-- Owned trusted: `104`
+- Official trusted: `5`
+- Owned trusted: `0`
 - Needs review: `1`
 - Blocked hostile: `0`
 
@@ -15,161 +15,148 @@ This document is machine-generated from the live inventory model and is safe for
 
 | Surface | Scope | Presence | Notes |
 | --- | --- | --- | --- |
-| `codex-local` | `local` | `present` | config=present, skills=189 |
-| `codex-app` | `workspace` | `present` | repos=13, files=15 |
-| `vscode-codex` | `workspace` | `present` | repos=2, files=2 |
-| `github-copilot` | `workspace` | `not_detected` | repos=0, files=0 |
+| `codex-local` | `local` | `present` | skills=1 |
+| `codex-app` | `workspace` | `present` | repos=2, files=2 |
+| `vscode-codex` | `workspace` | `not_detected` | repos=0, files=0 |
+| `github-copilot` | `workspace` | `present` | repos=2, files=4 |
 
 ## Owned Trusted
 
 | Skill | Ownership | Legitimacy | Risk | Action |
 | --- | --- | --- | --- | --- |
-| `avatar-runtime-chat-route-alignment` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `avatarcore-bridge-event-queue` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `avatarcore-desktop-acceptance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `blender-vrm-visible-fit` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `canvas` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `catalog-snapshot-consistency` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `code-gap-sweeping` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `cross-app-queue-backpressure-governance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `cross-repo-open-diff-reconciliation` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `cybertron-fabric-host-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `dataset-provenance-manifest-governance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `desktop-startup-acceptance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `distributed-voice-plane-governance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `docs-alignment-lock` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `endpoint-admission-voice-actions` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `heterogeneous-stack-validation` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `lobster` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `local-comfy-wan-multigpu` | `repo_owned` | `owned_trusted` | `low` | `keep` |
-| `local-compute-usage` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `local-trace-evidence-correlation` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `media-staging-prompthead-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `media-workbench-desktop-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `media-workbench-indexing-governance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `media-workbench-worker-contracts` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `meta-harness-app-order-bootstrap` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `meta-harness-four-app-alignment` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `multitask-orchestrator` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `openai-whisper-api` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `operator-language-humanizer` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `playwright-edge-preference` | `repo_owned` | `owned_trusted` | `low` | `keep` |
-| `playwright-safe` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `qwen-training-campaign-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `qwen-training-checkpoint-eval` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `qwen-training-dataset-factory` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `qwen-training-desktop-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `qwen-training-workbench-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-a-coordinator-smoke` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-a-host-admin-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-a-policy-selftest-gate` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-a-telemetry-kv-guard` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-agent-bridge-safety` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-avatarcore-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-comfy-amuse-capcut-pipeline` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-control-center-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-hardware-first` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-local-bridge-orchestrator` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-local-comfy-orchestrator` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-mass-index-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-mcp-comfy-bridge` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-mx3-router-contracts` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-preflight-doc-sync` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-starframe-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-thin-waist-routing` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-b-wsl-hybrid-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-boundary-governance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-mass-index-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-persona-registry-maintenance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-policy-schema-gate` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-ranking-contracts` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-shim-contract-checks` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-c-trace-ndjson-validate` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-d-local-packaging` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-d-mass-index-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-d-setup-diagnostics` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `repo-d-ui-guardrails` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `request-loopback-resume` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `safe-mass-index-core` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `shim-pc-control-brain-routing` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `shockwave-dashboard-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `shockwave-operator-handoff` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `shockwave-voice-command-governance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-arbiter-churn-forensics` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-arbiter-lockdown-admission` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-arbiter-release-ops` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-auditor` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-blast-radius-simulator` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-cold-start-warm-path-optimizer` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-common-sense-engineering` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-cost-credit-governor` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-creator-openclaw` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-dependency-fan-out-inspector` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-enforcer` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-hub` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-installer-plus` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-openclaw-nullclaw-integration` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skill-trust-ledger` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skillhub-marketplace-sync` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skillhub-source-reputation-watch` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skillhub-trend-radar` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skills-consolidation-architect` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skills-cross-repo-radar` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skills-discovery-curation` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `skills-third-party-intake` | `repo_owned` | `owned_trusted` | `low` | `keep` |
-| `tmux` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `usage-watcher` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `usb-export-reconcile` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `video-frames` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `voice-catalog-runtime-alignment` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `vrm-material-lighting-debug` | `repo_owned` | `owned_trusted` | `low` | `keep` |
-| `vrm-roundtrip-ci-gate` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `vrm-sandbox-startup-acceptance` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `vroid-template-asset-sync` | `repo_owned` | `owned_trusted` | `low` | `keep` |
-| `vroid-vrma-photobooth-pipeline` | `repo_owned` | `owned_trusted` | `trusted` | `keep` |
-| `plugin-creator` | `baseline_addition` | `owned_trusted` | `low` | `keep` |
+| `app-shots` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `avatar-runtime-chat-route-alignment` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `avatarcore-bridge-event-queue` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `avatarcore-desktop-acceptance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `blender-vrm-visible-fit` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `catalog-snapshot-consistency` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `codex-security-direct` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `cross-repo-open-diff-reconciliation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `dataset-provenance-manifest-governance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `desktop-startup-acceptance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `docs-alignment-lock` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `foreground-game-headroom` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `github-pr-private-merge-preflight` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `guardiantrace-provenance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `heartbeat-governor-modulation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `heterogeneous-stack-validation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `host-digital-immunology` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `imagegen-disconnect-recovery` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `lmstudio-lane-governance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `local-comfy-wan-multigpu` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `local-trace-evidence-correlation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-audio-candidate-qc` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-audio-route-admission` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-clip-chain-polish` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-comfy-desktop-recovery` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-krea2-worker-lease` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-learning-feedback-loop` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-local-audio-video-models` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-next-action-queue-gate` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-output-anchor-qc` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-resource-guarded-redo` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-source-locked-sequence-plan` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-speech-i2v-tail` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-staging-prompthead-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-workbench-desktop-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-workbench-indexing-governance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `media-workbench-worker-contracts` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `memryx-official-hardware-check` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `mx3-model-cohabitation-governance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `operator-language-humanizer` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `pair-cluster-health-proof` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `pair-fleet-engine-admission` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `pair-model-residency-catalog` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `pair-port-topology-guard` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `paradox-conflict-resolver` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `playful-banter-behaviors` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `playwright-safe` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `qwen-image-local-comfy` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `qwen-training-campaign-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `qwen-training-checkpoint-eval` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `qwen-training-dataset-factory` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `qwen-training-desktop-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `qwen-training-workbench-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-a-host-admin-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-a-policy-selftest-gate` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-a-telemetry-kv-guard` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-b-avatarcore-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-b-mx3-router-contracts` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-b-preflight-doc-sync` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-boundary-governance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-mass-index-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-persona-registry-maintenance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-policy-schema-gate` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-ranking-contracts` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-shim-contract-checks` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-c-trace-ndjson-validate` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-d-local-packaging` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-d-mass-index-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-d-setup-diagnostics` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `repo-d-ui-guardrails` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `request-loopback-resume` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `safe-mass-index-core` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-arbiter-churn-forensics` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-arbiter-doc-sync` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-arbiter-lockdown-admission` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-arbiter-release-ops` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-blast-radius-simulator` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-cold-start-warm-path-optimizer` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-common-sense-engineering` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-cost-credit-governor` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-dependency-fan-out-inspector` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-enforcer` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skill-installer-plus` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skillhub-marketplace-sync` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skillhub-source-reputation-watch` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skillhub-trend-radar` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skills-consolidation-architect` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skills-cross-repo-radar` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `skills-discovery-curation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-codex-security-triage` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-local-skill-alias-governance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-managed-plugin-admission` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-openai-api-troubleshooting` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-avatarcore-embodiment` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-continuity-gateway-route` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-fbx-to-vrma-convert` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-gpu-foundry-characterization` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-guardianwall-govern` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-hive-mind-observation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-media-workbench-generation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-mesh-ddc-job` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-metaharness-reconcile` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-mx3-shim-validation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-pc-control-fleet-proof` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-penny-lite-companion` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-penny-voice-profile` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-plugin-evaluation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-pr-review-verify-cycle` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-qwen-training-campaign` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-responsible-disclosure` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-robotics-aegis-curation` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-shockwave-deployment` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-skill-admission-pipeline` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-quest-trust-layer-evolution` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-superpowers-local-agent-evidence` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `starframe-upstream-skill-metadata-compatibility` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `stop-slop-starframe-visible-proof-wrapper` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `third-party-agent-instruction-drift-squasher` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `third-party-reference-admission` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `usage-watcher` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `usb-export-reconcile` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `voice-catalog-runtime-alignment` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `vrm-roundtrip-ci-gate` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `vrm-sandbox-startup-acceptance` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
+| `vroid-vrma-photobooth-pipeline` | `repo_owned_candidate` | `owned_trusted` | `trusted` | `review` |
 
 ## Official Trusted
 
 | Skill | Ownership | Legitimacy | Risk | Action |
 | --- | --- | --- | --- | --- |
-| `aspnet-core` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `chatgpt-apps` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `cloudflare-deploy` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `develop-web-game` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `doc` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `figma` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `figma-implement-design` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `frontend-skill` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `gh-address-comments` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `gh-fix-ci` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `imagegen` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `jupyter-notebook` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `linear` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `netlify-deploy` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `notion-knowledge-capture` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `notion-meeting-intelligence` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `notion-research-documentation` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `notion-spec-to-implementation` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `openai-docs` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `pdf` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `playwright` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `playwright-interactive` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `render-deploy` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `screenshot` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `security-best-practices` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `security-ownership-map` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `security-threat-model` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `sentry` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `slides` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `sora` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `speech` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `spreadsheet` | `official_builtin` | `official_trusted` | `low` | `keep` |
-| `transcribe` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `vercel-deploy` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `winui-app` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
-| `yeet` | `official_builtin` | `official_trusted` | `trusted` | `keep` |
+| `imagegen` | `official_builtin` | `official_trusted` | `low` | `keep` |
 | `openai-docs` | `official_builtin` | `official_trusted` | `low` | `keep` |
+| `plugin-creator` | `official_builtin` | `official_trusted` | `low` | `keep` |
 | `skill-creator` | `official_builtin` | `official_trusted` | `low` | `keep` |
 | `skill-installer` | `official_builtin` | `official_trusted` | `low` | `keep` |
 
@@ -177,7 +164,7 @@ This document is machine-generated from the live inventory model and is safe for
 
 | Skill | Ownership | Legitimacy | Risk | Action |
 | --- | --- | --- | --- | --- |
-| `imagegen` | `local_system` | `baseline_review` | `medium` | `review` |
+| `review-agent` | `local_system` | `baseline_review` | `medium` | `review` |
 
 ## Blocked Hostile
 
@@ -185,4 +172,4 @@ _None._
 
 ## Review Notes
 
-- `imagegen`: Local system skill is present but not yet reconciled to the official baseline. Findings: _no finding codes_.
+- `review-agent`: Local system skill is present but not yet reconciled to the official baseline. Findings: _no finding codes_.

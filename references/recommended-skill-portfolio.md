@@ -67,6 +67,7 @@ Use these when changing or admitting skills:
 12. `skillhub-trend-radar`
 13. `skillhub-source-reputation-watch`
 14. `local-trace-evidence-correlation`
+15. `codex-config-self-maintenance`
 
 Use `cybertron-fabric-host-ops` for paired-host readiness, repo parity, WinRM auth-state, distributed host-terminal bootstrap, canonical model-matrix validation, bounded offload checks, and avatar display readiness.
 

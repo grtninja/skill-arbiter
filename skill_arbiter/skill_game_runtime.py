@@ -4,6 +4,7 @@ from pathlib import Path
 
 from scripts.skill_game import DEFAULT_LEDGER, ledger_status, record_score_event
 from .paths import REPO_ROOT
+from .skill_priority import active_participants, bonus_rules, priority_chain_templates, rank_inventory_skills, top_priority_chain
 
 
 LEGACY_LEVELS_PATH = REPO_ROOT / "references" / "skill-progression.md"
@@ -137,6 +138,11 @@ def status_payload(inventory: dict[str, object], ledger_path: Path | None = None
         quest_status = quest_status_payload(inventory, recent=recent)
     except Exception:
         quest_status = {"quest_count": 0, "completed_count": 0, "top_skills": [], "active_chains": []}
+    payload["priority_core_chain"] = top_priority_chain()
+    payload["priority_chain_templates"] = priority_chain_templates()
+    payload["priority_skill_ranking"] = rank_inventory_skills(inventory, quest_status=quest_status, limit=24)
+    payload["active_participants"] = active_participants()
+    payload["quest_bonus_rules"] = bonus_rules()
     payload["quest_progression"] = {
         "quest_count": int(quest_status.get("quest_count") or 0),
         "completed_count": int(quest_status.get("completed_count") or 0),
@@ -160,6 +166,7 @@ def record_payload(
     bonus_points: int = 0,
     bonus_label: str = "",
     context: dict[str, object] | None = None,
+    force_xp_delta: int | None = None,
 ) -> dict[str, object]:
     path = ledger_path or DEFAULT_LEDGER
     payload = record_score_event(
@@ -174,6 +181,7 @@ def record_payload(
         bonus_points=bonus_points,
         bonus_label=bonus_label,
         context=context,
+        force_xp_delta=force_xp_delta,
     )
     levels = original_skill_levels()
     payload["recommended_targets"] = recommended_targets(inventory)

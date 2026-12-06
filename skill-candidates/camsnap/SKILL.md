@@ -1,5 +1,8 @@
 ---
-name: camsnap
+name: "camsnap"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Capture frames or clips from RTSP/ONVIF cameras."
 ---
 

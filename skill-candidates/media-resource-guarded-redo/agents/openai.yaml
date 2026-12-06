@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media resource-guarded redo"
+  short_description: "Bounded one-attempt media redo planning with resource guards."
+  default_prompt: "Prepare a bounded media redo route from accepted keyframes with queue proof, resource guards, and no runaway retries."

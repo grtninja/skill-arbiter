@@ -1,0 +1,9 @@
+interface:
+  display_name: Hive Mind Observation Quest
+  short_description: Run the Hive Mind Observation quest — source admission to measured Big Picture clouds.
+  default_prompt: >-
+    Use starframe-quest-hive-mind-observation when the request matches this lane: admitting a
+    public-conversation source into Humanity's Hive Mind and verifying the measured Big Picture
+    and Related Edge clouds render from real aggregated data. Follow the quest chain checkpoints in
+    order, hold the aggregate-only privacy boundary, tolerate no synthetic topics, and let the
+    critic at the recheck stage rule on completion.

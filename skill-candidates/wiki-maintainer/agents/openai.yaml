@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wiki Maintainer"
+  short_description: "Source-backed private wiki and memory maintenance"
+  default_prompt: "Use $wiki-maintainer when STARFRAME memory/wiki pages need source-backed updates, managed sections, and provenance-safe private maintenance."

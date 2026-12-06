@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Comfy Desktop Recovery"
+  short_description: "Recover Comfy Desktop without queue disruption."
+  default_prompt: "Diagnose Comfy Desktop attach or launch switch drift, preserve active worker queues, and produce a candidate recovery receipt."

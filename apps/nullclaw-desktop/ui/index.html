@@ -3,30 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Skill Arbiter Security Console</title>
+  <title>Skill Arbiter · Local Operator Console</title>
   <link rel="icon" href="../assets/skill_arbiter_ntm_v4.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="wrap">
+  <main class="wrap app-shell" data-mx3-shell="v2">
+    <a class="mx3-skip-link" href="#startup-flow">Skip to live governance workspace</a>
+    <div class="operator-role-boundary" id="operator-role-boundary" role="note" aria-label="Skill Arbiter operator role">
+      <strong>Operator role: Skill Arbiter inventory and governance</strong>
+      <span>Inventories skills and sources and gates mitigation and admission. PC Control remains the runtime and control-plane surface.</span>
+    </div>
+    <section class="authority-rail" aria-label="Core route authority" data-model-authority="lmstudio-native">
+      <div class="authority-rail-title">Core route authority</div>
+      <div class="authority-rail-grid">
+        <div class="authority-rail-card authority-rail-model"><strong>LM Studio :1234</strong><span>Selected local-model authority</span></div>
+        <div class="authority-rail-card authority-rail-mx3"><strong>MX3 :10000</strong><span>Native MXA manager / PCIe service</span></div>
+        <div class="authority-rail-card authority-rail-guard"><strong>Native execution</strong><span>Accelerator route required</span></div>
+      </div>
+    </section>
     <section class="titlebar">
       <div class="brand-row">
         <img class="app-mark" src="../assets/skill_arbiter_ntm_v4.png" alt="Skill Arbiter shield mark">
         <div class="brand-copy">
-          <h1>Skill Arbiter Security Console</h1>
-          <p class="subtitle">Live skill governance, curated-source discovery, self-governance, and public-release readiness for the local host.</p>
+          <h1>Skill Arbiter / Local Operator Console</h1>
+          <p class="subtitle">Local skill inventory, service health, and guarded governance actions. This window reports evidence; it does not act autonomously.</p>
           <div class="mode-row">
             <span class="pill pill-up"><span class="dot"></span> Local First</span>
-            <span class="pill pill-warn"><span class="dot"></span> Guarded Auto</span>
+            <span class="pill pill-warn"><span class="dot"></span> Guarded / operator-selected</span>
             <span class="pill" id="host-chip"><span class="dot"></span> Host: pending</span>
-            <span class="pill" id="model-chip"><span class="dot"></span> Advisor: local Qwen</span>
+            <span class="pill pill-warn" id="model-chip"><span class="dot"></span> Advisor: model selection required</span>
+            <span class="pill" id="advisor-route-chip"><span class="dot"></span> Route: LM Studio :1234/v1 / pending</span>
             <span class="pill" id="version-chip"><span class="dot"></span> Version: pending</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="panel workflow-panel">
+    <section class="operator-console" id="operator-console" data-skill-arbiter-identity="operator-console" data-state="pending" aria-labelledby="operator-console-title">
+      <header class="operator-console-head">
+        <div>
+          <span class="operator-console-eyebrow">SKILL ARBITER / LOCAL CONTROL</span>
+          <h2 id="operator-console-title">Operator status</h2>
+          <p id="operator-console-summary">Waiting for a live agent observation. No readiness is inferred from the shell alone.</p>
+        </div>
+        <div class="operator-console-actions">
+          <span class="operator-console-state" id="operator-console-state" data-state="pending">PENDING</span>
+          <button id="operator-refresh" class="operator-refresh" type="button" aria-describedby="operator-refresh-help">Refresh live state</button>
+        </div>
+      </header>
+      <p class="operator-console-notice" id="operator-refresh-help"><strong>Operator-controlled:</strong> refresh reads the attached local agent; mutation actions stay disabled until the backend is ready and <code>/v1/health</code> confirms attachment. Inventory-dependent actions also require a fresh local snapshot.</p>
+      <div class="operator-console-grid" aria-label="Live Skill Arbiter status">
+        <article class="operator-console-card" data-status-card="backend">
+          <span class="operator-console-card-label">Window backend</span>
+          <strong id="operator-backend-state">PENDING</strong>
+          <small id="operator-backend-detail">Electron backend state not reported.</small>
+        </article>
+        <article class="operator-console-card" data-status-card="agent">
+          <span class="operator-console-card-label">Local agent</span>
+          <strong id="operator-agent-state">PENDING</strong>
+          <small id="operator-agent-detail">No /v1/health response yet.</small>
+        </article>
+        <article class="operator-console-card" data-status-card="services">
+          <span class="operator-console-card-label">Required services</span>
+          <strong id="operator-services-state">NOT REPORTED</strong>
+          <small id="operator-services-detail">Service evidence arrives from the local agent.</small>
+        </article>
+        <article class="operator-console-card" data-status-card="inventory">
+          <span class="operator-console-card-label">Skill inventory</span>
+          <strong id="operator-inventory-state">NOT LOADED</strong>
+          <small id="operator-inventory-detail">No inventory refresh has completed.</small>
+        </article>
+        <article class="operator-console-card" data-status-card="advisor">
+          <span class="operator-console-card-label">Advisor route</span>
+          <strong id="operator-advisor-state">NOT REPORTED</strong>
+          <small id="operator-advisor-detail">Model selection and route state are evidence-only.</small>
+        </article>
+        <article class="operator-console-card" data-status-card="next">
+          <span class="operator-console-card-label">Next bounded action</span>
+          <strong id="operator-next-action">Wait for live state</strong>
+          <small id="operator-next-detail">Use Refresh live state; do not treat this panel as autonomous dispatch.</small>
+        </article>
+      </div>
+      <div class="operator-console-footer">
+        <span id="operator-last-updated">Last observation: not reported</span>
+        <span id="operator-source-note">Sources: window backend + local agent only</span>
+      </div>
+    </section>
+
+    <div class="mx3-shell-grid" data-mx3-layout="control-center">
+      <aside class="mx3-sidebar" aria-label="Skill Arbiter control center rail">
+    <section class="mx3-nav" aria-label="Skill Arbiter control center navigation">
+      <div class="mx3-nav-identity">
+        <span class="mx3-nav-eyebrow">MX3 CONTROL FABRIC</span>
+        <span class="mx3-nav-title">Skill Arbiter / Operator Surface</span>
+      </div>
+      <nav class="mx3-nav-links" aria-label="Console sections">
+        <a class="mx3-nav-link" data-primary="true" href="#startup-flow">Overview</a>
+        <a class="mx3-nav-link" data-primary="true" href="#critical-queue">Critical queue</a>
+        <a class="mx3-nav-link" data-primary="true" href="#active-finding">Active finding</a>
+        <a class="mx3-nav-link" data-primary="true" href="#mitigation-workflow">Mitigation</a>
+        <a class="mx3-nav-link" href="#operator-actions">Operator actions</a>
+        <a class="mx3-nav-link" href="#inventory-summary">Inventory</a>
+        <a class="mx3-nav-link" href="#capability-packs">Capability packs</a>
+        <a class="mx3-nav-link" href="#sources-evidence">Evidence</a>
+        <a class="mx3-nav-link" href="#runtime-health">Runtime health</a>
+        <a class="mx3-nav-link" href="#loaded-dfp-provenance">Loaded DFP</a>
+      </nav>
+      <div class="mx3-nav-status" aria-live="polite">
+        <span class="mx3-status-led" id="mx3-nav-led" data-tone="warn" aria-hidden="true"></span>
+        <span class="mx3-nav-status-copy">
+          <strong id="mx3-nav-state">Live status rail</strong>
+          <span id="mx3-nav-updated">Updates below</span>
+        </span>
+      </div>
+    </section>
+        <section class="mx3-sidebar-card" aria-label="Governance rails">
+          <div class="mx3-sidebar-card-head">
+            <span class="mx3-nav-eyebrow">GOVERNANCE RAILS</span>
+            <span class="mx3-rail-state" data-state="unavailable">LOCAL / UNVERIFIED</span>
+          </div>
+          <ul class="mx3-rail-list">
+            <li><span class="mx3-rail-dot rail-live" aria-hidden="true"></span><span><strong>Inventory</strong><small>API-backed skill and source rows</small></span></li>
+            <li><span class="mx3-rail-dot rail-review" aria-hidden="true"></span><span><strong>Decision gate</strong><small>Operator confirms mitigations</small></span></li>
+            <li><span class="mx3-rail-dot rail-evidence" aria-hidden="true"></span><span><strong>Evidence</strong><small>Incidents and provenance stay visible</small></span></li>
+          </ul>
+        </section>
+        <section class="mx3-sidebar-card mx3-sidebar-advisor" aria-label="Advisor and service state">
+          <div class="mx3-sidebar-card-head">
+            <span class="mx3-nav-eyebrow">SERVICE STATE</span>
+            <span class="mx3-rail-state" data-state="unavailable">STATUS UNVERIFIED</span>
+          </div>
+          <p>Advisor and required-service state are rendered from the attached local agent. No inferred readiness.</p>
+          <div class="mx3-state-pair"><span>Advisor</span><strong>See host / model chips</strong></div>
+          <div class="mx3-state-pair"><span>Services</span><strong>See startup evidence</strong></div>
+        </section>
+        <section class="mx3-sidebar-card mx3-unavailable-card" id="embodiment-gate" data-state="unavailable" aria-label="Avatar and embodiment gate">
+          <div class="mx3-sidebar-card-head">
+            <span class="mx3-nav-eyebrow">EMBODIMENT LANE</span>
+            <span class="mx3-rail-state mx3-state-unavailable">UNAVAILABLE</span>
+          </div>
+          <p>No pose, VRM, or voice-wave action is executable from Skill Arbiter without live reactive avatar proof.</p>
+          <div class="mx3-next-action"><strong>Next action</strong><span>Attach AvatarCore renderer and audio-clock evidence before exposing a control.</span></div>
+        </section>
+      </aside>
+      <section class="mx3-workspace" aria-label="Skill Arbiter governance workspace">
+        <header class="mx3-workspace-head">
+          <div>
+            <span class="mx3-nav-eyebrow">LIVE GOVERNANCE WORKSPACE</span>
+            <h2>Operator decision surface</h2>
+            <p>Start with the status rail, then move from critical queue to an evidence-backed mitigation path.</p>
+          </div>
+          <div class="mx3-workspace-readout" aria-label="Evidence posture">
+            <span class="mx3-readout-item"><strong>01</strong> status</span>
+            <span class="mx3-readout-item"><strong>02</strong> queue</span>
+            <span class="mx3-readout-item"><strong>03</strong> evidence</span>
+            <span class="mx3-readout-item"><strong>04</strong> action</span>
+          </div>
+        </header>
+        <section class="mx3-surface-proof" id="surface-proof" aria-live="polite" data-state="pending">
+          <div class="mx3-panel-head">
+            <span class="mx3-nav-eyebrow">SURFACE PROOF</span>
+            <span class="mx3-rail-state" id="backend-status" data-state="pending">Backend not checked</span>
+          </div>
+          <p id="backend-detail">No live backend observation has been recorded.</p>
+          <p class="mx3-backend-state" id="skill-arbiter-backend-state" role="status" data-status="starting">Backend state has not been reported. Actions remain gated until the local agent reports ready.</p>
+          <div class="mx3-state-pair"><span>Visible app acceptance</span><strong id="visible-status" data-state="pending">Not checked</strong></div>
+          <p id="visible-detail">A backend response cannot substitute for the rendered operator surface.</p>
+        </section>
+
+    <section class="panel workflow-panel mx3-control-panel mx3-surface-overview" id="startup-flow" data-mx3-surface="overview">
       <div class="panel-head">
         <div>
           <div class="layer-label">Layer 1</div>
@@ -37,10 +183,11 @@
           <span class="flow-chip" id="flow-agent-start">AGENT ATTACH/START</span>
           <span class="flow-chip" id="flow-checks">APP CHECKS</span>
           <span class="flow-chip" id="flow-loads">APP LOADS</span>
-          <span class="flow-chip" id="flow-ready">APP READY</span>
+          <span class="flow-chip" id="flow-ready">READINESS GATED</span>
         </div>
       </div>
-      <div class="status-banner" id="status-banner">Opening desktop shell.</div>
+      <div class="status-banner" id="status-banner" role="status" aria-live="polite" aria-busy="false">Opening desktop shell.</div>
+      <div class="status-meta"><span id="status-updated">Not updated yet</span><span class="status-hint">Actions are local-only and guarded by the attached agent.</span></div>
       <div class="grid-cards">
         <div class="card metric-card" id="agent-card">
           <div class="k">Agent</div>
@@ -66,10 +213,57 @@
           <div class="k">Incidents</div>
           <div class="v" id="incident-count">0</div>
         </div>
+        <div class="card metric-card" id="service-health-card">
+          <div class="k">Required Services</div>
+          <div class="v" id="service-health-count">0 / 0</div>
+        </div>
       </div>
     </section>
 
-    <section class="panel workflow-panel priority-panel">
+    <nav class="capability-pack-jump" aria-label="Evidence and capability navigation">
+      <a href="#core-app-evidence">Core app evidence</a>
+      <a href="#capability-packs">Capability packs</a>
+    </nav>
+
+    <section class="panel workflow-panel mx3-evidence-panel" id="core-app-evidence" data-state="pending" aria-live="polite">
+      <div class="panel-head">
+        <div>
+          <div class="layer-label">Layer 6B</div>
+          <h2>Core App Evidence</h2>
+        </div>
+        <div class="small-note">Read-only provenance for this distinct console, the latest successful LM Studio Qwen handoff, and MX3 capability proof.</div>
+      </div>
+      <div class="summary-grid summary-grid-wide">
+        <div class="summary-card">
+          <div class="k">App identity</div>
+          <div class="v small-v" id="core-evidence-identity">pending</div>
+        </div>
+        <div class="summary-card">
+          <div class="k">Checkpoint</div>
+          <div class="v small-v" id="core-evidence-checkpoint">waiting</div>
+        </div>
+        <div class="summary-card">
+          <div class="k">LM Studio Qwen handoff</div>
+          <div class="v small-v" id="core-evidence-qwen">pending</div>
+        </div>
+        <div class="summary-card">
+          <div class="k">MX3 multiple-input pass</div>
+          <div class="v small-v" id="core-evidence-mx3-multi">pending</div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <section class="subpanel">
+          <div class="k">Observed provenance</div>
+          <pre class="feed short-feed" id="core-evidence-provenance">Core app evidence not loaded yet.</pre>
+        </section>
+        <section class="subpanel">
+          <div class="k">Source state</div>
+          <pre class="feed short-feed" id="core-evidence-sources">Evidence sources not loaded yet.</pre>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel workflow-panel priority-panel mx3-control-panel mx3-surface-queue" id="critical-queue" data-mx3-surface="critical-queue">
       <div class="panel-head">
         <div>
           <div class="layer-label">Layer 2</div>
@@ -109,7 +303,7 @@
       </div>
     </section>
 
-    <section class="panel workflow-panel">
+    <section class="panel workflow-panel mx3-control-panel mx3-surface-finding" id="active-finding" data-mx3-surface="active-finding">
       <div class="panel-head">
         <div>
           <div class="layer-label">Layer 3</div>
@@ -120,7 +314,7 @@
       <div class="summary-grid mitigation-summary-grid">
         <div class="summary-card">
           <div class="k">Selected Subject</div>
-          <div class="v small-v" id="selected-subject-label">none</div>
+            <div class="v small-v" id="selected-subject-label">None reported</div>
           <div class="legend-copy" id="selected-subject-meta">Select a skill or incident to explain findings and stage a mitigation case.</div>
         </div>
         <div class="summary-card">
@@ -151,7 +345,7 @@
       </div>
     </section>
 
-    <section class="panel workflow-panel">
+    <section class="panel workflow-panel mx3-control-panel mx3-surface-mitigation" id="mitigation-workflow" data-mx3-surface="mitigation-workflow">
       <div class="panel-head">
         <div>
           <div class="layer-label">Layer 4</div>
@@ -195,7 +389,7 @@
 
     <section class="workflow-grid">
       <div class="stack">
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-control-panel mx3-surface-actions" id="operator-actions" data-mx3-surface="operator-actions">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 5</div>
@@ -213,7 +407,7 @@
           <div class="small-note">The local agent attaches after the window opens. Destructive actions remain operator-confirmed. Support actions copy public links instead of opening browsers.</div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-control-panel mx3-surface-inventory" id="inventory-summary" data-mx3-surface="inventory-summary">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 6</div>
@@ -227,7 +421,7 @@
               <div class="v small-v" id="drift-count">0</div>
             </div>
             <div class="summary-card">
-              <div class="k">Candidate Only</div>
+              <div class="k">Uninstalled Candidates</div>
               <div class="v small-v" id="candidate-count">0</div>
             </div>
             <div class="summary-card">
@@ -241,13 +435,42 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-capability-packs" id="capability-packs" data-mx3-surface="capability-packs" data-state="pending" aria-live="polite">
+          <div class="panel-head">
+            <div>
+              <div class="layer-label">Layer 6A</div>
+              <h2>Capability Packs</h2>
+            </div>
+            <div class="small-note">Role packages can issue task-scoped execution leases; preview remains available for inspection and direct receipts show what actually ran.</div>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="k">Templates</div>
+              <div class="v small-v" id="capability-pack-count">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="k">Catalog state</div>
+              <div class="v small-v" id="capability-pack-state">Not loaded</div>
+            </div>
+          </div>
+          <pre class="feed short-feed" id="capability-pack-feed">Capability-pack catalog not loaded yet.</pre>
+        </section>
+
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-skills" id="skills-inventory" data-mx3-surface="skills">
           <div class="panel-head">
             <h2>Skills</h2>
             <div class="small-note" id="advisor-note">Advisor note pending.</div>
           </div>
+          <div class="inventory-toolbar">
+            <label class="search-field" for="inventory-search">
+              <span>Filter inventory</span>
+              <input id="inventory-search" type="search" autocomplete="off" placeholder="name, source, risk, action, or incident text">
+            </label>
+            <button id="clear-inventory-search" class="ghost compact-button" type="button">Clear</button>
+            <span id="inventory-search-status" class="small-note" role="status">Inventory not loaded.</span>
+          </div>
           <div class="table-wrap">
-            <table>
+            <table aria-label="Installed and candidate skills">
               <thead>
                 <tr><th>Skill</th><th>Source</th><th>Presence</th><th>Risk</th><th>Action</th></tr>
               </thead>
@@ -256,12 +479,12 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-incidents" id="incidents-evidence" data-mx3-surface="incidents">
           <div class="panel-head">
             <h2>Incidents</h2>
           </div>
           <div class="table-wrap">
-            <table>
+            <table aria-label="Security incidents">
               <thead>
                 <tr><th>Severity</th><th>Subject</th><th>Summary</th></tr>
               </thead>
@@ -272,7 +495,7 @@
       </div>
 
       <div class="stack">
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-sources" id="sources-evidence" data-mx3-surface="sources">
           <div class="panel-head">
             <div>
               <h2>Sources</h2>
@@ -282,7 +505,7 @@
           <div class="source-section">
             <div class="subtable-label">Active Sources</div>
             <div class="table-wrap short">
-              <table>
+              <table aria-label="Active sources">
                 <thead>
                   <tr><th>Source</th><th>Risk</th><th>Action</th></tr>
                 </thead>
@@ -293,7 +516,7 @@
           <div class="source-section">
             <div class="subtable-label">Research Watchlist</div>
             <div class="table-wrap short">
-              <table>
+              <table aria-label="Research watchlist sources">
                 <thead>
                   <tr><th>Source</th><th>Posture</th><th>Action</th></tr>
                 </thead>
@@ -303,7 +526,7 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-interop" id="interop-vetting" data-mx3-surface="interop">
           <div class="panel-head">
             <h2>Interop & Vetting</h2>
             <div class="small-note">Codex app, VS Code, GitHub Copilot, and legitimacy status for the local stack.</div>
@@ -340,7 +563,7 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-skill-game" id="skill-game" data-mx3-surface="skill-game">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 7</div>
@@ -381,6 +604,22 @@
               <div class="k">Qwen Models</div>
               <div class="v small-v" id="game-qwen-count">0</div>
             </div>
+            <div class="summary-card">
+              <div class="k">Quest Runs</div>
+              <div class="v small-v" id="game-quest-count">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="k">Quest Completions</div>
+              <div class="v small-v" id="game-quest-completed">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="k">Active Quest Chains</div>
+              <div class="v small-v" id="game-quest-chain-count">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="k">Top Quest Skill</div>
+        <div class="v small-v" id="game-quest-top-skill">None reported</div>
+            </div>
           </div>
           <div class="detail-grid">
             <section class="subpanel">
@@ -399,10 +638,18 @@
               <div class="k">Live Agent Runtime</div>
               <pre class="feed short-feed" id="skill-game-runtime">Live local supervision not loaded yet.</pre>
             </section>
+            <section class="subpanel">
+              <div class="k">Quest Top Skills</div>
+              <pre class="feed short-feed" id="skill-game-quest-top-skills">No quest-derived skill pressure yet.</pre>
+            </section>
+            <section class="subpanel">
+              <div class="k">Active Quest Chains</div>
+              <pre class="feed short-feed" id="skill-game-quest-chains">No active quest chains recorded yet.</pre>
+            </section>
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-collaboration" id="collaboration-learning" data-mx3-surface="collaboration">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 7B</div>
@@ -429,19 +676,19 @@
             </div>
             <div class="summary-card">
               <div class="k">MX3 Mode</div>
-              <div class="v small-v" id="collaboration-mx3-mode">unknown</div>
+        <div class="v small-v" id="collaboration-mx3-mode">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
               <div class="k">MX3 Feeder</div>
-              <div class="v small-v" id="collaboration-mx3-feeder">unknown</div>
+        <div class="v small-v" id="collaboration-mx3-feeder">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
               <div class="k">MX3 Active Sequence</div>
-              <div class="v small-v" id="collaboration-mx3-seq">none</div>
+        <div class="v small-v" id="collaboration-mx3-seq">None reported</div>
             </div>
             <div class="summary-card">
               <div class="k">Subagent Source</div>
-              <div class="v small-v" id="collaboration-subagents-source">unknown</div>
+        <div class="v small-v" id="collaboration-subagents-source">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
               <div class="k">Active Subagents</div>
@@ -468,7 +715,7 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-runtime" id="runtime-health" data-mx3-surface="runtime-health">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 8</div>
@@ -479,35 +726,35 @@
           <div class="summary-grid">
             <div class="summary-card">
               <div class="k">Stack Mode</div>
-              <div class="v small-v" id="stack-mode">unknown</div>
+        <div class="v small-v" id="stack-mode">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
               <div class="k">Health URL</div>
               <div class="v small-v" id="stack-health-url">not-set</div>
             </div>
             <div class="summary-card">
-              <div class="k">Stack Health</div>
-              <div class="v small-v" id="stack-runtime-status">unknown</div>
+              <div class="k"><span>Stack health</span></div>
+        <div class="v small-v" id="stack-runtime-status">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
-              <div class="k">MX3 Mode</div>
-              <div class="v small-v" id="stack-runtime-mode">unknown</div>
+              <div class="k"><span>MX3 mode</span></div>
+        <div class="v small-v" id="stack-runtime-mode">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
-              <div class="k">MX3 Feeder</div>
-              <div class="v small-v" id="stack-runtime-feeder">unknown</div>
+              <div class="k"><span>Feeder</span></div>
+        <div class="v small-v" id="stack-runtime-feeder">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
-              <div class="k">MX3 Sequence</div>
-              <div class="v small-v" id="stack-runtime-seq">none</div>
+              <div class="k"><span>Active sequence</span></div>
+        <div class="v small-v" id="stack-runtime-seq">None reported</div>
             </div>
             <div class="summary-card">
-              <div class="k">DFP Path</div>
-              <div class="v small-v" id="stack-runtime-seq-path">none</div>
+              <div class="k"><span>DFP path</span></div>
+        <div class="v small-v" id="stack-runtime-seq-path">None reported</div>
             </div>
             <div class="summary-card">
               <div class="k">Subagent Source</div>
-              <div class="v small-v" id="health-stack-subagents-source">unknown</div>
+        <div class="v small-v" id="health-stack-subagents-source">Unknown (not reported)</div>
             </div>
             <div class="summary-card">
               <div class="k">Active Subagents</div>
@@ -536,6 +783,10 @@
               <pre class="feed short-feed" id="health-stack-subagents-detail">No stack subagents reported.</pre>
             </section>
             <section class="subpanel">
+              <div class="k">Live PC Control Service Health</div>
+              <pre class="feed short-feed" id="service-health-detail">No service health reported.</pre>
+            </section>
+            <section class="subpanel">
               <div class="k">VS Code + Local Tasks</div>
               <pre class="feed short-feed" id="runtime-local-detail">No local runtime detail yet.</pre>
             </section>
@@ -546,17 +797,80 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-loaded-dfp" id="loaded-dfp-provenance" data-mx3-surface="loaded-dfp-provenance" data-state="unavailable" data-local-ready="false" data-provenance="unavailable" aria-live="polite">
+          <div class="panel-head">
+            <div>
+              <div class="layer-label">Layer 8A</div>
+              <h2>Loaded DFP Identity &amp; Provenance</h2>
+            </div>
+            <div class="small-note" id="loaded-dfp-state" data-state="unavailable">Unavailable</div>
+          </div>
+          <p class="mx3-dfp-summary" id="loaded-dfp-summary">No loaded DFP identity reported; provenance is unavailable until the local route reports it.</p>
+          <div class="summary-grid mx3-dfp-grid">
+            <div class="summary-card mx3-dfp-card mx3-dfp-artifact-card">
+              <div class="k">DFP artifact</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-artifact">None reported</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Artifact SHA-256</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-sha256">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Requested model</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-requested-model">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Resolved model</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-resolved-model">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Source / feeder</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-source">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Alignment</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-alignment">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Active sequence</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-sequence">None reported</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Loaded at</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-loaded-at">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Owner job / lease</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-owner-job">Unknown (not reported)</div>
+            </div>
+            <div class="summary-card mx3-dfp-card">
+              <div class="k">Fallback reason</div>
+              <div class="v small-v mx3-dfp-value" id="loaded-dfp-fallback">None reported</div>
+            </div>
+          </div>
+          <div class="mx3-state-pair mx3-dfp-evidence-row"><span>Evidence state</span><strong id="loaded-dfp-evidence" data-state="unavailable">Unavailable</strong></div>
+          <div class="mx3-next-action"><strong>Acceptance gate</strong><span>Backend identity is supporting evidence only. Keep local acceptance unverified until the rendered operator surface is visibly checked.</span></div>
+        </section>
+
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-privacy" id="privacy-findings" data-mx3-surface="privacy">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 9</div>
-              <h2>Privacy Findings</h2>
+              <h2>Privacy &amp; Governance</h2>
             </div>
+            <div class="small-note" id="privacy-summary" role="status">No self-check evidence yet.</div>
           </div>
-          <pre class="feed" id="privacy-feed">No data yet.</pre>
+          <p class="privacy-guidance" id="privacy-guidance">Run self checks to classify privacy and governance findings. This panel summarizes actionable evidence; it does not expose raw local scan receipts by default.</p>
+          <ul class="privacy-findings-list" id="privacy-findings-list" aria-live="polite">
+            <li class="privacy-findings-empty">No findings loaded.</li>
+          </ul>
+          <details class="privacy-evidence-details" id="privacy-evidence-details">
+            <summary>Review bounded check evidence</summary>
+            <pre class="feed" id="privacy-feed">No data yet.</pre>
+          </details>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-release" id="public-release" data-mx3-surface="public-release">
           <div class="panel-head">
             <div>
               <div class="layer-label">Layer 10</div>
@@ -567,7 +881,7 @@
           <pre class="feed" id="readiness-feed">No release-readiness data yet.</pre>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-about" id="about-support" data-mx3-surface="about-support">
           <div class="panel-head">
             <h2>About & Support</h2>
             <div class="small-note">Public links only. No external browser launch.</div>
@@ -587,14 +901,14 @@
           </div>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-audit" id="audit-log" data-mx3-surface="audit-log">
           <div class="panel-head">
             <h2>Audit Log</h2>
           </div>
           <pre class="feed" id="audit-feed">No audit events yet.</pre>
         </section>
 
-        <section class="panel workflow-panel">
+        <section class="panel workflow-panel mx3-evidence-panel mx3-surface-cases" id="mitigation-cases" data-mx3-surface="mitigation-cases">
           <div class="panel-head">
             <h2>Mitigation Cases</h2>
             <div class="small-note">Local case history for quarantine, rebuild, blacklist, and rescan loops.</div>
@@ -603,6 +917,8 @@
         </section>
       </div>
     </section>
+      </section>
+    </div>
   </main>
 
   <script type="module" src="./app.js"></script>

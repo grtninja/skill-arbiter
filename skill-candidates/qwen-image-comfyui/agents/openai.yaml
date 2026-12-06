@@ -1,0 +1,3 @@
+display_name: Qwen Image ComfyUI
+short_description: Run local Qwen Image and Qwen Image Edit through ComfyUI.
+default_prompt: Inventory Qwen Image ComfyUI models and validate local readiness.

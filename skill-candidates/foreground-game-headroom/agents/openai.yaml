@@ -1,0 +1,4 @@
+interface:
+  display_name: "Foreground Game Headroom"
+  short_description: "Route local-compute work through low-load audits and static artifacts while Eddie has a foreground game or focus workload active"
+  default_prompt: "Use $foreground-game-headroom when a foreground game, post-game keep-GPU-unloaded order, or focus workload is active: preserve admitted local compute, avoid focus stealing, raw visible Windows console helpers, and high-load starts; produce bounded evidence; and queue heavier or protected GPU/model work for later explicit approval."

@@ -934,7 +934,7 @@ agent file-reader:
 Antipatterns emerge from:
 
 1. **Laziness**: Copy-paste instead of abstraction, implicit instead of explicit
-2. **Over-engineering**: Parallelizing everything, using opus for all tasks
+2. **Unmeasured complexity**: Add coordination, parallelism, or premium model capacity only when task evidence requires it; preserve every worker, tool, and validation step needed for correctness and completion.
 3. **Under-engineering**: No error handling, unbounded loops, vague conditions
 4. **Unclear thinking**: God sessions, mixed concerns, spaghetti context
 

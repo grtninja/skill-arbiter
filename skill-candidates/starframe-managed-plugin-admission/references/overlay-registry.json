@@ -1,0 +1,84 @@
+{
+  "schema": "starframe.managed_plugin_overlay_registry.v1",
+  "generated_for": "Codex Windows app 26.825.32147",
+  "policy": "Managed cache remains immutable. Source hash drift invalidates admission until a fresh owner review updates this registry.",
+  "overlays": [
+    {
+      "source": {
+        "exposed_name": "codex-security:triage-finding",
+        "plugin": "codex-security",
+        "marketplace": "openai-curated-remote",
+        "version": "0.1.22",
+        "relative_path": "openai-curated-remote/codex-security/0.1.22/skills/triage-finding/SKILL.md",
+        "sha256": "4c3499bad13a290bcf9678e996807ca6e613557d427d9efa87f104421e33008f"
+      },
+      "overlay_skill": "starframe-codex-security-triage"
+    },
+    {
+      "source": {
+        "exposed_name": "superpowers:dispatching-parallel-agents",
+        "plugin": "superpowers",
+        "marketplace": "openai-curated-remote",
+        "version": "6.3.0",
+        "relative_path": "openai-curated-remote/superpowers/6.3.0/skills/dispatching-parallel-agents/SKILL.md",
+        "sha256": "1968923066f3b707eb01d1992cdf4c42284c3855f70253b9cd5000ff45fca13c"
+      },
+      "overlay_skill": "starframe-superpowers-local-agent-evidence"
+    },
+    {
+      "source": {
+        "exposed_name": "superpowers:executing-plans",
+        "plugin": "superpowers",
+        "marketplace": "openai-curated-remote",
+        "version": "6.3.0",
+        "relative_path": "openai-curated-remote/superpowers/6.3.0/skills/executing-plans/SKILL.md",
+        "sha256": "c4c3d8b628c51114cd165fb8246fe02744cd8be180032328391252e653028d9b"
+      },
+      "overlay_skill": "starframe-superpowers-local-agent-evidence"
+    },
+    {
+      "source": {
+        "exposed_name": "superpowers:requesting-code-review",
+        "plugin": "superpowers",
+        "marketplace": "openai-curated-remote",
+        "version": "6.3.0",
+        "relative_path": "openai-curated-remote/superpowers/6.3.0/skills/requesting-code-review/SKILL.md",
+        "sha256": "d71cc01ba56d2325cf8af5f7c11837819b63ecd57de0bfdb812f7f3ff7751df8"
+      },
+      "overlay_skill": "starframe-superpowers-local-agent-evidence"
+    },
+    {
+      "source": {
+        "exposed_name": "superpowers:using-superpowers",
+        "plugin": "superpowers",
+        "marketplace": "openai-curated-remote",
+        "version": "6.3.0",
+        "relative_path": "openai-curated-remote/superpowers/6.3.0/skills/using-superpowers/SKILL.md",
+        "sha256": "30f2ab78e20ddc27ee7158ae8d4a2abe161c360981c7cc3548070913142d3dc3"
+      },
+      "overlay_skill": "starframe-superpowers-local-agent-evidence"
+    },
+    {
+      "source": {
+        "exposed_name": "openai-developers:openai-api-troubleshooting",
+        "plugin": "openai-developers",
+        "marketplace": "openai-curated-remote",
+        "version": "1.2.3",
+        "relative_path": "openai-curated-remote/openai-developers/1.2.3/skills/openai-api-troubleshooting/SKILL.md",
+        "sha256": "9fb4e152430c2f0475d1d14ce61b413267d322af9c032f2affb64698ca562662"
+      },
+      "overlay_skill": "starframe-openai-api-troubleshooting"
+    },
+    {
+      "source": {
+        "exposed_name": "plugin-eval:improve-skill",
+        "plugin": "plugin-eval",
+        "marketplace": "openai-curated-remote",
+        "version": "0.1.2",
+        "relative_path": "openai-curated-remote/plugin-eval/0.1.2/skills/improve-skill/SKILL.md",
+        "sha256": "9b407623e1c1d64d918d05e6ec6430234f687ff14b28c4f17a693d07d7711d36"
+      },
+      "overlay_skill": "starframe-managed-plugin-admission"
+    }
+  ]
+}

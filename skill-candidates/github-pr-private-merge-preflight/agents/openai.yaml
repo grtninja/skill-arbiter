@@ -1,0 +1,4 @@
+interface:
+  display_name: "Github PR Preflight"
+  short_description: "Preflight private GitHub PRs with queue-order, mergeability, and contract checks."
+  default_prompt: "Use $github-pr-private-merge-preflight when the task involves opening, checking, merging, or sequencing private GitHub PRs across Eddie's stack."

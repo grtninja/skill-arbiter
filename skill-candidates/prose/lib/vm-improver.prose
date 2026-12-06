@@ -174,7 +174,7 @@ let implementations = selected | map:
       Prose repo: {prose_repo}
 
       1. Read the current file content
-      2. Design the minimal change
+      2. Design the complete change required by the opportunity, preserving dependent surfaces and validation while excluding unrelated churn
       3. Write the improved content
 
       Return JSON:

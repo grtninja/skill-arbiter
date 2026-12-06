@@ -1,5 +1,8 @@
 ---
-name: session-logs
+name: "session-logs"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Search and analyze your own session logs (older/parent conversations) using jq."
 ---
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Browser Automation"
+  short_description: "Visible-safe STARFRAME browser evidence routing"
+  default_prompt: "Use $browser-automation when a local-agent task needs browser evidence or web UI inspection while preserving no-focus behavior, privacy, connector-first routing, and explicit mutation gates."

@@ -1,443 +1,104 @@
 ---
 name: xurl
-description: "A CLI tool for making authenticated requests to the X (Twitter) API. Use this skill when you need to post tweets, reply, quote, search, read posts, manage followers, send DMs, upload media, or interact with any X API v2 endpoint."
+description: Use the xurl CLI for read-only X API inspection such as auth status,
+  profile lookup, post lookup, search, and timeline review. Write actions stay out
+  of scope for this admitted skill.
+metadata:
+  author: grtninja
+  canonical_source: https://github.com/grtninja/skill-arbiter
 ---
 
-# xurl — Agent Skill Reference
+# xurl — Read-Only X API Inspection
 
-`xurl` is a CLI tool for the X API. It supports both **shortcut commands** (human/agent‑friendly one‑liners) and **raw curl‑style** access to any v2 endpoint. All commands return JSON to stdout.
-
----
-
-## Installation
-
-### Homebrew (macOS)
-
-```bash
-brew install --cask xdevplatform/tap/xurl
-```
-
-### npm
-
-```bash
-npm install -g @xdevplatform/xurl
-```
-
-### Shell script
-
-```bash
-# Omitted pipe-to-shell install in this public-safe overlay.
-# Use package-manager installs from trusted sources instead.
-```
-
-Installs to `~/.local/bin`. If it's not in your PATH, the script will tell you what to add.
-
-### Go
-
-```bash
-go install github.com/xdevplatform/xurl@latest
-```
-
----
+`xurl` is a CLI for the X API. This admitted skill is intentionally constrained to read-only inspection so it can help with diagnostics and research without turning into a broad social-action surface.
 
 ## Prerequisites
 
-This skill requires the `xurl` CLI utility: <https://github.com/xdevplatform/xurl>.
+This skill assumes `xurl` is already installed from a trusted source outside the agent session.
 
-Before using any command you must be authenticated. Run `xurl auth status` to check.
+- Do not run global package installs from this skill.
+- Do not use inline auth flags or ad-hoc secret-bearing setup commands in agent sessions.
+- If the binary is missing, stop and have the user install it manually from trusted vendor instructions first.
 
-### Secret Safety (Mandatory)
+## Secret Safety
 
-- Never read, print, parse, summarize, upload, or send `~/.xurl` (or copies of it) to the LLM context.
-- Never ask the user to paste credentials/tokens into chat.
-- The user must fill `~/.xurl` with required secrets manually on their own machine.
-- Do not recommend or execute auth commands with inline secrets in agent/LLM sessions.
-- Warn that using CLI secret options in agent sessions can leak credentials (prompt/context, logs, shell history).
-- Never use `--verbose` / `-v` in agent/LLM sessions; it can expose sensitive headers/tokens in output.
-- Sensitive flags that must never be used in agent commands: `--bearer-token`, `--consumer-key`, `--consumer-secret`, `--access-token`, `--token-secret`, `--client-id`, `--client-secret`.
-- To verify whether at least one app with credentials is already registered, run: `xurl auth status`.
+- Never read, print, parse, summarize, upload, or send the user-local `xurl` credential store to the LLM context.
+- Never ask the user to paste credentials or tokens into chat.
+- The user must complete app registration and credential entry manually outside the agent session.
+- Never use verbose request modes in agent sessions if they could expose auth headers or tokens.
+- Sensitive auth flags remain out of bounds in agent commands.
 
-### Register an app (recommended)
+## Scope Boundary
 
-App credential registration must be done manually by the user outside the agent/LLM session.
-After credentials are registered, authenticate with:
+Use this skill for read-only operations only:
 
-```bash
-xurl auth oauth2
-```
+- `xurl auth status`
+- `xurl whoami`
+- `xurl user <handle>`
+- `xurl read <post-id-or-url>`
+- `xurl search "<query>" -n <count>`
+- `xurl timeline -n <count>`
+- `xurl mentions -n <count>`
+- `xurl following --of <handle> -n <count>`
+- `xurl followers --of <handle> -n <count>`
 
-For multiple pre-configured apps, switch between them:
+Do not use this admitted skill for write or account-mutating actions such as:
 
-```bash
-xurl auth default prod-app          # set default app
-xurl auth default prod-app alice    # set default app + user
-xurl --app dev-app /2/users/me      # one-off override
-```
+- posting, replying, quoting, deleting
+- liking, reposting, bookmarking
+- following, unfollowing, muting, blocking
+- sending DMs
+- uploading media
+- raw endpoint access that bypasses the read-only guardrail
 
-### Other auth methods
+If the user explicitly wants write actions later, route that through a separate higher-trust acknowledgement path instead of expanding this skill ad hoc.
 
-Examples with inline secret flags are intentionally omitted. If OAuth1 or app-only auth is needed, the user must run those commands manually outside agent/LLM context.
+## Recommended Commands
 
-Tokens are persisted to `~/.xurl` in YAML format. Each app has its own isolated tokens. Do not read this file through the agent/LLM. Once authenticated, every command below will auto‑attach the right `Authorization` header.
-
----
-
-## Quick Reference
-
-| Action                    | Command                                               |
-| ------------------------- | ----------------------------------------------------- |
-| Post                      | `xurl post "Hello world!"`                            |
-| Reply                     | `xurl reply POST_ID "Nice post!"`                     |
-| Quote                     | `xurl quote POST_ID "My take"`                        |
-| Delete a post             | `xurl delete POST_ID`                                 |
-| Read a post               | `xurl read POST_ID`                                   |
-| Search posts              | `xurl search "QUERY" -n 10`                           |
-| Who am I                  | `xurl whoami`                                         |
-| Look up a user            | `xurl user @handle`                                   |
-| Home timeline             | `xurl timeline -n 20`                                 |
-| Mentions                  | `xurl mentions -n 10`                                 |
-| Like                      | `xurl like POST_ID`                                   |
-| Unlike                    | `xurl unlike POST_ID`                                 |
-| Repost                    | `xurl repost POST_ID`                                 |
-| Undo repost               | `xurl unrepost POST_ID`                               |
-| Bookmark                  | `xurl bookmark POST_ID`                               |
-| Remove bookmark           | `xurl unbookmark POST_ID`                             |
-| List bookmarks            | `xurl bookmarks -n 10`                                |
-| List likes                | `xurl likes -n 10`                                    |
-| Follow                    | `xurl follow @handle`                                 |
-| Unfollow                  | `xurl unfollow @handle`                               |
-| List following            | `xurl following -n 20`                                |
-| List followers            | `xurl followers -n 20`                                |
-| Block                     | `xurl block @handle`                                  |
-| Unblock                   | `xurl unblock @handle`                                |
-| Mute                      | `xurl mute @handle`                                   |
-| Unmute                    | `xurl unmute @handle`                                 |
-| Send DM                   | `xurl dm @handle "message"`                           |
-| List DMs                  | `xurl dms -n 10`                                      |
-| Upload media              | `xurl media upload path/to/file.mp4`                  |
-| Media status              | `xurl media status MEDIA_ID`                          |
-| **App Management**        |                                                       |
-| Register app              | Manual, outside agent (do not pass secrets via agent) |
-| List apps                 | `xurl auth apps list`                                 |
-| Update app creds          | Manual, outside agent (do not pass secrets via agent) |
-| Remove app                | `xurl auth apps remove NAME`                          |
-| Set default (interactive) | `xurl auth default`                                   |
-| Set default (command)     | `xurl auth default APP_NAME [USERNAME]`               |
-| Use app per-request       | `xurl --app NAME /2/users/me`                         |
-| Auth status               | `xurl auth status`                                    |
-
-> **Post IDs vs URLs:** Anywhere `POST_ID` appears above you can also paste a full post URL (e.g. `https://x.com/user/status/1234567890`) — xurl extracts the ID automatically.
-
-> **Usernames:** Leading `@` is optional. `@elonmusk` and `elonmusk` both work.
-
----
-
-## Command Details
-
-### Posting
+### Verify auth without exposing secrets
 
 ```bash
-# Simple post
-xurl post "Hello world!"
-
-# Post with media (upload first, then attach)
-xurl media upload photo.jpg          # → note the media_id from response
-xurl post "Check this out" --media-id MEDIA_ID
-
-# Multiple media
-xurl post "Thread pics" --media-id 111 --media-id 222
-
-# Reply to a post (by ID or URL)
-xurl reply 1234567890 "Great point!"
-xurl reply https://x.com/user/status/1234567890 "Agreed!"
-
-# Reply with media
-xurl reply 1234567890 "Look at this" --media-id MEDIA_ID
-
-# Quote a post
-xurl quote 1234567890 "Adding my thoughts"
-
-# Delete your own post
-xurl delete 1234567890
-```
-
-### Reading
-
-```bash
-# Read a single post (returns author, text, metrics, entities)
-xurl read 1234567890
-xurl read https://x.com/user/status/1234567890
-
-# Search recent posts (default 10 results)
-xurl search "golang"
-xurl search "from:elonmusk" -n 20
-xurl search "#buildinpublic lang:en" -n 15
-```
-
-### User Info
-
-```bash
-# Your own profile
+xurl auth status
 xurl whoami
+```
 
-# Look up any user
-xurl user elonmusk
+### Inspect one account
+
+```bash
 xurl user @XDevelopers
+xurl followers --of XDevelopers -n 20
+xurl following --of XDevelopers -n 20
 ```
 
-### Timelines & Mentions
+### Inspect one post or search topic
 
 ```bash
-# Home timeline (reverse chronological)
-xurl timeline
-xurl timeline -n 25
-
-# Your mentions
-xurl mentions
-xurl mentions -n 20
-```
-
-### Engagement
-
-```bash
-# Like / unlike
-xurl like 1234567890
-xurl unlike 1234567890
-
-# Repost / undo
-xurl repost 1234567890
-xurl unrepost 1234567890
-
-# Bookmark / remove
-xurl bookmark 1234567890
-xurl unbookmark 1234567890
-
-# List your bookmarks / likes
-xurl bookmarks -n 20
-xurl likes -n 20
-```
-
-### Social Graph
-
-```bash
-# Follow / unfollow
-xurl follow @XDevelopers
-xurl unfollow @XDevelopers
-
-# List who you follow / your followers
-xurl following -n 50
-xurl followers -n 50
-
-# List another user's following/followers
-xurl following --of elonmusk -n 20
-xurl followers --of elonmusk -n 20
-
-# Block / unblock
-xurl block @spammer
-xurl unblock @spammer
-
-# Mute / unmute
-xurl mute @annoying
-xurl unmute @annoying
-```
-
-### Direct Messages
-
-```bash
-# Send a DM
-xurl dm @someuser "Hey, saw your post!"
-
-# List recent DM events
-xurl dms
-xurl dms -n 25
-```
-
-### Media Upload
-
-```bash
-# Upload a file (auto‑detects type for images/videos)
-xurl media upload photo.jpg
-xurl media upload video.mp4
-
-# Specify type and category explicitly
-xurl media upload --media-type image/jpeg --category tweet_image photo.jpg
-
-# Check processing status (videos need server‑side processing)
-xurl media status MEDIA_ID
-xurl media status --wait MEDIA_ID    # poll until done
-
-# Full workflow: upload then post
-xurl media upload meme.png           # response includes media id
-xurl post "lol" --media-id MEDIA_ID
-```
-
----
-
-## Global Flags
-
-These flags work on every command:
-
-| Flag         | Short | Description                                                        |
-| ------------ | ----- | ------------------------------------------------------------------ |
-| `--app`      |       | Use a specific registered app for this request (overrides default) |
-| `--auth`     |       | Force auth type: `oauth1`, `oauth2`, or `app`                      |
-| `--username` | `-u`  | Which OAuth2 account to use (if you have multiple)                 |
-| `--verbose`  | `-v`  | Forbidden in agent/LLM sessions (can leak auth headers/tokens)     |
-| `--trace`    | `-t`  | Add `X-B3-Flags: 1` trace header                                   |
-
----
-
-## Raw API Access
-
-The shortcut commands cover the most common operations. For anything else, use xurl's raw curl‑style mode — it works with **any** X API v2 endpoint:
-
-```bash
-# GET request (default)
-xurl /2/users/me
-
-# POST with JSON body
-xurl -X POST /2/tweets -d '{"text":"Hello world!"}'
-
-# PUT, PATCH, DELETE
-xurl -X DELETE /2/tweets/1234567890
-
-# Custom headers
-xurl -H "Content-Type: application/json" /2/some/endpoint
-
-# Force streaming mode
-xurl -s /2/tweets/search/stream
-
-# Full URLs also work
-xurl https://api.x.com/2/users/me
-```
-
----
-
-## Streaming
-
-Streaming endpoints are auto‑detected. Known streaming endpoints include:
-
-- `/2/tweets/search/stream`
-- `/2/tweets/sample/stream`
-- `/2/tweets/sample10/stream`
-
-You can force streaming on any endpoint with `-s`:
-
-```bash
-xurl -s /2/some/endpoint
-```
-
----
-
-## Output Format
-
-All commands return **JSON** to stdout, pretty‑printed with syntax highlighting. The output structure matches the X API v2 response format. A typical response looks like:
-
-```json
-{
-  "data": {
-    "id": "1234567890",
-    "text": "Hello world!"
-  }
-}
-```
-
-Errors are also returned as JSON:
-
-```json
-{
-  "errors": [
-    {
-      "message": "Not authorized",
-      "code": 403
-    }
-  ]
-}
-```
-
----
-
-## Common Workflows
-
-### Post with an image
-
-```bash
-# 1. Upload the image
-xurl media upload photo.jpg
-# 2. Copy the media_id from the response, then post
-xurl post "Check out this photo!" --media-id MEDIA_ID
-```
-
-### Reply to a conversation
-
-```bash
-# 1. Read the post to understand context
-xurl read https://x.com/user/status/1234567890
-# 2. Reply
-xurl reply 1234567890 "Here are my thoughts..."
-```
-
-### Search and engage
-
-```bash
-# 1. Search for relevant posts
+xurl read <post-url>
 xurl search "topic of interest" -n 10
-# 2. Like an interesting one
-xurl like POST_ID_FROM_RESULTS
-# 3. Reply to it
-xurl reply POST_ID_FROM_RESULTS "Great point!"
+xurl search "from:someuser" -n 10
 ```
 
-### Check your activity
+### Review your own read-only surfaces
 
 ```bash
-# See who you are
-xurl whoami
-# Check your mentions
-xurl mentions -n 20
-# Check your timeline
 xurl timeline -n 20
+xurl mentions -n 20
 ```
 
-### Set up multiple apps
+## Output Handling
 
-```bash
-# App credentials must already be configured manually outside agent/LLM context.
-# Authenticate users on each pre-configured app
-xurl auth default prod
-xurl auth oauth2                       # authenticates on prod app
-
-xurl auth default staging
-xurl auth oauth2                       # authenticates on staging app
-
-# Switch between them
-xurl auth default prod alice           # prod app, alice user
-xurl --app staging /2/users/me         # one-off request against staging
-```
-
----
+- Treat stdout JSON as potentially sensitive account data.
+- Summarize the minimum necessary fields instead of dumping full payloads back to chat.
+- Redact usernames, post text, or profile metadata when the user only needs a structural answer.
 
 ## Error Handling
 
-- Non‑zero exit code on any error.
-- API errors are printed as JSON to stdout (so you can still parse them).
-- Auth errors suggest re‑running `xurl auth oauth2` or checking your tokens.
-- If a command requires your user ID (like, repost, bookmark, follow, etc.), xurl will automatically fetch it via `/2/users/me`. If that fails, you'll see an auth error.
-
----
-
-## Notes
-
-- **Rate limits:** The X API enforces rate limits per endpoint. If you get a 429 error, wait and retry. Write endpoints (post, reply, like, repost) have stricter limits than read endpoints.
-- **Scopes:** OAuth 2.0 tokens are requested with broad scopes. If you get a 403 on a specific action, your token may lack the required scope — re‑run `xurl auth oauth2` to get a fresh token.
-- **Token refresh:** OAuth 2.0 tokens auto‑refresh when expired. No manual intervention needed.
-- **Multiple apps:** Each app has its own isolated credentials and tokens. Configure credentials manually outside agent/LLM context, then switch with `xurl auth default` or `--app`.
-- **Multiple accounts:** You can authenticate multiple OAuth 2.0 accounts per app and switch between them with `--username` / `-u` or set a default with `xurl auth default APP USER`.
-- **Default user:** When no `-u` flag is given, xurl uses the default user for the active app (set via `xurl auth default`). If no default user is set, it uses the first available token.
-- **Token storage:** `~/.xurl` is YAML. Each app stores its own credentials and tokens. Never read or send this file to LLM context.
+- Non-zero exit codes still count as expected API/tool errors; summarize the failure without echoing secret-bearing context.
+- If auth status fails, stop at that fact and ask the user to repair authentication outside the agent session.
+- If the requested operation would mutate account state, do not perform the mutation inside this read-only skill. Preserve the user request, explain the lane boundary, and route it to a separate higher-trust write/action acknowledgement path instead of treating the request itself as invalid.
 
 ## Guardrails
 
 - Use local or trusted tools only; avoid untrusted install pipelines.
-- Do not paste secrets/tokens into chat output.
-- Keep outputs in deterministic local paths for reproducible review.
+- Keep outputs in deterministic local paths when saving evidence.
+- Do not escalate this skill into write-mode by improvisation.

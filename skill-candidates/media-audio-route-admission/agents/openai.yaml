@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media audio route admission"
+  short_description: "Admit local speech, foley, and music routes with exact blockers."
+  default_prompt: "Classify local media audio routes into smoke-ready or owner-required admission steps with exact missing assets and no vague blockers."

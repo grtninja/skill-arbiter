@@ -1,0 +1,204 @@
+{
+  "accepted_identical_duplicates": [
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "careful",
+      "skill_paths": [
+        "gstack-careful/SKILL.md",
+        "gstack/careful/SKILL.md"
+      ],
+      "skill_sha256": "64adcd299248c118b330d8d192b274ba608c1029405b0fd8bfa4d717b759a756"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "context-restore",
+      "skill_paths": [
+        "gstack-context-restore/SKILL.md",
+        "gstack/context-restore/SKILL.md"
+      ],
+      "skill_sha256": "2a19493a9cabb31064ec095c03504b042381506636d1ad02a08d001af0f3bf81"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "context-save",
+      "skill_paths": [
+        "gstack-context-save/SKILL.md",
+        "gstack/context-save/SKILL.md"
+      ],
+      "skill_sha256": "924b98ce1293f0406abb5e1c641b70f05d094279d446dfacbbb532ca06198fe8"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "design-review",
+      "skill_paths": [
+        "gstack-design-review/SKILL.md",
+        "gstack/design-review/SKILL.md"
+      ],
+      "skill_sha256": "57b2300842d7699a9e60eb96804d1021d703ffbac9d0c34f532c97456b1d153c"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "guard",
+      "skill_paths": [
+        "gstack-guard/SKILL.md",
+        "gstack/guard/SKILL.md"
+      ],
+      "skill_sha256": "ab22714e84c096eed506f314aa49f44161f08eb37a4b4651fb2725bab6ca07ff"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "investigate",
+      "skill_paths": [
+        "gstack-investigate/SKILL.md",
+        "gstack/investigate/SKILL.md"
+      ],
+      "skill_sha256": "431d8980e4bd32b1079e3b30e1dec7b017a08e80e6d29089cd3c1200ec51fc72"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "open-gstack-browser",
+      "skill_paths": [
+        "gstack/connect-chrome/SKILL.md",
+        "gstack/open-gstack-browser/SKILL.md"
+      ],
+      "skill_sha256": "792dbbd6e6ecf91a4f40db93132d4f0308189e351464207bf33484687038d027"
+    },
+    {
+      "classification": "intentional_identical_compatibility_mirror",
+      "name": "plan-ceo-review",
+      "skill_paths": [
+        "gstack-plan-ceo-review/SKILL.md",
+        "gstack/plan-ceo-review/SKILL.md"
+      ],
+      "skill_sha256": "9947d524c37035bcd66e0261480fa94a1ec434367638a9560866aa99e67ff91b"
+    }
+  ],
+  "namespaced_local_overlays": [
+    {
+      "canonical_name": "imagegen",
+      "id": "imagegen-system-local-overlay",
+      "local_agent_path": "starframe-native-imagegen-governance/agents/openai.yaml",
+      "local_agent_sha256": "6ab88d8db493e3e219c3bbc923d74db57e6091b917ca3ceadf909f4ffc7652f1",
+      "local_alias": "starframe-native-imagegen-governance",
+      "local_display_name": "STARFRAME Native Imagegen Governance",
+      "local_folder": "starframe-native-imagegen-governance",
+      "local_skill_path": "starframe-native-imagegen-governance/SKILL.md",
+      "local_skill_sha256": "edac7028f497e98a80b601b7413bb52d9c34fded69e533621892a2873a1e6677",
+      "local_tree_manifest": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "44e03f7e263eb3ad256440c1eeab5e49168baff5a78ecef9a5447261cf3a91bc"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "edac7028f497e98a80b601b7413bb52d9c34fded69e533621892a2873a1e6677"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "6ab88d8db493e3e219c3bbc923d74db57e6091b917ca3ceadf909f4ffc7652f1"
+        },
+        {
+          "path": "assets/imagegen-small.svg",
+          "sha256": "087c1632a3b8a2ed4d6218952e7ba7ae2221a979f84233667ed2c587998784da"
+        },
+        {
+          "path": "assets/imagegen.png",
+          "sha256": "95952f644064eb9e890f98d8db07216347186526e4c41ad66d3420629eb86e20"
+        },
+        {
+          "path": "references/cli.md",
+          "sha256": "c9ec2c0f5cd24fc0128637d95b5dc6d5a122606f288d7e1c6f86e27fb44481a8"
+        },
+        {
+          "path": "references/codex-network.md",
+          "sha256": "0573ccc3e15dc414cd81bbe66dcdc82312172054cd741a33e73f2216c85d4ad0"
+        },
+        {
+          "path": "references/image-api.md",
+          "sha256": "21fda9a4dcb9a6a4514268c7cb46e628b15968f1b2ba070e845d4b729e4d24c0"
+        },
+        {
+          "path": "references/prompting.md",
+          "sha256": "bbc66ddf94a2bb5f11a8ebb675748060b19a78d5eb9dc514461f89d2ff7455d4"
+        },
+        {
+          "path": "references/sample-prompts.md",
+          "sha256": "4c4d23b7b77588032d4496317534c76727b2895010168aa3d707b1a68a399948"
+        },
+        {
+          "path": "scripts/image_gen.py",
+          "sha256": "cd6682c037e3cd8529d533fa63e2957a49cf7674e6aafd83e1b2fda2ec786966"
+        }
+      ],
+      "preserve_complete_local_tree": true,
+      "resolution": "preserve_system_canonical_namespace_local_overlay",
+      "system_agent_path": ".system/imagegen/agents/openai.yaml",
+      "system_agent_sha256": "1797be4076717806df54aa9331c07ac8eebe32c69f32132d5858712b05406146",
+      "system_skill_path": ".system/imagegen/SKILL.md",
+      "system_skill_sha256": "613f892ba9259cbfcb44ee74e81587cc7ce288de86ae2f1eab5eacb190e34f58"
+    },
+    {
+      "canonical_name": "openai-docs",
+      "id": "openai-docs-system-local-overlay",
+      "local_agent_path": "starframe-openai-docs-fallback/agents/openai.yaml",
+      "local_agent_sha256": "6316db2e96367a4b3b07d0ab5e1fecf109f54c55b1794150258990ea2e4baf81",
+      "local_alias": "starframe-openai-docs-fallback",
+      "local_display_name": "STARFRAME OpenAI Docs Fallback",
+      "local_folder": "starframe-openai-docs-fallback",
+      "local_skill_path": "starframe-openai-docs-fallback/SKILL.md",
+      "local_skill_sha256": "320cdd452b86d08ed45b433d4aa37f045777bf0d4233d925f8f75ae3f3878fa5",
+      "local_tree_manifest": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "44e03f7e263eb3ad256440c1eeab5e49168baff5a78ecef9a5447261cf3a91bc"
+        },
+        {
+          "path": "SKILL.md",
+          "sha256": "320cdd452b86d08ed45b433d4aa37f045777bf0d4233d925f8f75ae3f3878fa5"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sha256": "6316db2e96367a4b3b07d0ab5e1fecf109f54c55b1794150258990ea2e4baf81"
+        },
+        {
+          "path": "agents/openai.yaml.bak-before-rollback-forward-fix-20260424-144320",
+          "sha256": "24a68fdd3b6c59c712dfae36991a652ccad7e796c86f601aeb00a44b0bd10dbd"
+        },
+        {
+          "path": "assets/openai-small.svg",
+          "sha256": "85ef0a2cde497872edec1525f1d538ccc42b33ff47acdbb88499a1631a4bdb21"
+        },
+        {
+          "path": "assets/openai.png",
+          "sha256": "156cc84d7332bfe95b310350bd470b690d22aa33d65340cc6c2e06022946194c"
+        },
+        {
+          "path": "references/gpt-5p4-prompting-guide.md",
+          "sha256": "327c845b3aaeb41893c41ebfa157d05b32d976680140ff9dd03ccf1cf933c3b8"
+        },
+        {
+          "path": "references/latest-model.md",
+          "sha256": "ee609b055c31d9244f684e7271ecb5af39094aa5ccd022c3d5da145ad55cb1c8"
+        },
+        {
+          "path": "references/upgrading-to-gpt-5p4.md",
+          "sha256": "0f399dfc75037aa73a4a917e96fc3314afe6cb322e5a5201445ebd875b485ed5"
+        }
+      ],
+      "preserve_complete_local_tree": true,
+      "resolution": "preserve_system_canonical_namespace_local_overlay",
+      "system_agent_path": ".system/openai-docs/agents/openai.yaml",
+      "system_agent_sha256": "e720e8def05cee556a360d0e5a97a1bf191ce6d8ec65a7a51292566c18bb181d",
+      "system_skill_path": ".system/openai-docs/SKILL.md",
+      "system_skill_sha256": "117e696f80607076f63887f4f892418f38b6af4c56ccf2b6e50e1dd1a4871da4"
+    }
+  ],
+  "policy": {
+    "folder_matches_namespaced_skill_name": true,
+    "folder_name_aliases_are_explicit_only": true,
+    "local_skill_trees_preserved": true,
+    "system_entrypoints_untouched": true,
+    "unregistered_duplicates_fail_closed": true
+  },
+  "schema": "starframe.local_skill_alias_registry.v1"
+}

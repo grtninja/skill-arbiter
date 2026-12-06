@@ -1,5 +1,8 @@
 ---
-name: nano-pdf
+name: "nano-pdf"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Edit PDFs with natural-language instructions using the nano-pdf CLI."
 ---
 

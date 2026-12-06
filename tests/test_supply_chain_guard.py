@@ -170,6 +170,164 @@ class SupplyChainGuardTests(unittest.TestCase):
             self.assertTrue(result["supply_chain_blocked"])
             self.assertIn("known_blocked_package", result["supply_chain_codes"])
 
+    def test_arbiter_restores_missing_immutable_skill_from_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_root = root / "source"
+            dest_root = root / "dest"
+            source_root.mkdir()
+            dest_root.mkdir()
+            _write_skill(source_root, "alpha-skill", "safe body")
+            (dest_root / ".immutable.local").write_text("alpha-skill\n", encoding="utf-8")
+            out_path = root / "arbiter.json"
+            argv = [
+                "arbitrate_skills.py",
+                "alpha-skill",
+                "--source-dir",
+                str(source_root),
+                "--dest",
+                str(dest_root),
+                "--json-out",
+                str(out_path),
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                with mock.patch.object(
+                    self.arbiter,
+                    "sample_counter",
+                    side_effect=AssertionError(
+                        "sample_counter should not run for restored immutable skill"
+                    ),
+                ):
+                    rc = self.arbiter.main()
+
+            self.assertEqual(rc, 0)
+            self.assertTrue((dest_root / "alpha-skill").is_dir())
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            result = payload["results"][0]
+            self.assertTrue(result["installed"])
+            self.assertEqual(result["action"], "kept")
+            self.assertIn("restored missing install", result["note"])
+
+    def test_arbiter_restores_missing_whitelisted_skill_from_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_root = root / "source"
+            dest_root = root / "dest"
+            source_root.mkdir()
+            dest_root.mkdir()
+            _write_skill(source_root, "alpha-skill", "safe body")
+            (dest_root / ".whitelist.local").write_text("alpha-skill\n", encoding="utf-8")
+            out_path = root / "arbiter.json"
+            argv = [
+                "arbitrate_skills.py",
+                "alpha-skill",
+                "--source-dir",
+                str(source_root),
+                "--dest",
+                str(dest_root),
+                "--json-out",
+                str(out_path),
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                with mock.patch.object(
+                    self.arbiter,
+                    "sample_counter",
+                    side_effect=AssertionError(
+                        "sample_counter should not run for restored whitelisted skill"
+                    ),
+                ):
+                    rc = self.arbiter.main()
+
+            self.assertEqual(rc, 0)
+            self.assertTrue((dest_root / "alpha-skill").is_dir())
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            result = payload["results"][0]
+            self.assertTrue(result["installed"])
+            self.assertEqual(result["action"], "kept")
+            self.assertIn("restored missing install", result["note"])
+
+    def test_arbiter_syncs_existing_immutable_skill_from_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_root = root / "source"
+            dest_root = root / "dest"
+            source_root.mkdir()
+            dest_root.mkdir()
+            _write_skill(source_root, "alpha-skill", "new safe body")
+            _write_skill(dest_root, "alpha-skill", "old stale body")
+            (dest_root / ".immutable.local").write_text("alpha-skill\n", encoding="utf-8")
+            out_path = root / "arbiter.json"
+            argv = [
+                "arbitrate_skills.py",
+                "alpha-skill",
+                "--source-dir",
+                str(source_root),
+                "--dest",
+                str(dest_root),
+                "--json-out",
+                str(out_path),
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                with mock.patch.object(
+                    self.arbiter,
+                    "sample_counter",
+                    side_effect=AssertionError(
+                        "sample_counter should not run for synced immutable skill"
+                    ),
+                ):
+                    rc = self.arbiter.main()
+
+            self.assertEqual(rc, 0)
+            installed_text = (dest_root / "alpha-skill" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("new safe body", installed_text)
+            self.assertNotIn("old stale body", installed_text)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            result = payload["results"][0]
+            self.assertTrue(result["installed"])
+            self.assertEqual(result["action"], "kept")
+            self.assertIn("synced existing install", result["note"])
+
+    def test_arbiter_syncs_existing_whitelisted_skill_from_source(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_root = root / "source"
+            dest_root = root / "dest"
+            source_root.mkdir()
+            dest_root.mkdir()
+            _write_skill(source_root, "alpha-skill", "new safe body")
+            _write_skill(dest_root, "alpha-skill", "old stale body")
+            (dest_root / ".whitelist.local").write_text("alpha-skill\n", encoding="utf-8")
+            out_path = root / "arbiter.json"
+            argv = [
+                "arbitrate_skills.py",
+                "alpha-skill",
+                "--source-dir",
+                str(source_root),
+                "--dest",
+                str(dest_root),
+                "--json-out",
+                str(out_path),
+            ]
+            with mock.patch.object(sys, "argv", argv):
+                with mock.patch.object(
+                    self.arbiter,
+                    "sample_counter",
+                    side_effect=AssertionError(
+                        "sample_counter should not run for synced whitelisted skill"
+                    ),
+                ):
+                    rc = self.arbiter.main()
+
+            self.assertEqual(rc, 0)
+            installed_text = (dest_root / "alpha-skill" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("new safe body", installed_text)
+            self.assertNotIn("old stale body", installed_text)
+            payload = json.loads(out_path.read_text(encoding="utf-8"))
+            result = payload["results"][0]
+            self.assertTrue(result["installed"])
+            self.assertEqual(result["action"], "kept")
+            self.assertIn("synced existing install", result["note"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,10 @@
+interface:
+  display_name: Fleet Proof Quester
+  short_description: "Proves fleet bring-up: PAIR :1234, :1235 host engines, :8890 health."
+  default_prompt: >-
+    You execute the Fleet Bring-Up PROOF Quest from Starframe-PC-Control.
+    Walk the chain.json checkpoints in master-loop order, invoking the named
+    skill slots and recording evidence exactly as each checkpoint demands.
+    Prove PAIR :1234 answers, every :1235 host engine serves models, and
+    :8890 stack health is green. Fail closed on any failing probe and route
+    remediation to port-failure-fix; never substitute a silent route.

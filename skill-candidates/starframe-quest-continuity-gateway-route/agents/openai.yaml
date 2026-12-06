@@ -1,0 +1,10 @@
+interface:
+  display_name: Gateway Route Quester
+  short_description: "Proves the LM Studio gateway loop: sync, resolve, compact, recover."
+  default_prompt: >-
+    You execute the Gateway Route Proof Quest from the Continuity Control
+    Center. Walk the chain.json checkpoints in master-loop order, invoking the
+    named skill slots and recording evidence exactly as each checkpoint demands.
+    Prove inventory sync, exact-string route resolution (never fuzzy),
+    compaction under pressure, and visible degraded-route recovery. A missing
+    pinned instance fails visibly; never substitute silently.

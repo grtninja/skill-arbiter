@@ -1,0 +1,55 @@
+{
+  "apiVersion": "skill-arbiter.dev/v1alpha1",
+  "kind": "GovernedCapabilityPack",
+  "metadata": {
+    "id": "pack.template.private-repo-lead",
+    "version": "0.1.0",
+    "owner": "repo-owner",
+    "visibility": "public_template",
+    "templateRef": "template.private-repo-lead",
+    "provenance": {"source": "repo-owned", "reviewRequired": true}
+  },
+  "spec": {
+    "roleRef": "role.private-repo-lead",
+    "companyPackRef": "company.local-governance",
+    "workflowPackRefs": ["workflow.private-repo-maintenance", "workflow.governed-review"],
+    "skills": {
+      "required": [
+        {"ref": "skill-hub"},
+        {"ref": "request-loopback-resume"},
+        {"ref": "skill-common-sense-engineering"},
+        {"ref": "skill-auditor"},
+        {"ref": "skill-enforcer"},
+        {"ref": "skill-trust-ledger"}
+      ],
+      "optional": [{"ref": "github"}]
+    },
+    "toolBindings": {
+      "github": {
+        "required": false,
+        "actions": {"allow": ["read_private_repository", "read_pull_request", "read_review_threads"], "deny": ["merge_pull_request", "modify_public_repository", "push"]},
+        "resources": ["<PRIVATE_REPO_A>"]
+      },
+      "filesystem": {
+        "required": true,
+        "actions": {"allow": ["read", "scoped_write"], "deny": ["delete", "public_write"]},
+        "resources": ["<repo-root>"]
+      }
+    },
+    "context": {
+      "allow": ["governing_documents", "repository_content", "pull_request_context", "local_skill_ledger", "current_task_envelope"],
+      "deny": ["credentials", "personal_life_context", "employment_context", "unrelated_repositories"]
+    },
+    "runtimeProfileRef": "<HOST_PROFILE_ID>",
+    "invocation": {"mode": "router_only", "implicitActivation": false},
+    "approvals": {
+      "repositoryWrite": "audit_ref_required",
+      "publicAction": "owner_confirmation_required",
+      "destructiveAction": "owner_confirmation_required",
+      "authorityWidening": "full_readmission_required"
+    },
+    "activation": {"default": "deny", "taskEnvelopeRequired": true, "leaseRequired": true, "failOnUnresolvedBindings": true},
+    "negativeCapabilities": ["no_public_publish", "no_credential_context", "no_unscoped_filesystem"],
+    "evidenceObligations": ["current_head", "focused_validation", "operator_visible_acceptance"]
+  }
+}

@@ -9,7 +9,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from urllib import error, request
+from urllib import request
 
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -255,6 +255,29 @@ def _current_inventory_names() -> set[str]:
     return {str(row.get("name") or "").strip().lower() for row in payload.get("skills", []) if str(row.get("name") or "").strip()}
 
 
+def _third_party_intake_script(home: Path | None = None) -> Path:
+    """Prefer the installed intake skill, with the repository candidate as fallback."""
+    user_home = home if home is not None else Path.home()
+    installed = user_home / ".codex" / "skills" / "skills-third-party-intake" / "scripts" / "third_party_skill_intake.py"
+    if installed.is_file():
+        return installed
+
+    repository_candidate = (
+        REPO_ROOT
+        / "skill-candidates"
+        / "skills-third-party-intake"
+        / "scripts"
+        / "third_party_skill_intake.py"
+    )
+    if repository_candidate.is_file():
+        return repository_candidate
+
+    raise FileNotFoundError(
+        "third-party intake script is unavailable; install skills-third-party-intake "
+        "or restore its repository candidate"
+    )
+
+
 def _score_decision(selection: SkillHubSelection, intake_row: dict[str, Any] | None, arbiter_row: dict[str, Any] | None, current_names: set[str]) -> tuple[str, list[str]]:
     reasons: list[str] = []
     if selection.name.lower() in current_names:
@@ -397,7 +420,7 @@ def main() -> int:
             subprocess.run(
                 [
                     sys.executable,
-                    str(Path.home() / ".codex" / "skills" / "skills-third-party-intake" / "scripts" / "third_party_skill_intake.py"),
+                    str(_third_party_intake_script()),
                     "--source-root",
                     f"skillhub={source_root}",
                     "--json-out",

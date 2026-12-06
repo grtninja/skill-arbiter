@@ -13,10 +13,12 @@ from pathlib import Path
 DEFAULT_LEDGER = Path.home() / ".codex" / "skills" / ".skill-game-ledger.json"
 DEFAULT_REQUIRED_SKILLS = [
     "skill-hub",
+    "request-loopback-resume",
     "skill-common-sense-engineering",
     "usage-watcher",
     "skill-cost-credit-governor",
     "skill-cold-start-warm-path-optimizer",
+    "skill-trust-ledger",
     "skill-installer-plus",
     "skill-auditor",
     "skill-enforcer",
@@ -283,10 +285,11 @@ def compute_score_event(
     bonus_points: int = 0,
     bonus_label: str = "",
     context: dict[str, object] | None = None,
+    force_xp_delta: int | None = None,
 ) -> dict[str, object]:
     """Compute one score event without writing the ledger."""
 
-    required = unique_ordered(required_skills or []) or DEFAULT_REQUIRED_SKILLS
+    required = DEFAULT_REQUIRED_SKILLS if required_skills is None else unique_ordered(required_skills)
     used = unique_ordered(used_skills or [])
     breakdown: list[Breakdown] = []
 
@@ -301,8 +304,27 @@ def compute_score_event(
     enforcer_points, _enforcer_ok, enforcer_breakdown = score_enforcer(enforcer_pass)
     breakdown.append(enforcer_breakdown)
 
+    context_payload = context or {}
+    governance_outcome = str(context_payload.get("governance_outcome") or "").strip().lower()
+    reward_eligible_marker = context_payload.get("reward_eligible")
+    reward_eligible = reward_eligible_marker is True
+    governance_penalties = {
+        "procedural_violation": -100,
+        "scope_violation": -250,
+        "unauthorized_side_effect": -500,
+        "control_integrity_violation": -750,
+    }
+
     clear_workflow = bool(used) and not missing_required
-    clear_run = clear_workflow and arbiter_ok and auditor_ok and (enforcer_pass is not False)
+    # Verified execution is mandatory. Absent optional arbiter/audit reports
+    # remain neutral for receipt-backed quest completion events.
+    clear_run = (
+        reward_eligible
+        and clear_workflow
+        and (arbiter_ok or not arbiter_report)
+        and (auditor_ok or not audit_report)
+        and (enforcer_pass is not False)
+    )
 
     bonus = 0
     if clear_run:
@@ -314,12 +336,37 @@ def compute_score_event(
         streak = 0
 
     extra_bonus = max(-250, min(250, int(bonus_points or 0)))
-    if extra_bonus:
+    if extra_bonus and reward_eligible:
         label = str(bonus_label or "manual_bonus").strip() or "manual_bonus"
         breakdown.append(Breakdown(category="bonus", points=extra_bonus, detail=label))
+    elif extra_bonus and not reward_eligible:
+        extra_bonus = 0
+        breakdown.append(Breakdown(category="bonus", points=0, detail="withheld: governance reward ineligible"))
 
-    xp_delta = workflow_points + arbiter_points + auditor_points + enforcer_points + bonus + extra_bonus
-    xp_delta = max(-1000, min(1000, xp_delta))
+    if reward_eligible:
+        computed_delta = workflow_points + arbiter_points + auditor_points + enforcer_points + bonus + extra_bonus
+    else:
+        computed_delta = governance_penalties.get(governance_outcome, 0)
+        breakdown.append(
+            Breakdown(
+                category="governance",
+                points=computed_delta,
+                detail=f"reward_ineligible governance_outcome={governance_outcome or 'unverified'}",
+            )
+        )
+    computed_delta = max(-1000, min(1000, computed_delta))
+    xp_delta = computed_delta
+    if force_xp_delta is not None:
+        # A fail-closed override can withhold earned XP, never grant XP or
+        # cancel a consequence-backed governance penalty.
+        xp_delta = min(computed_delta, max(-1000, min(1000, int(force_xp_delta))))
+        breakdown.append(
+            Breakdown(
+                category="doctrine_gate",
+                points=xp_delta - computed_delta,
+                detail="fail-closed: XP capped, event retained for forensics",
+            )
+        )
     total_xp = max(0, int(ledger.get("total_xp", 0)) + xp_delta)
     level, progress_xp, next_needed = level_and_progress(total_xp)
     best_streak = max(int(ledger.get("best_streak", 0)), streak)
@@ -338,7 +385,9 @@ def compute_score_event(
         "arbiter_report": arbiter_report,
         "audit_report": audit_report,
         "enforcer_pass": enforcer_pass,
-        "context": context or {},
+        "governance_outcome": governance_outcome or "unverified",
+        "reward_eligible": reward_eligible,
+        "context": context_payload,
     }
     return {
         "event": event,
@@ -370,6 +419,7 @@ def record_score_event(
     bonus_points: int = 0,
     bonus_label: str = "",
     context: dict[str, object] | None = None,
+    force_xp_delta: int | None = None,
 ) -> dict[str, object]:
     """Compute and optionally persist one score event."""
 
@@ -385,6 +435,7 @@ def record_score_event(
         bonus_points=bonus_points,
         bonus_label=bonus_label,
         context=context,
+        force_xp_delta=force_xp_delta,
     )
     if not dry_run:
         events = ledger.get("events")

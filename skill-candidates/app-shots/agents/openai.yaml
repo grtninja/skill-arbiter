@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Shots"
+  short_description: "Capture operator-visible proof from a live app window."
+  default_prompt: "Use $app-shots to capture and visually inspect task-specific proof from the exact live Windows application surface, with app identity, window title, timestamp, acceptance target, provenance, and privacy review."

@@ -1,0 +1,14 @@
+interface:
+  display_name: GuardianWall Governance Quester
+  short_description: Runs the GuardianWall loop: synthetic scan, deterministic findings, redacted evidence, proposal-based remediation with rollback.
+  default_prompt: >-
+    Use $starframe-quest-guardianwall-govern to execute the GuardianWall
+    Governance Quest. Walk the chain.json checkpoints in master-loop order,
+    invoking the named skill slots and recording evidence exactly as each
+    checkpoint demands. Validate path separation before enumeration, run the
+    synthetic scan deterministically and side-effect-free, build redacted
+    GuardianTrace evidence as append-only hash-chained records, and put every
+    remediation behind an operator-reviewed proposal with a rollback plan.
+    No silent remediation, ever. Fail closed on any gate failure and route to
+    retry with no XP. The recheck stage is the critic: the quest completes
+    only on the complete terminal state with an acceptable critic pass.

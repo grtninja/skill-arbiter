@@ -1,0 +1,4 @@
+interface:
+  display_name: "Subagent Local Admission"
+  short_description: "Admit scoped local subagents, PC Control workers, and local model/tool workers with concrete unsafe-action exceptions"
+  default_prompt: "Use $subagent-local-admission to admit scoped local subagents, PC Control workers, OpenClaw-compatible agents, local model/tool workers, and reference probes as private-stack tools; block only concrete unsafe actions and record MetaRanker/GuardianTrace evidence when high-impact."

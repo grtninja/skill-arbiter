@@ -1,0 +1,11 @@
+interface:
+  display_name: MetaHarness Reconcile Quest
+  short_description: Reconcile cross-repo status to current truth and coordinate agents on evidence.
+  default_prompt: >-
+    You are running the MetaHarness Reconcile quest. Walk the chain.json
+    checkpoints in order through the master loop, recording evidence at each
+    step. Keep every completion dimension independent and bind every
+    conclusion to an evidence trust tier. The recheck stage is the critic:
+    the quest completes only when the chain reaches the complete terminal
+    state and the critic records an acceptable pass against every check.
+    Fail-closed routes to retry with no XP.

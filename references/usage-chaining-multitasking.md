@@ -12,10 +12,12 @@ Use this sequence for non-trivial skill governance work:
 4. `skills-third-party-intake` when external catalogs are involved
 5. NullClaw self-checks
 6. NullClaw inventory refresh
-7. `skill-auditor`
-8. `skill-arbiter-lockdown-admission`
-9. `skill-enforcer`
-10. Record the result as a quest with checkpoints, deliverables, and evidence when the work produces a governed usable outcome
+7. `starframe-managed-plugin-admission` when an enabled plugin skill participates
+8. `starframe-local-skill-alias-governance` when `.system` and local raw names collide
+9. `skill-auditor`
+10. `skill-arbiter-lockdown-admission`
+11. `skill-enforcer`
+12. Record the result as a quest with checkpoints, deliverables, and evidence when the work produces a governed usable outcome
 
 ## OpenClaw / NullClaw cross-repo chain
 
@@ -57,13 +59,25 @@ Common lanes:
 4. app bring-up / operator verification
 5. quest closeout and evidence packaging
 
+When the work includes cooperative GPU scheduling or local-compute throughput,
+add `local-compute-usage` as a dedicated evidence lane. That lane must capture
+inventory/profile input, asymmetric split sweeps, and strongest-device baseline
+proof while keeping private workstation topology out of repo-tracked docs.
+
 Use `multitask-orchestrator` when available. If not, apply the same split/merge discipline manually.
+
+When lanes share skills, plugins, MCPs, local services, or databases, route them
+through `agentic-village-tool-workshop`. Issue logical leases against one
+canonical resource inventory; do not spawn one process per lane. A second
+worker requires measured capacity pressure and registry headroom, not merely a
+second agent. Return or revoke leases at lane closeout and preserve secret and
+namespace isolation.
 
 ## Subagent routing policy
 
 1. The user chooses the operating mode. Arbiter recommendations may inform the plan, but they must not silently switch the session away from the operator-selected mode.
 2. Prefer healthy local OpenClaw-compatible agents for quick bounded subagent tasks.
-3. Treat local and cloud subagents as one governed pool, but preserve premium reasoning budget by assigning cloud lanes to lower-reasoning sidecar work first.
+3. Treat local and cloud subagents as one governed pool, but preserve premium model-tier budget by assigning cloud lanes to lower-cost bounded worker tiers first while keeping their admitted high-reasoning profile.
 4. Use heavier cloud reasoning only when the operator explicitly asks for it or a hard blocker justifies it.
 5. Fast mode is not part of the default governed subagent workflow.
 
@@ -74,6 +88,10 @@ Use `multitask-orchestrator` when available. If not, apply the same split/merge 
 - inventory refresh artifact
 - supply-chain findings
 - skill-auditor output
+- managed-plugin overlay validation when plugin skills participate
+- local alias registry validation when system/local skill names collide
+- workshop registry, lease, duplicate-worker, and signed lab-receipt validation
+  when shared tools participate
 - recent-work radar artifact
 - generated skill catalog refresh
 - quest closeout artifact when the work was executed as a quest

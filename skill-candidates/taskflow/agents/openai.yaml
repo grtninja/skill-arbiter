@@ -1,0 +1,4 @@
+interface:
+  display_name: "TaskFlow"
+  short_description: "Durable local multi-step agent flow state"
+  default_prompt: "Use $taskflow when a STARFRAME task must survive turns, heartbeats, local-agent waits, or validation gates with one owner ledger and resumable state."

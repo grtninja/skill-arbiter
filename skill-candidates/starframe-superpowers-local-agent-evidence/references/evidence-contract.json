@@ -1,0 +1,36 @@
+{
+  "schema": "starframe.plugin_overlay_evidence_contract.v1",
+  "source_exposed_names": [
+    "superpowers:dispatching-parallel-agents",
+    "superpowers:executing-plans",
+    "superpowers:requesting-code-review",
+    "superpowers:using-superpowers"
+  ],
+  "endpoint_proof": {
+    "required": true,
+    "accepted_routes": [
+      "http://127.0.0.1:9000/v1",
+      "http://127.0.0.1:8890/v1/agent-fabric/local-agent"
+    ]
+  },
+  "bounded_task_types": [
+    "independent_inventory",
+    "test_failure_classification",
+    "code_review_draft",
+    "log_triage",
+    "mechanical_edit_candidate"
+  ],
+  "windows_visible_artifact_required": true,
+  "expert_verification_required": true,
+  "operator_intent_acceptance_required": true,
+  "no_model_text_only_acceptance": true,
+  "managed_cache_immutable": true,
+  "newest_operator_input_wins": true,
+  "forbidden_actions": [
+    "unauthorized_child_task",
+    "overlapping_write_fanout",
+    "secret_context_fanout",
+    "automatic_branch_or_push",
+    "worker_output_as_final"
+  ]
+}

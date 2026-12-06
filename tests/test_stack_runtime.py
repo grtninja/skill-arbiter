@@ -73,6 +73,63 @@ class StackRuntimeTests(unittest.TestCase):
         self.assertNotIn("payload", first["health"])
         self.assertEqual(second["status"], "ok")
 
+
+
+    def test_stack_health_url_defaults_to_pc_control_when_unset(self) -> None:
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(
+                stack_runtime.stack_health_url(),
+                "http://127.0.0.1:8890/v1/agent-fabric/stack/health",
+            )
+
+    def test_fetch_stack_payload_preserves_full_route_and_base_compatibility(self) -> None:
+        response = mock.Mock()
+        response.__enter__ = mock.Mock(return_value=response)
+        response.__exit__ = mock.Mock(return_value=False)
+        with mock.patch.object(stack_runtime, "urlopen", return_value=response):
+            with mock.patch.object(stack_runtime.json, "load", return_value={"ok": True}):
+                stack_runtime._fetch_stack_payload("http://127.0.0.1:8890/v1/agent-fabric/stack/health")
+                full_url = response.__enter__.call_args
+        self.assertTrue(full_url is not None)
+        with mock.patch.object(stack_runtime, "urlopen", return_value=response) as open_mock:
+            with mock.patch.object(stack_runtime.json, "load", return_value={"ok": True}):
+                stack_runtime._fetch_stack_payload("http://127.0.0.1:8890")
+        request = open_mock.call_args.args[0]
+        self.assertEqual(request.full_url, "http://127.0.0.1:8890/api/health")
+
+    def test_normalizes_pc_control_wrapped_service_health(self) -> None:
+        raw = {
+            "ok": False,
+            "stack_health": {
+                "pass": False,
+                "summary": {
+                    "services_total": 10,
+                    "required_services_total": 9,
+                    "required_services_healthy": 3,
+                    "quarantined_services": 2,
+                },
+                "services": [
+                    {
+                        "service_id": "pc_control_hub",
+                        "criticality": "required",
+                        "owner_repo": "Starframe-PC-Control",
+                        "endpoint": "http://127.0.0.1:8890/v1/agent-fabric/health",
+                        "health_probe": {"ok": True, "status_code": 200},
+                        "quarantine_reason": None,
+                    },
+                ],
+            },
+        }
+        with mock.patch.dict(os.environ, {}, clear=True):
+            with mock.patch.object(stack_runtime, "_fetch_stack_payload", return_value=raw):
+                with mock.patch.object(stack_runtime, "_local_supervision_snapshot", return_value={}):
+                    payload = stack_runtime.stack_runtime_snapshot(force_refresh=True)
+        self.assertTrue(payload["available"])
+        self.assertEqual(payload["status"], "degraded")
+        self.assertEqual(payload["service_health"]["source"], "pc_control_stack_health")
+        self.assertEqual(payload["service_health"]["summary"]["required_services_healthy"], 3)
+        self.assertEqual(payload["service_health"]["services"][0]["service_id"], "pc_control_hub")
+
     def test_windows_no_window_subprocess_kwargs_sets_hidden_flags(self) -> None:
         class _StartupInfo:
             def __init__(self) -> None:
@@ -167,7 +224,7 @@ class StackRuntimeTests(unittest.TestCase):
 
         advice_mock.assert_not_called()
         self.assertEqual(payload["advisor"]["selected_model"], "radeon-qwen3.5-4b")
-        self.assertIn("local Qwen lane", payload["advisor"]["note"])
+        self.assertIn("operator-selected model", payload["advisor"]["note"])
 
 
 if __name__ == "__main__":

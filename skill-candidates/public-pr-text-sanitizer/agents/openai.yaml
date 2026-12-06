@@ -1,0 +1,4 @@
+interface:
+  display_name: "Public PR Text Sanitizer"
+  short_description: "Fail closed on private paths, internal STARFRAME rationale, and unsafe public PR wording."
+  default_prompt: "Use $public-pr-text-sanitizer before posting or editing public PR bodies, comments, review replies, or bot triggers. Public text must be built from public repo evidence, official docs, public CI, and repo-relative validation only."

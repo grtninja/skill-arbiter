@@ -9,7 +9,19 @@ from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SKILLS_ROOT = Path.home() / ".codex" / "skills"
+
+
+def codex_home() -> Path:
+    explicit = os.environ.get("CODEX_HOME")
+    if explicit:
+        return Path(explicit).expanduser()
+    userprofile = os.environ.get("USERPROFILE")
+    if userprofile:
+        return Path(userprofile).expanduser() / ".codex"
+    return Path.home() / ".codex"
+
+
+DEFAULT_SKILLS_ROOT = codex_home() / "skills"
 DEFAULT_CANDIDATES_ROOT = REPO_ROOT / "skill-candidates"
 DEFAULT_AGENT_HOST = "127.0.0.1"
 DEFAULT_AGENT_PORT = 17665
@@ -55,6 +67,18 @@ def audit_log_path() -> Path:
     return ensure_state_dirs() / "audit-log.jsonl"
 
 
+def analytics_ledger_path() -> Path:
+    """Shared skill/plugin analytics ledger.
+
+    Append-only JSONL. Every agent writes skill-use events and quest
+    completion receipts here (directly, or via a local relay for cloud
+    agents); every surface reads the same file. This is the shared source
+    of truth that replaces per-surface taxonomies.
+    """
+
+    return ensure_state_dirs() / "analytics-ledger.jsonl"
+
+
 def collaboration_log_path() -> Path:
     return ensure_state_dirs() / "collaboration-log.json"
 
@@ -63,8 +87,16 @@ def quest_log_path() -> Path:
     return ensure_state_dirs() / "quest-log.json"
 
 
+def skill_usage_log_path() -> Path:
+    return ensure_state_dirs() / "skill-usage-log.json"
+
+
 def quarantine_state_path() -> Path:
     return ensure_state_dirs() / "quarantine-state.json"
+
+
+def agent_token_path() -> Path:
+    return ensure_state_dirs() / "agent-token"
 
 
 def accepted_risk_path() -> Path:

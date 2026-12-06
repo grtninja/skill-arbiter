@@ -1,6 +1,9 @@
 ---
-name: repo-b-agent-bridge-safety
-description: Operate and secure the Continue Agent Bridge in <PRIVATE_REPO_B>. Use when configuring bridge modes, validating /api/agent endpoints, enforcing controlled-write safety gates, or diagnosing bridge availability and permission failures.
+name: "repo-b-agent-bridge-safety"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Operate and secure the Continue Agent Bridge within a private bridge repository. Use when configuring bridge modes, validating /api/agent endpoints, enforcing controlled-write safety gates, or diagnosing bridge availability and permission failures."
 ---
 
 # REPO_B Shim Agent Bridge Safety
@@ -42,8 +45,8 @@ $env:REPO_B_CONTINUE_APPLY_ENABLED = "0"
 
 Model-plane note:
 
-- Treat direct LM Studio `http://127.0.0.1:1234/v1` as authoritative and select `http://127.0.0.1:2337/v1` only as an explicit hosted alternative.
-- Treat `http://127.0.0.1:9000` only as the non-model MX3 device/DFP/telemetry/RAG/support service boundary.
+- Treat the PAIR-proxied `http://127.0.0.1:1234/v1` front door as canonical and `:2337` as optional and explicitly selected; `:9000` is not a model route.
+- Use a bounded live request on `http://127.0.0.1:1234/v1` to prove the canonical front-door route when debugging connector drift.
 
 ## API Checks
 

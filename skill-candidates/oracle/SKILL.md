@@ -1,5 +1,8 @@
 ---
-name: oracle
+name: "oracle"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Best practices for using the oracle CLI (prompt + file bundling, engines, sessions, and file attachment patterns)."
 ---
 
@@ -18,7 +21,7 @@ Recommended defaults:
 
 ## Golden path
 
-1. Select every file needed to establish the requested truth, including related contracts, dependents, tests, governance, and acceptance surfaces; exclude only irrelevant or unauthorized payload.
+1. Attach every file needed to establish the requested outcome and relevant dependencies; avoid unrelated bulk.
 2. Preview payload + token spend (`--dry-run` + `--files-report`).
 3. Use browser mode for the usual GPT‑5.2 Pro workflow; use API only when you explicitly want it.
 4. If the run detaches/timeouts: reattach to the stored session (don’t re-run).
@@ -27,7 +30,7 @@ Recommended defaults:
 
 - Help:
   - `oracle --help`
-  - If the binary isn’t installed: `npx -y @steipete/oracle --help` (avoid `pnpx` here; sqlite bindings).
+  - If the binary is not installed yet, install it manually from a trusted source outside the agent session first; do not use ephemeral package execution from this skill.
 
 - Preview (no tokens):
   - `oracle --dry-run summary -p "<task>" --file "src/**" --file "!**/*.test.*"`

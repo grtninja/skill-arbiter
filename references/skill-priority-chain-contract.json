@@ -1,0 +1,775 @@
+{
+  "version": 1,
+  "summary": "Priority-ranked coordinator skills and valid quest-chain loopbacks for skill-arbiter.",
+  "continuity_basis": [
+    "Quest mode is a request -> chain -> checkpoint -> outcome path.",
+    "The default skill system starts with skill-hub and routes resumed work through request-loopback-resume.",
+    "The lean activated chain pack treats multitask-orchestrator as the standard chain step for independent lanes."
+  ],
+  "active_participants": [
+    "Codex",
+    "Continue",
+    "Copilot",
+    "OpenClaw",
+    "NullClaw",
+    "local_subagents"
+  ],
+  "bonus_rules": {
+    "new_skill_discovery_bonus_xp": 60,
+    "config_update_level_up_bonus_xp": 125,
+    "over_skill_threshold": 10,
+    "over_skill_base_multiplier": 2.0,
+    "over_skill_build_up_per_skill": 0.1
+  },
+  "priority_skills": [
+    {
+      "name": "skill-hub",
+      "priority_rank": 1,
+      "tier": "quest_router",
+      "role": "entry_router",
+      "priority_reason": "Primary entry router for deterministic skill chains and loopback decisions.",
+      "valid_chain": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-cost-credit-governor",
+        "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer",
+        "codex-config-self-maintenance",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recalculate the full chain whenever any lane is unresolved, blocked, or ambiguous."
+    },
+    {
+      "name": "request-loopback-resume",
+      "priority_rank": 2,
+      "tier": "quest_resume",
+      "role": "continuity_router",
+      "priority_reason": "Required continuity gate for interrupted, resumed, and cross-turn work.",
+      "valid_chain": [
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-enforcer",
+        "codex-config-self-maintenance"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Return to the router if resume evidence does not produce a deterministic next action."
+    },
+    {
+      "name": "session-logs",
+      "priority_rank": 3,
+      "tier": "quest_context",
+      "role": "history_recall",
+      "priority_reason": "Continuity evidence lane for recovering quest context and prior chain decisions.",
+      "valid_chain": [
+        "session-logs",
+        "request-loopback-resume",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering"
+      ],
+      "loopback_to": "request-loopback-resume",
+      "loopback_reason": "If historical evidence is incomplete, re-run resume before expanding the chain."
+    },
+    {
+      "name": "multitask-orchestrator",
+      "priority_rank": 4,
+      "tier": "quest_chaining",
+      "role": "lane_splitter",
+      "priority_reason": "Canonical splitter for two or more independent lanes inside one governed quest.",
+      "valid_chain": [
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-cost-credit-governor",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If the lane split becomes ambiguous, route back through the hub and emit a fresh chain contract."
+    },
+    {
+      "name": "skill-common-sense-engineering",
+      "priority_rank": 5,
+      "tier": "quest_guardrail",
+      "role": "sanity_gate",
+      "priority_reason": "Early sanity and hygiene gate before deep execution or release framing.",
+      "valid_chain": [
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-cost-credit-governor",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If common-sense checks change the scope, route back through the hub and recompute the chain."
+    },
+    {
+      "name": "usage-watcher",
+      "priority_rank": 6,
+      "tier": "quest_governor",
+      "role": "usage_gate",
+      "priority_reason": "Budget/usage control should shape large or agent-heavy chains before they fan out.",
+      "valid_chain": [
+        "usage-watcher",
+        "skill-cost-credit-governor",
+        "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If usage mode changes the plan, re-route the quest with the new budget constraints."
+    },
+    {
+      "name": "skill-cost-credit-governor",
+      "priority_rank": 7,
+      "tier": "quest_governor",
+      "role": "credit_gate",
+      "priority_reason": "Credit/rate governance is part of the mandatory chain for high-volume or expensive work.",
+      "valid_chain": [
+        "skill-cost-credit-governor",
+        "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If the credit policy throttles or disables a lane, recalculate the quest chain."
+    },
+    {
+      "name": "skill-cold-start-warm-path-optimizer",
+      "priority_rank": 8,
+      "tier": "quest_governor",
+      "role": "latency_gate",
+      "priority_reason": "Cold-start policy should be explicit before scaling agent or skill fan-out.",
+      "valid_chain": [
+        "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If warm-path evidence changes the routing posture, restart chain selection with updated latency constraints."
+    },
+    {
+      "name": "skill-trust-ledger",
+      "priority_rank": 9,
+      "tier": "quest_governor",
+      "role": "trust_gate",
+      "priority_reason": "Trust evidence should inform chain selection before admission or closure claims.",
+      "valid_chain": [
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If trust posture changes, re-route the chain with updated reliability evidence."
+    },
+    {
+      "name": "skill-auditor",
+      "priority_rank": 10,
+      "tier": "quest_policy",
+      "role": "audit_gate",
+      "priority_reason": "Changed skills and chain surfaces need audit evidence before they count as healthy progress.",
+      "valid_chain": [
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If audit findings block the lane, return to the hub and recompute the next valid chain."
+    },
+    {
+      "name": "skill-enforcer",
+      "priority_rank": 11,
+      "tier": "quest_policy",
+      "role": "policy_gate",
+      "priority_reason": "Cross-repo and policy-sensitive work must seal with explicit enforcement.",
+      "valid_chain": [
+        "skill-enforcer",
+        "codex-config-self-maintenance",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If policy enforcement fails, route back through the hub instead of forcing a bad completion path."
+    },
+    {
+      "name": "codex-config-self-maintenance",
+      "priority_rank": 12,
+      "tier": "quest_upgrade",
+      "role": "config_improvement_gate",
+      "priority_reason": "When real config improvements surface during other work, capture them safely as a validated skill-quest level-up.",
+      "valid_chain": [
+        "codex-config-self-maintenance",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If the candidate-first config update does not validate, route back through the hub and keep the quest on the last valid config."
+    },
+    {
+      "name": "skill-arbiter-lockdown-admission",
+      "priority_rank": 13,
+      "tier": "quest_policy",
+      "role": "admission_gate",
+      "priority_reason": "Final admission gate for changed or new governed skill surfaces.",
+      "valid_chain": [
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "If admission is blocked, route back to the hub and rebuild the chain from the last valid state."
+    }
+  ],
+  "chain_templates": [
+    {
+      "chain_id": "governance-core",
+      "label": "Governance Core Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-cost-credit-governor",
+        "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer",
+        "codex-config-self-maintenance",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Default governed quest chain for substantial or multi-lane work."
+    },
+    {
+      "chain_id": "meta-harness",
+      "label": "Meta-Harness Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "skill-enforcer",
+        "codex-config-self-maintenance"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Meta-harness work must loop back through the hub whenever a lane loses deterministic evidence."
+    },
+    {
+      "chain_id": "third-party-white-hat-contribution",
+      "label": "Third-Party White-Hat Contribution Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "multitask-orchestrator",
+        "white-hat",
+        "github",
+        "gh-address-comments",
+        "skill-common-sense-engineering",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Third-party contribution lanes must loop back through the hub when live repo state, maintainer feedback, or safety findings change the patch plan."
+    },
+    {
+      "chain_id": "avatarcore-embodiment",
+      "label": "AvatarCore Embodiment Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "codex-collaborator-handoff",
+      "label": "Codex Collaborator Handoff Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "continuity-gateway-route",
+      "label": "Gateway Route Proof Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "fbx-to-vrma-convert",
+      "label": "FBX to VRMA Convert Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "session-logs",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "gpu-foundry-characterization",
+      "label": "GPU Foundry Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "guardianwall-govern",
+      "label": "GuardianWall Governance Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer",
+        "skill-common-sense-engineering"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "hive-mind-observation",
+      "label": "Hive Mind Observation Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "session-logs",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "media-workbench-generation",
+      "label": "Media Workbench Generation Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "session-logs",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "mesh-ddc-job",
+      "label": "DDC Job Execution Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-auditor",
+        "usage-watcher",
+        "skill-enforcer",
+        "skill-trust-ledger",
+        "session-logs",
+        "skill-common-sense-engineering"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "metaharness-reconcile",
+      "label": "MetaHarness Reconcile Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "mx3-shim-validation",
+      "label": "MX3 Contribution Proof Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "session-logs",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "nemoclaw-secure-run",
+      "label": "NemoClaw Secure Run Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "session-logs",
+        "usage-watcher",
+        "skill-enforcer",
+        "skill-trust-ledger",
+        "skill-auditor"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "pc-control-fleet-proof",
+      "label": "Fleet Bring-Up PROOF Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "session-logs",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "penny-lite-companion",
+      "label": "Penny Lite Companion Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "penny-voice-profile",
+      "label": "Penny Voice Profile Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "session-logs",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "plugin-evaluation",
+      "label": "Plugin Evaluation Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-arbiter-lockdown-admission",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "pr-review-verify-cycle",
+      "label": "PR Review Verify Cycle Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "qwen-training-campaign",
+      "label": "Qwen Training Campaign Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "session-logs",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "responsible-disclosure",
+      "label": "Responsible Disclosure Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-enforcer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-common-sense-engineering"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "robotics-aegis-curation",
+      "label": "Aegis Curation Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "shockwave-deployment",
+      "label": "Shockwave Deployment Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "session-logs",
+        "usage-watcher",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "skill-admission-pipeline",
+      "label": "Skill Admission Pipeline Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-trust-ledger",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "trust-layer-evolution",
+      "label": "Trust Layer Evolution Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-auditor",
+        "skill-common-sense-engineering",
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "vroid-booth-pipeline",
+      "label": "VRoid BOOTH Pipeline Quest",
+      "skills": [
+        "skill-hub",
+        "multitask-orchestrator",
+        "request-loopback-resume",
+        "skill-common-sense-engineering",
+        "session-logs",
+        "skill-auditor",
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Recheck is the critic: fail-closed routes to retry, never to XP; only an acceptable critic pass completes the quest."
+    },
+    {
+      "chain_id": "vrm-avatar-drive",
+      "label": "VRM Avatar Drive Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Avatar lanes (voice, playback, mouth movement, camera) lose deterministic evidence often; route back through the hub to recompute the chain whenever a lane desynchronizes."
+    },
+    {
+      "chain_id": "port-failure-fix",
+      "label": "Port Failure Fix Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "usage-watcher",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Port/topology failures reappear across hosts and sessions; route back through the hub to recalculate rather than hardcoding a one-host fix."
+    },
+    {
+      "chain_id": "model-routing",
+      "label": "Model Routing Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
+        "skill-auditor",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Route selection changes with live machine state; route back through the hub whenever a working path degrades so the newest working path wins."
+    },
+    {
+      "chain_id": "chat-alignment",
+      "label": "Chat Alignment Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "multitask-orchestrator",
+        "skill-common-sense-engineering",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Chat route alignment spans channels and sessions; route back through the hub whenever the bridge state becomes ambiguous."
+    },
+    {
+      "chain_id": "user-goals",
+      "label": "User Goals Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "skill-trust-ledger",
+        "skill-enforcer"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Goal lifecycle work must re-enter the hub when progress evidence is missing or the goal state becomes stale."
+    },
+    {
+      "chain_id": "agent-done-criteria",
+      "label": "Agent Definition of Done Quest",
+      "skills": [
+        "skill-hub",
+        "request-loopback-resume",
+        "session-logs",
+        "skill-common-sense-engineering",
+        "skill-auditor",
+        "skill-trust-ledger",
+        "skill-enforcer",
+        "skill-arbiter-lockdown-admission"
+      ],
+      "loopback_to": "skill-hub",
+      "loopback_reason": "Every Definition-of-Done criterion must be met before the quest completes; if any criterion is unmet, loop back through the hub and recompute the chain instead of declaring done."
+    }
+  ]
+}

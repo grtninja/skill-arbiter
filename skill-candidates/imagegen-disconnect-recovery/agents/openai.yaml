@@ -1,0 +1,4 @@
+interface:
+  display_name: "Imagegen Disconnect Recovery"
+  short_description: "Recover interrupted still-image generation lanes without restarting valid batches or losing provenance."
+  default_prompt: "Use $imagegen-disconnect-recovery after imagegen reconnects, compaction, missing-frame gaps, ambiguous zero-result snapshots, or route/account/provider failures; record recovery verdicts before retrying or closing."

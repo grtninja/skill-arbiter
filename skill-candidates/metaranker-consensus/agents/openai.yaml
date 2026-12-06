@@ -1,0 +1,4 @@
+interface:
+  display_name: "MetaRanker Consensus"
+  short_description: "Consensus packets for high-impact local-compute and governance decisions"
+  default_prompt: "Use $metaranker-consensus to split a high-impact decision into bounded evidence lanes, compare agreements/conflicts, classify consensus status, and hand the result to $guardiantrace-provenance before durable doctrine changes."

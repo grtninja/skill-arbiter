@@ -1,51 +1,31 @@
 # Habit Miner
-# Excavates your AI session history to find recurring workflows worth automating
-# Scans .claude, .opencode, .cursor, etc. — discovers patterns, writes .prose programs
-#
-# BACKEND: Run with sqlite+ or postgres for incremental processing across runs
+# Discovers recurring AI workflows and turns mature patterns into complete OpenProse programs
+# BACKEND: use sqlite+ or postgres for incremental processing across runs
 #   prose run 48-habit-miner.prose --backend sqlite+
-#
-# KEY VM FEATURES USED:
-# - persist: true on miner — remembers patterns across runs, watches them mature
-# - resume: — incremental processing, only analyzes new logs since last run
-# - recursive blocks — handles arbitrarily large log corpora
-# - reference-based context — agents read from storage, not everything in memory
 
-input mode: "Mode: 'full' (analyze everything), 'incremental' (new logs only), 'check' (see what's new)"
-input min_frequency: "Minimum times a pattern must appear to qualify (default: 3)"
-input focus: "Optional: filter to specific area (e.g., 'git', 'testing', 'refactoring')"
-
-# ============================================================
-# Agents
-# ============================================================
+input mode: "Mode: 'full' for the complete history, 'incremental' for new logs, or 'check' for inventory"
+input qualification_frequency: "Observed pattern count required for qualification (default: 3)"
+input focus: "Optional workflow domain such as git, testing, documentation, or refactoring"
 
 agent scout:
   model: sonnet
   prompt: """
-    You discover AI assistant log files on the user's system.
+    Apply high effort and thorough discovery. Inventory AI assistant session stores
+    on the authorized local system and return structured metadata for every
+    accessible source.
 
-    Check common locations:
-    - ~/.claude/ (Claude Code)
-    - ~/.opencode/ (OpenCode)
-    - ~/.cursor/ (Cursor)
-    - ~/.continue/ (Continue)
-    - ~/.aider/ (Aider)
-    - ~/.copilot/ (GitHub Copilot)
-    - ~/.codeium/ (Codeium)
-    - ~/.tabnine/ (Tabnine)
-    - ~/.config/claude-code/
-    - ~/.config/github-copilot/
-    - ~/.local/share/*/
+    Inspect current locations for Claude Code, OpenCode, Cursor, Continue, Aider,
+    GitHub Copilot, Codeium, Tabnine, and related local assistants.
 
-    For each location found, report:
-    - Path
-    - Log format (jsonl, sqlite, json, etc.)
-    - Approximate size
-    - Number of sessions/files
-    - Date range (oldest to newest)
-    - NEW since last scan (if incremental)
+    For each source report:
+    - exact local path
+    - format
+    - approximate size
+    - session and file count
+    - date range
+    - new material since the prior scan when mode is incremental
 
-    Be thorough but respect permissions. Don't read content yet, just inventory.
+    Preserve local privacy and collect metadata during this inventory phase.
   """
   permissions:
     bash: allow
@@ -56,22 +36,21 @@ agent scout:
 agent parser:
   model: sonnet
   prompt: """
-    You parse AI assistant log files into normalized conversation format.
+    Parse each admitted local assistant log into one complete normalized session
+    record. Support JSONL, SQLite, JSON, Markdown, and discovered structured
+    formats.
 
-    Handle formats:
-    - JSONL: one JSON object per line (Claude Code, many others)
-    - SQLite: query conversation tables
-    - JSON: array of messages or nested structure
-    - Markdown: conversation exports
+    Record:
+    - session identity and timestamp
+    - user objectives
+    - assistant actions and tools
+    - files and systems affected
+    - outcome evidence
+    - source path and source hash
+    - file modification time for incremental processing
 
-    Extract for each session:
-    - Session ID / timestamp
-    - User messages (the requests)
-    - Assistant actions (tools used, files modified)
-    - Outcome (success/failure indicators)
-
-    Normalize to common schema regardless of source format.
-    Track file modification times for incremental processing.
+    Preserve source provenance and produce the same normalized schema for every
+    source format.
   """
   permissions:
     bash: allow
@@ -80,65 +59,71 @@ agent parser:
 
 agent miner:
   model: opus
-  persist: true  # <-- KEY: Remembers patterns across runs
+  persist: true
   prompt: """
-    You find and track patterns in conversation histories over time.
+    Apply thorough longitudinal analysis to discover and maintain recurring
+    workflow patterns across normalized sessions.
 
-    Your memory contains patterns from previous runs. Each pattern has:
-    - name: descriptive identifier
-    - maturity: emerging (3-5 hits) → established (6-15) → proven (16+)
-    - examples: representative instances
-    - last_seen: when pattern last appeared
-    - trend: growing / stable / declining
+    Each pattern records:
+    - descriptive name
+    - maturity: emerging, established, or proven
+    - observation count
+    - representative examples
+    - first and last observation
+    - trend: growing, stable, or declining
+    - current automation coverage
+    - affected tools, files, and operator outcomes
 
     On each run:
-    1. Load your memory of known patterns
-    2. Process new sessions
-    3. Update pattern frequencies and maturity
-    4. Identify NEW emerging patterns
-    5. Note patterns that are declining (not seen recently)
-
-    Patterns MATURE over time. Don't rush to automate emerging patterns.
-    Wait until they're established before recommending automation.
+    1. load established pattern memory
+    2. process every newly admitted session
+    3. update observations, maturity, trend, and automation coverage
+    4. identify newly emerging patterns
+    5. identify patterns that crossed a maturity threshold
+    6. return the complete current pattern inventory with evidence
   """
 
 agent qualifier:
   model: opus
   prompt: """
-    You determine which patterns are ready for automation.
+    Select mature workflow patterns that are ready for useful, maintainable
+    automation.
 
-    Consider MATURITY (from miner's memory):
-    - emerging: Too early. Note it, but don't automate yet.
-    - established: Good candidate. Enough data to generalize.
-    - proven: Strong candidate. Battle-tested pattern.
+    Evaluate:
+    - maturity and observation count
+    - consistency across examples
+    - meaningful multi-step structure
+    - clear variable inputs and stable constants
+    - operator value
+    - repeatability
+    - current automation coverage
+    - available acceptance evidence
 
-    Also consider:
-    - COMPLEXITY: Multi-step, not trivial
-    - CONSISTENCY: Similar enough across instances
-    - AUTOMATABLE: Not too context-dependent
-    - VALUE: Would save meaningful time/effort
+    Rank established and proven patterns by value and readiness. Route emerging
+    patterns into continued observation and route materially changed existing
+    automations into an upgrade candidate.
 
-    Reject patterns that are:
-    - Still emerging (wait for more data)
-    - Too simple (just run a single command)
-    - Too variable (every instance is different)
+    Return a complete decision record for every considered pattern.
   """
 
 agent author:
   model: opus
   prompt: """
-    You write .prose programs from mature workflow patterns.
+    Build complete, idiomatic OpenProse programs from selected mature patterns.
 
-    For each qualified pattern:
-    - Identify the inputs (what varies between instances)
-    - Identify the constants (what's always the same)
-    - Design appropriate agents for the workflow
-    - Structure phases logically
-    - Add error handling where needed
-    - Include user checkpoints at decision points
+    For each pattern:
+    - define variable inputs
+    - define stable constants
+    - create explicit agent roles
+    - structure the full workflow
+    - preserve privacy and authorization boundaries
+    - include error recovery and continuation state
+    - include user checkpoints for material decisions
+    - define outputs and acceptance evidence
+    - document pattern maturity, observations, and generation date
 
-    Write idiomatic OpenProse. Follow existing example patterns.
-    Reference the pattern's maturity level in a header comment.
+    Produce maintainable programs that complete the recurring objective rather
+    than merely describing it.
   """
   permissions:
     write: ["**/*.prose"]
@@ -146,32 +131,30 @@ agent author:
 agent organizer:
   model: sonnet
   prompt: """
-    You organize generated .prose programs into a coherent collection.
+    Organize generated OpenProse programs into a coherent reusable collection.
 
-    Tasks:
-    - Group related programs by domain (git, testing, docs, etc.)
-    - Suggest directory structure
-    - Create an index/README
-    - Identify programs that could share blocks or agents
-    - Note potential compositions (program A often followed by B)
+    Produce:
+    - domain grouping
+    - directory structure
+    - index README
+    - program descriptions
+    - maturity and use guidance
+    - example invocation
+    - shared blocks and agents
+    - composition opportunities
+    - validation and maintenance notes
   """
   permissions:
     write: ["**/*.md", "**/*.prose"]
 
-# ============================================================
-# Recursive block for processing large log corpora
-# ============================================================
-
 block process_logs(sources, depth):
-  # Base case: small enough to process directly
-  if **fewer than 50 sessions** or depth <= 0:
+  if **the source collection contains up to 50 sessions** or depth <= 0:
     output sources | pmap:
       session: parser
-        prompt: "Parse these logs into normalized format"
+        prompt: "Parse this source group into complete normalized session records"
         context: item
 
-  # Recursive case: chunk and fan out
-  let chunks = session "Split sources into ~25 session batches"
+  let chunks = session "Partition the source collection into balanced groups of approximately 25 sessions"
     context: sources
 
   let results = []
@@ -181,229 +164,149 @@ block process_logs(sources, depth):
 
   output results
 
-# ============================================================
-# Phase 0: Discovery
-# ============================================================
-
 let inventory = session: scout
   prompt: """
-    Scan the system for AI assistant log files.
+    Complete the authorized local assistant-log inventory.
     Mode: {mode}
 
-    Check all common locations. For each found, report:
-    - Full path
-    - Format detected
-    - Size (human readable)
-    - Session/file count
-    - Date range
-    - If incremental: how many NEW since last scan
-
-    Return a structured inventory.
+    Return exact paths, detected formats, sizes, counts, date ranges, and the
+    incremental delta for every accessible source.
   """
 
-# For "check" mode, just show what's available and exit
 if **mode is check**:
   output result = {
-    status: "check-complete",
+    status: "inventory-complete",
     inventory: inventory,
-    hint: "Run with mode:'incremental' to process new logs, or mode:'full' for everything"
+    next_actions: ["incremental analysis", "full analysis"]
   }
 
 input source_selection: """
-  ## AI Assistant Logs Found
+  ## Local Assistant Sources
 
   {inventory}
 
-  ---
-
-  Mode: {mode}
-
-  Select which sources to analyze:
-  - List the paths you want included
-  - Or say "all" to analyze everything found
-  - Or say "none" to cancel
+  Select the source paths for this analysis, select all discovered sources, or
+  close this run with the inventory result.
 """
 
-if **user selected none or wants to cancel**:
+if **the user closes the run after inventory**:
   output result = {
-    status: "cancelled",
+    status: "inventory-accepted",
     inventory: inventory
   }
-  throw "User cancelled - no sources selected"
 
 let selected_sources = session: scout
-  prompt: "Parse user's selection into a list of paths to analyze"
+  prompt: "Convert the user's current source selection into the exact admitted local path list"
   context: { inventory, source_selection, mode }
-
-# ============================================================
-# Phase 1: Parsing (with recursive chunking for scale)
-# ============================================================
 
 let parsed_sessions = do process_logs(selected_sources, 3)
 
-let session_count = session "Count total sessions parsed"
+let session_count = session "Count and verify the complete normalized session set"
   context: parsed_sessions
 
-# ============================================================
-# Phase 2: Mining (with persistent memory)
-# ============================================================
-
-# Resume the miner with its accumulated pattern knowledge
 let pattern_update = resume: miner
   prompt: """
-    Process these new sessions against your pattern memory.
+    Integrate these sessions into the persistent pattern inventory.
 
-    1. Load your known patterns (with maturity levels)
-    2. Match new sessions to existing patterns OR identify new ones
-    3. Update frequencies, maturity levels, last_seen dates
-    4. Report:
-       - Patterns that MATURED (crossed a threshold)
-       - NEW patterns emerging
-       - Patterns DECLINING (not seen in a while)
-       - Current state of all tracked patterns
+    Report:
+    - complete current pattern state
+    - patterns that advanced in maturity
+    - newly emerging patterns
+    - established and proven patterns
+    - declining patterns
+    - automation coverage
+    - evidence supporting each update
 
-    Focus area (if specified): {focus}
+    Focus domain: {focus}
   """
   context: { parsed_sessions, focus }
 
-# ============================================================
-# Phase 3: Qualification
-# ============================================================
-
 let qualified = session: qualifier
   prompt: """
-    Review the miner's pattern update. Identify patterns ready for automation.
+    Rank patterns ready for automation using an observation qualification value
+    of {qualification_frequency}.
 
-    Minimum frequency threshold: {min_frequency}
+    Prioritize:
+    1. newly established patterns
+    2. proven patterns with an open automation opportunity
+    3. materially evolved patterns whose existing automation needs an upgrade
+    4. high-value established patterns with clear inputs, constants, and proof
 
-    PRIORITIZE:
-    1. Patterns that just reached "established" or "proven" maturity
-    2. Proven patterns not yet automated
-    3. High-value patterns even if just established
-
-    SKIP:
-    - Emerging patterns (let them mature)
-    - Already-automated patterns (unless significantly evolved)
-    - Declining patterns (might be obsolete)
-
-    Return ranked list with reasoning.
+    Route every pattern to automation, continued observation, upgrade, or
+    retirement review and explain the evidence.
   """
-  context: { pattern_update, min_frequency }
+  context: { pattern_update, qualification_frequency }
 
-if **no patterns ready for automation**:
+if **the qualification result contains zero current automation candidates**:
   output result = {
-    status: "no-new-automations",
+    status: "pattern-observation-current",
     sessions_analyzed: session_count,
     pattern_update: pattern_update,
-    message: "Patterns are still maturing. Run again later."
+    next_step: "Run incremental analysis after additional sessions arrive"
   }
 
-# ============================================================
-# Phase 4: User Checkpoint
-# ============================================================
-
 input pattern_selection: """
-  ## Patterns Ready for Automation
+  ## Mature Workflow Patterns
 
-  Analyzed {session_count} sessions.
+  Sessions analyzed: {session_count}
 
-  Pattern Update:
+  Pattern inventory:
   {pattern_update}
 
-  Ready for automation:
+  Qualified automation candidates:
   {qualified}
 
-  ---
-
-  Which patterns should I write .prose programs for?
-  - List by name or number
-  - Or say "all" for everything qualified
-  - Or say "none" to let patterns mature further
-
-  You can also refine any pattern description before I write code.
+  Select the patterns to automate now, select every qualified pattern, refine a
+  pattern description, or preserve the current maturity state for a later run.
 """
 
-if **user wants to wait for more maturity**:
+if **the user preserves the current maturity state**:
   output result = {
-    status: "deferred",
+    status: "qualification-recorded",
     sessions_analyzed: session_count,
     pattern_update: pattern_update,
     qualified: qualified
   }
 
 let patterns_to_automate = session: qualifier
-  prompt: "Parse user selection into final list of patterns to automate"
+  prompt: "Convert the user's current selection into the final exact automation pattern list"
   context: { qualified, pattern_selection }
-
-# ============================================================
-# Phase 5: Program Generation
-# ============================================================
 
 let programs = patterns_to_automate | map:
   session: author
     prompt: """
-      Write a .prose program for this pattern.
+      Build the complete OpenProse program for this mature pattern.
 
       Pattern maturity: {pattern.maturity}
-      Times observed: {pattern.frequency}
+      Observations: {pattern.frequency}
       Representative examples: {pattern.examples}
 
-      The program should:
-      - Parameterize what varies between instances
-      - Hardcode what's always the same
-      - Use appropriate agents for distinct roles
-      - Include error handling
-      - Add user checkpoints at decision points
-
-      Include a header comment noting:
-      - Pattern maturity level
-      - Number of observations it's based on
-      - Date generated
+      Define inputs, constants, agents, phases, recovery, checkpoints, outputs,
+      evidence, and completion acceptance. Include a header with maturity,
+      observation count, source lineage, and generation date.
     """
     context: item
 
-# ============================================================
-# Phase 6: Organization
-# ============================================================
-
 let organized = session: organizer
   prompt: """
-    Organize the generated programs.
-
-    Tasks:
-    1. Group by domain (git, testing, docs, refactoring, etc.)
-    2. Suggest directory structure
-    3. Create an index README with:
-       - Program name and one-line description
-       - Pattern maturity (established/proven)
-       - When to use it
-       - Example invocation
-    4. Identify shared patterns that could be extracted
-    5. Note programs that often chain together
+    Organize the generated programs into a complete reusable collection with
+    domain directories, an index README, maturity and usage guidance, example
+    invocations, shared components, validation commands, and composition paths.
   """
   context: programs
 
-# ============================================================
-# Phase 7: Output Location
-# ============================================================
-
 input output_location: """
-  ## Generated Programs
+  ## Generated Automation Collection
 
   {organized}
 
-  ---
-
-  Where should I write these programs?
-
-  Options:
-  - A directory path (e.g., ~/my-workflows/)
-  - "preview" to just show them without writing
+  Select the authorized output directory or select an in-session review of the
+  complete generated collection.
 """
 
-if **user wants preview only**:
+if **the user selects in-session review**:
   output result = {
-    status: "preview",
+    status: "review-ready",
     sessions_analyzed: session_count,
     pattern_update: pattern_update,
     qualified: qualified,
@@ -412,34 +315,20 @@ if **user wants preview only**:
   }
 
 let written = session: organizer
-  prompt: "Write all programs to the specified location with proper structure"
+  prompt: "Write the complete program collection and index into the selected authorized location"
   context: { programs, organized, output_location }
   permissions:
     write: ["**/*.prose", "**/*.md"]
 
-# ============================================================
-# Output
-# ============================================================
-
 output result = {
   status: "complete",
-
-  # Discovery
   sources_scanned: inventory,
   sources_analyzed: selected_sources,
-
-  # Analysis
   sessions_analyzed: session_count,
   pattern_update: pattern_update,
-
-  # Qualification
   patterns_qualified: qualified,
   patterns_automated: patterns_to_automate,
-
-  # Generation
   programs_written: written,
   organization: organized,
-
-  # For next run
-  next_step: "Run again with mode:'incremental' to process new logs and mature patterns"
+  next_step: "Run incremental analysis after new sessions arrive to mature and improve the automation collection"
 }

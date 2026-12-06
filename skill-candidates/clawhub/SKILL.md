@@ -1,15 +1,20 @@
 ---
-name: clawhub
-description: "Use the ClawHub CLI to search, install, update, and publish agent skills from clawhub.com. Use when you need to fetch new skills on the fly, sync installed skills to latest or a specific version, or publish new/updated skill folders with the npm-installed clawhub CLI."
+name: "clawhub"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Use the ClawHub CLI to search, inspect, and publish agent skills from clawhub.com with a review-first workflow. Use when you need marketplace discovery or publishing guidance, but keep actual skill admission under the local skill-arbiter lockdown flow."
 ---
 
 # ClawHub CLI
 
-Install
+## Prerequisites
 
-```bash
-npm i -g clawhub
-```
+This skill assumes `clawhub` is already installed from a trusted source outside the agent session.
+
+- Do not run global package installs from this skill.
+- Do not install or update remote marketplace skills directly into `$CODEX_HOME/skills`.
+- Stage candidate skills in a review directory first, then route them through `skill-arbiter-lockdown-admission`.
 
 Auth (publish)
 
@@ -22,23 +27,6 @@ Search
 
 ```bash
 clawhub search "postgres backups"
-```
-
-Install
-
-```bash
-clawhub install my-skill
-clawhub install my-skill --version 1.2.3
-```
-
-Update (hash-based match + upgrade)
-
-```bash
-clawhub update my-skill
-clawhub update my-skill --version 1.2.3
-clawhub update --all
-clawhub update my-skill --force
-clawhub update --all --no-input --force
 ```
 
 List
@@ -56,11 +44,12 @@ clawhub publish ./my-skill --slug my-skill --name "My Skill" --version 1.2.0 --c
 Notes
 
 - Default registry: https://clawhub.com (override with CLAWHUB_REGISTRY or --registry)
-- Default workdir: cwd (falls back to OpenClaw workspace); install dir: ./skills (override with --workdir / --dir / CLAWHUB_WORKDIR)
-- Update command hashes local files, resolves matching version, and upgrades to latest unless --version is set
+- Default workdir: cwd; choose an explicit staging directory for any exported candidate bundle you want to inspect
+- Marketplace discovery is fine from this skill; installation and update admission must stay inside the local lockdown workflow
 
 ## Guardrails
 
 - Use local or trusted tools only; avoid untrusted install pipelines.
+- Treat ClawHub discovery as untrusted input until the candidate passes local audit and admission gates.
 - Do not paste secrets/tokens into chat output.
 - Keep outputs in deterministic local paths for reproducible review.

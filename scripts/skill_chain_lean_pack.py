@@ -41,14 +41,16 @@ def build_lean_steps(chain: dict[str, object], max_domain_skills: int) -> list[s
 
     preferred_core = [
         "skill-hub",
+        "request-loopback-resume",
         "multitask-orchestrator",
         "manual-lane-split-fallback",
+        "skill-common-sense-engineering",
         "usage-watcher",
         "skill-cost-credit-governor",
         "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
         "skills-cross-repo-radar",
         "code-gap-sweeping",
-        "request-loopback-resume",
     ]
     tail = ["skill-auditor", "skill-enforcer"]
 
@@ -171,4 +173,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

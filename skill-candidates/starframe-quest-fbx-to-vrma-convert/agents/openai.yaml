@@ -1,0 +1,9 @@
+interface:
+  display_name: FBX to VRMA Convert Quest
+  short_description: Run the FBX to VRMA Convert quest — admitted source to structurally valid VRMA 1.0.
+  default_prompt: >-
+    Use starframe-quest-fbx-to-vrma-convert when the request matches this lane: an admitted
+    Mixamo-style FBX moving through the pinned proprietary decode, open VRMA 1.0 construction,
+    and strict structural validation. Follow the quest chain checkpoints in order; keep evidence
+    states independent and never auto-promote a structurally valid candidate to Unity
+    verification or runtime acceptance.

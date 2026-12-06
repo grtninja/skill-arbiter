@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Clip Chain Polish"
+  short_description: "Repeatable I2V chain polish"
+  default_prompt: "Build a repeatable clip-chain polish plan for this Media Workbench image-to-video project."

@@ -18,6 +18,8 @@ def _ownership_for_skill(
         return "official_builtin"
     if origin in {"vscode_codex_baseline_addition", "vscode_codex_system_baseline_addition"}:
         return "baseline_addition"
+    if origin == "operator_curated_local":
+        return "operator_owned"
     if third_party_source_label:
         return "third_party_candidate" if source_type == "overlay_candidate" else "third_party_imported"
     if source_type == "overlay_candidate":
@@ -41,14 +43,33 @@ def _legitimacy_for_skill(
     third_party_source_label: str = "",
     intake_recommendation: str = "",
 ) -> tuple[str, str]:
-    if any(code in ALWAYS_BLOCK_CODES for code in codes):
-        return "blocked_hostile", "Hostile signatures detected in the skill content."
+    # Provenance is evaluated before hostile containment.  A signature stays
+    # visible and requires review, but it cannot silently relabel a known
+    # built-in or locally owned skill as hostile and queue it for quarantine.
     if ownership == "official_builtin":
+        if codes:
+            return "official_sensitive", (
+                "Official OpenAI/Codex baseline skill has reviewable findings; "
+                "preserve it and require provenance review."
+            )
         return "official_trusted", "Matches the official OpenAI/Codex baseline and is accepted by baseline policy on this host."
     if ownership == "baseline_addition":
+        if codes:
+            return "official_sensitive", (
+                "Host-recognized VS Code Codex baseline addition has reviewable findings; "
+                "preserve it and require provenance review."
+            )
         return "owned_trusted", "Matches a host-recognized VS Code Codex baseline addition without claiming upstream OpenAI ownership."
-    if ownership in {"repo_owned", "repo_owned_candidate"}:
+    if ownership in {"repo_owned", "repo_owned_candidate", "operator_owned"}:
+        if codes:
+            return "owned_sensitive", (
+                "Locally owned skill has reviewable findings; preserve it and require provenance review."
+            )
         return "owned_trusted", "Owned by the local stack and accepted by local ownership policy on this host."
+    if ownership == "local_system":
+        return "baseline_review", "Local system skill is present but not yet reconciled to the official baseline."
+    if any(code in ALWAYS_BLOCK_CODES for code in codes):
+        return "blocked_hostile", "Hostile signatures detected in the skill content."
     if ownership in {"third_party_imported", "third_party_candidate"}:
         normalized_intake = intake_recommendation.strip().lower()
         if normalized_intake == "reject":
@@ -71,8 +92,6 @@ def _legitimacy_for_skill(
         return "third_party_watch", (
             f"Installed third-party skill from {third_party_source_label or 'external'} remains watchlisted until a trusted local replacement exists."
         )
-    if ownership == "local_system":
-        return "baseline_review", "Local system skill is present but not yet reconciled to the official baseline."
     if ownership == "official_baseline_missing":
         return "baseline_gap", "Official baseline skill is missing locally and should be reconciled."
     return "manual_review", "Unowned or locally drifted skill requires operator review."

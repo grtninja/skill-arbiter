@@ -1,0 +1,4 @@
+interface:
+  display_name: "Operator Intent Gate"
+  short_description: "Fail proxy outputs against operator intent."
+  default_prompt: "Use $operator-intent-consistency-gate to compare the requested deliverable, actual output class, and visible proof before claiming progress."

@@ -1,6 +1,9 @@
 ---
-name: voice-catalog-runtime-alignment
-description: Align documented voice-command catalogs, endpoint action allowances, and live runtime handlers so operator-visible voice surfaces match what the stack can actually execute. Use when voice command docs, parser matrices, endpoint permissions, or runtime action routing drift apart.
+name: "voice-catalog-runtime-alignment"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Align documented voice-command catalogs, endpoint action allowances, and live runtime handlers so operator-visible voice surfaces match what the stack can actually execute. Use when voice command docs, parser matrices, endpoint permissions, or runtime action routing drift apart."
 ---
 
 # Voice Catalog Runtime Alignment
@@ -22,7 +25,7 @@ Use this skill when the documented voice-command surface and the live runtime be
    - implemented but undocumented
    - documented but missing
    - blocked by policy on purpose
-4. Repair the smallest authoritative layer first, then update the exposed catalog/help surface.
+4. Repair the authoritative layer first, then update the exposed catalog/help surface and every dependent acceptance surface.
 5. Re-run a bounded voice-path proof and record any remaining blocked or degraded commands explicitly.
 
 ## Required Evidence

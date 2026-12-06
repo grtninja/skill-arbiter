@@ -12,6 +12,21 @@ from .contracts import (
     SkillRecord,
     SourceRecord,
 )
+from .capability_packs import (
+    CapabilityLease,
+    CapabilityPackError,
+    GovernedCapabilityPack,
+    ToolBinding,
+    SkillReference,
+    adjudicate_capability_execution,
+    evaluate_capability_pack,
+    issue_capability_lease,
+    load_capability_pack,
+    load_capability_pack_catalog,
+    load_private_capability_pack,
+    normalize_capability_pack,
+    preview_capability_lease,
+)
 
 __all__ = [
     "AuditEvent",
@@ -24,4 +39,17 @@ __all__ = [
     "SelfGovernanceFinding",
     "SkillRecord",
     "SourceRecord",
+    "CapabilityLease",
+    "CapabilityPackError",
+    "GovernedCapabilityPack",
+    "ToolBinding",
+    "SkillReference",
+    "adjudicate_capability_execution",
+    "evaluate_capability_pack",
+    "issue_capability_lease",
+    "load_capability_pack",
+    "load_capability_pack_catalog",
+    "load_private_capability_pack",
+    "normalize_capability_pack",
+    "preview_capability_lease",
 ]

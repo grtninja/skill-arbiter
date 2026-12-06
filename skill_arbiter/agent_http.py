@@ -16,8 +16,6 @@ def _resolve_allowed_origin(origin: str) -> str:
     requested = str(origin or "").strip()
     if not requested:
         return ""
-    if requested == "null":
-        return "null"
     parsed = urlparse(requested)
     host = str(parsed.hostname or "").strip().lower()
     if parsed.scheme in {"http", "https"} and host in _LOOPBACK_ORIGIN_HOSTS:
@@ -36,7 +34,7 @@ def _write_cors_headers(handler: BaseHTTPRequestHandler) -> None:
     allowed_origin = _resolve_allowed_origin(_requested_origin(handler))
     if allowed_origin:
         handler.send_header("Access-Control-Allow-Origin", allowed_origin)
-        handler.send_header("Access-Control-Allow-Headers", "Content-Type")
+        handler.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Skill-Arbiter-Token")
         handler.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         handler.send_header("Access-Control-Allow-Private-Network", "true")
         handler.send_header("Vary", "Origin")

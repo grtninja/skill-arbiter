@@ -57,7 +57,7 @@ def main() -> int:
 
     runtime_checks: list[dict[str, object]] = []
     overall_runtime_ok = False
-    for cmd in (["playwright", "--version"], ["npx", "playwright", "--version"]):
+    for cmd in (["playwright", "--version"],):
         exe = shutil.which(cmd[0])
         if exe is None:
             runtime_checks.append(

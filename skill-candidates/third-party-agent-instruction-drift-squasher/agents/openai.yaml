@@ -1,0 +1,9 @@
+interface:
+  display_name: Provider Instruction Drift Squasher
+  short_description: Find, evidence, and repair local third-party agent instruction drift.
+  default_prompt: >-
+    Search exact local model-provider instruction, cache, config, log, plugin,
+    repo-local instruction, and launch surfaces across all installed agent
+    providers; preserve evidence; apply repo-owned repairs; bind local providers
+    to STARFRAME model instructions where possible; and validate current
+    user-visible behavior.

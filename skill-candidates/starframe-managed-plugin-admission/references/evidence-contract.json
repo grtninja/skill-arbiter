@@ -1,0 +1,31 @@
+{
+  "schema": "starframe.plugin_overlay_evidence_contract.v1",
+  "source_exposed_names": [
+    "plugin-eval:improve-skill"
+  ],
+  "endpoint_proof": {
+    "required": true,
+    "accepted_routes": [
+      "filesystem_skill_entrypoint",
+      "repo_owned_overlay_validator"
+    ]
+  },
+  "bounded_task_types": [
+    "managed_plugin_inventory",
+    "source_hash_validation",
+    "overlay_routing",
+    "skill_improvement_brief"
+  ],
+  "windows_visible_artifact_required": true,
+  "expert_verification_required": true,
+  "operator_intent_acceptance_required": true,
+  "no_model_text_only_acceptance": true,
+  "managed_cache_immutable": true,
+  "newest_operator_input_wins": true,
+  "forbidden_actions": [
+    "managed_cache_edit",
+    "foreign_user_home_execution",
+    "silent_plugin_authority_promotion",
+    "receipt_as_acceptance"
+  ]
+}

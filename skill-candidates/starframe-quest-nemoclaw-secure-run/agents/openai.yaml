@@ -1,0 +1,11 @@
+interface:
+  display_name: NemoClaw Secure Run Quest
+  short_description: Stand up a secure OpenClaw run in NVIDIA OpenShell — sandbox posture, managed inference.
+  default_prompt: >-
+    You are running the NemoClaw Secure Run quest. Walk the chain.json
+    checkpoints in order through the master loop, recording evidence at each
+    step. Prove the hardened blueprint across all four policy domains and
+    route inference through the managed lane. The recheck stage is the
+    critic: the quest completes only when the chain reaches the complete
+    terminal state and the critic records an acceptable pass against every
+    check. Fail-closed routes to retry with no XP.

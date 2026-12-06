@@ -20,6 +20,14 @@ class SkillGameRuntimeTests(unittest.TestCase):
         self.assertGreater(payload["original_skill_count"], 0)
         self.assertIn("agent_progression", payload)
         self.assertIn("quest_progression", payload)
+        self.assertIn("priority_core_chain", payload)
+        self.assertIn("priority_skill_ranking", payload)
+        self.assertIn("active_participants", payload)
+        self.assertIn("quest_bonus_rules", payload)
+        self.assertEqual(payload["priority_core_chain"][0], "skill-hub")
+        self.assertEqual(payload["priority_skill_ranking"][0]["name"], "skill-hub")
+        self.assertIn("Continue", payload["active_participants"])
+        self.assertEqual(payload["quest_bonus_rules"]["over_skill_threshold"], 10.0)
         self.assertEqual(payload["agent_progression"]["level"], payload["level"])
 
 

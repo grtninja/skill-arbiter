@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Modding Windows"
+  short_description: "Install and debug Windows game mods safely"
+  default_prompt: "Use $game-modding-windows to install, update, or isolate Windows game mods with backups, load-order evidence, and crash-safe validation."

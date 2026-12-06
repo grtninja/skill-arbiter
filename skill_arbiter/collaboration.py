@@ -3,6 +3,7 @@ from __future__ import annotations
 from . import collaboration_support as _support
 from .contracts import CollaborationEvent, utc_now
 from .quest_runtime import status_payload as quest_status_payload
+from .skill_priority import active_participants, bonus_rules
 from .skill_game_runtime import record_payload as record_skill_game_payload
 from .skill_game_runtime import recommended_targets as skill_game_recommended_targets
 from .stack_runtime import normalize_mx3_from_events, summarize_subagents_from_events
@@ -75,6 +76,8 @@ def status_payload(inventory: dict[str, object], recent: int = 6) -> dict[str, o
             "meta_harness_count": int(quests.get("meta_harness_count") or 0),
             "active_chains": quests.get("active_chains", []),
         },
+        "active_participants": active_participants(),
+        "quest_bonus_rules": bonus_rules(),
     }
 
 

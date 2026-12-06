@@ -1,0 +1,69 @@
+{
+  "schema": "starframe.skill_metadata_compatibility_profiles.v1",
+  "profiles": {
+    "gstack-v1": {
+      "description": "Gstack generated skill metadata observed in the local 1.x skill family. Schema compatibility does not admit execution metadata.",
+      "required_keys": [
+        "name",
+        "description"
+      ],
+      "allowed_keys": [
+        "name",
+        "description",
+        "license",
+        "metadata",
+        "allowed-tools",
+        "preamble-tier",
+        "interactive",
+        "version",
+        "benefits-from",
+        "voice-triggers",
+        "triggers",
+        "hooks",
+        "gbrain",
+        "host",
+        "trusted",
+        "source",
+        "args"
+      ],
+      "types": {
+        "name": "string",
+        "description": "string",
+        "license": "string",
+        "metadata": "object",
+        "allowed-tools": "list[string]",
+        "preamble-tier": "integer",
+        "interactive": "boolean",
+        "version": "string",
+        "benefits-from": "list[string]",
+        "voice-triggers": "list[string]",
+        "triggers": "list[string]",
+        "hooks": "object",
+        "gbrain": "object",
+        "host": "string",
+        "trusted": "boolean",
+        "source": "string",
+        "args": "list"
+      },
+      "runtime_sensitive_keys": [
+        "hooks",
+        "gbrain",
+        "host",
+        "trusted",
+        "source",
+        "args"
+      ],
+      "integer_ranges": {
+        "preamble-tier": {
+          "minimum": 1,
+          "maximum": 4
+        }
+      },
+      "folder_name_aliases": {
+        "connect-chrome": "open-gstack-browser"
+      },
+      "require_semver": true,
+      "enforce_folder_name": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Arbiter Doc Sync"
+  short_description: "Active-thread governance doc/dashboard/restore-note synchronization for Skill Arbiter evidence"
+  default_prompt: "Use $skill-arbiter-doc-sync to keep Skill Arbiter candidate docs, audit packets, MetaHarness live progress, and restore notes synchronized candidate-first without spawning orphan cron work or blocking admitted local compute without a concrete unsafe-action exception."

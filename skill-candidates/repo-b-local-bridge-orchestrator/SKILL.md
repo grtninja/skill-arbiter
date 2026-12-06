@@ -1,6 +1,9 @@
 ---
-name: repo-b-local-bridge-orchestrator
-description: Run credit-first local Agent Bridge orchestration in <PRIVATE_REPO_B> with strict read-only validation, bounded indexing, and fail-closed guidance hints. Excludes MCP Comfy diagnostics.
+name: "repo-b-local-bridge-orchestrator"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Run credit-first local Agent Bridge orchestration for a private bridge repository with strict read-only validation, bounded indexing, and fail-closed guidance hints. Excludes MCP Comfy diagnostics."
 ---
 
 # REPO_B Local Bridge Orchestrator
@@ -81,8 +84,8 @@ python3 "$CODEX_HOME/skills/usage-watcher/scripts/usage_guard.py" plan \
 
 Authority reminder:
 
-- Treat direct LM Studio `http://127.0.0.1:1234/v1` as the authoritative model lane and select `http://127.0.0.1:2337/v1` only as an explicit hosted alternative.
-- Treat `http://127.0.0.1:9000` only as non-model MX3 device/DFP/telemetry/RAG/support.
+- Treat the PAIR-proxied `http://127.0.0.1:1234/v1` front door as canonical and `:2337` as optional and explicitly selected; never route models through `:9000`.
+- Treat `http://127.0.0.1:1234/v1` as authoritative only after the selected model and a live request are proven.
 
 ## References
 

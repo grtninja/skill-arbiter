@@ -1,0 +1,4 @@
+interface:
+  display_name: "Media Audio Candidate QC"
+  short_description: "QC one current audio candidate."
+  default_prompt: "Use this skill to review a local media audio or lipsync candidate, classify its QC state, and decide whether it should stay pending, be repaired, or advance to the next bounded local step."

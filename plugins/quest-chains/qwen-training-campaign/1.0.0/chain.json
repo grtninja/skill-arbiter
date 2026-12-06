@@ -1,0 +1,144 @@
+{
+  "chain_id": "qwen-training-campaign",
+  "checkpoints": [
+    {
+      "checkpoint_id": "receive-campaign-intent",
+      "evidence": "operator campaign intent record on the :9041 worker contract",
+      "label": "Receive the campaign intent",
+      "master_loop_stage": "receive_task",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "plan-campaign-lineage",
+      "evidence": "campaign config identity: model, tokenizer, projector, adapter revision, dataset identity and split",
+      "label": "Plan the campaign lineage",
+      "master_loop_stage": "plan",
+      "skill_slots": [
+        "skill-hub",
+        "multitask-orchestrator"
+      ]
+    },
+    {
+      "checkpoint_id": "set-campaign-goal",
+      "evidence": "goal record naming the 4B pilot lane and the 27B destination target",
+      "label": "Set the pilot-first campaign goal",
+      "master_loop_stage": "set_goal",
+      "skill_slots": [
+        "skill-hub",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "enter-training-workbench",
+      "evidence": ":9041 worker readiness proof, queue and lifecycle state",
+      "label": "Enter the Training Workbench worker",
+      "master_loop_stage": "entry_skill",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    },
+    {
+      "checkpoint_id": "build-dataset-microbatch",
+      "evidence": "batch_sources.json, batch_sources.txt, dataset hash and split integrity proof",
+      "label": "Build the dataset-factory microbatch",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-common-sense-engineering",
+        "session-logs"
+      ]
+    },
+    {
+      "checkpoint_id": "run-finetune-batch",
+      "evidence": "trainer.report.json with bounded monitored resource evidence",
+      "label": "Run the continuation fine-tune batch",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "usage-watcher",
+        "skill-auditor"
+      ]
+    },
+    {
+      "checkpoint_id": "checkpoint-eval-replay",
+      "evidence": "checkpoint.eval.json replaying the batch's own prompts against the fresh adapter",
+      "label": "Replay checkpoint eval against the adapter",
+      "master_loop_stage": "chain",
+      "skill_slots": [
+        "skill-trust-ledger",
+        "skill-auditor"
+      ]
+    },
+    {
+      "checkpoint_id": "promotion-gate",
+      "evidence": "promotion verdict against the STARFRAME model plane; fail closed on eval regression",
+      "label": "Hold the promotion gate",
+      "master_loop_stage": "fail_closed_or_complete",
+      "skill_slots": [
+        "skill-enforcer",
+        "skill-trust-ledger"
+      ]
+    },
+    {
+      "checkpoint_id": "recheck-campaign-state",
+      "evidence": "critic verdict recorded with evidence",
+      "label": "Recheck campaign and checkpoint state",
+      "master_loop_stage": "recheck",
+      "skill_slots": [
+        "skill-auditor",
+        "request-loopback-resume"
+      ]
+    },
+    {
+      "checkpoint_id": "continue-loop",
+      "evidence": "loopback decision record to skill-hub with campaign state preserved",
+      "label": "Loop back for the next campaign step",
+      "master_loop_stage": "repeat",
+      "skill_slots": [
+        "skill-hub"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "chain reached the complete terminal state (not fail-closed)",
+    "critic recorded an acceptable pass against every check",
+    "a trainer.report.json and checkpoint.eval.json exist for the batch with attributable model, adapter, and hardware identity",
+    "promotion was granted only after eval replay against the current batch's own prompts",
+    "the campaign lineage records exact continuation state, checkpoint hashes, and promotion state",
+    "no unadmitted dataset or model revision entered the campaign",
+    "the 4B pilot recipe was proven before any 27B destination work was authorized"
+  ],
+  "label": "Qwen Training Campaign Quest",
+  "marketplace": "starframe-local",
+  "master_loop": [
+    "receive_task",
+    "plan",
+    "set_goal",
+    "entry_skill",
+    "chain",
+    "fail_closed_or_complete",
+    "recheck",
+    "repeat"
+  ],
+  "plugin": "quest-chains",
+  "quest_goal": "Run a Penny teacher-student campaign on the :9041 worker: dataset-factory microbatch, continuation LoRA fine-tune, checkpoint eval replay against the fresh adapter, and a promotion gate on the STARFRAME model plane. The 4B pilot lane proves the recipe first; the abliterated 27B remains the destination target.",
+  "repo": "STARFRAME-Qwen-Training-Workbench",
+  "schema": "starframe.quest_chain.v1",
+  "version": "1.0.0",
+  "xp_notes": "base + 10 per done checkpoint + 5 per done step; plausibly applicable bonus_rules: new_skill_discovery +60 on first authoring; config_update_level_up +125 if a config change levels up; OVER-SKILL multiplier only if chain exceeds 10 skills XP accrues only on an acceptable critic pass. Fail-closed routes to retry with no XP.",
+  "critic": {
+    "checks": [
+      "root cause repaired (or no defect claimed where the quest is a production run)",
+      "tests/evidence captured for every materially affected surface",
+      "docs, configs, manifests, and dependent contracts synchronized",
+      "privacy and export gates passed",
+      "no direct pushes to main; branches and PRs only",
+      "no merges without Eddie's direction",
+      "eval metrics recorded (checkpoint.eval.json against the current batch's own prompts)",
+      "promotion decision explicit and attributable",
+      "campaign lineage and checkpoint hashes carried forward",
+      "4B pilot recipe proven before any 27B destination work"
+    ],
+    "acceptable_pass": "an acceptable pass is recorded only when eval metrics are recorded for the batch and the promotion decision is explicit; a failed eval or silent promotion fails the critic and the chain terminates fail-closed with no XP"
+  }
+}

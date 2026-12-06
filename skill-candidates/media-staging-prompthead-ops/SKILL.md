@@ -1,6 +1,9 @@
 ---
-name: media-staging-prompthead-ops
-description: Operate Media Workbench source staging, prompt-head generation order, lane assignment, and resume-safe draft continuity as one workflow surface. Use when staging, previews, or generation-order logic change together.
+name: "media-staging-prompthead-ops"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Operate Media Workbench source staging, prompt-head generation order, lane assignment, and resume-safe draft continuity as one workflow surface. Use when staging, previews, or generation-order logic change together."
 ---
 
 # Media Staging Prompthead Ops
@@ -14,6 +17,12 @@ Use this skill for the front half of the Media Workbench operator flow.
 3. Preserve draft state and resumable work-item continuity during refresh or restart.
 4. Ensure preview, branch state, and blocking reason remain operator-visible.
 5. Re-run a bounded staging-to-queue proof before closing.
+6. Capture a continuity handoff before and after queue transitions:
+   - source path or sanitized source id
+   - draft id or work item id
+   - selected lane and generation order
+   - preview/blocking state
+   - queued job id or blocked reason
 
 ## Required Evidence
 
@@ -21,6 +30,7 @@ Use this skill for the front half of the Media Workbench operator flow.
 - lane assignment or generation-order rule touched
 - resume or draft-state behavior checked
 - preview or blocking-reason truth checked after the change
+- draft or work-item continuity snapshot checked across the transition
 
 ## Guardrails
 

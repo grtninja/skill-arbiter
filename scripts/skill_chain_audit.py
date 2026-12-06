@@ -366,13 +366,16 @@ def unique_steps(items: list[str]) -> list[str]:
 
 
 def build_base_steps(multitask_present: bool) -> list[str]:
+    # Keep the generated chain aligned with the mandatory governance core.
     steps = [
         "skill-hub",
+        "request-loopback-resume",
         "multitask-orchestrator" if multitask_present else "manual-lane-split-fallback",
         "skill-common-sense-engineering",
         "usage-watcher",
         "skill-cost-credit-governor",
         "skill-cold-start-warm-path-optimizer",
+        "skill-trust-ledger",
     ]
     return steps
 

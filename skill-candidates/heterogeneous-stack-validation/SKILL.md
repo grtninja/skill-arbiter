@@ -1,6 +1,9 @@
 ---
-name: heterogeneous-stack-validation
-description: Validate a mixed local-plus-remote AI stack with privacy-safe evidence, endpoint health checks, inference smokes, and repo lockstep gates. Use when a request spans multiple local services, remote hosts, and heterogeneous inference lanes that must be tested end to end without launching restricted avatar endpoints.
+name: "heterogeneous-stack-validation"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
+description: "Validate a mixed local-plus-remote AI stack with privacy-safe evidence, endpoint health checks, inference smokes, and repo lockstep gates. Use when a request spans multiple local services, remote hosts, and heterogeneous inference lanes that must be tested end to end without launching restricted avatar endpoints."
 ---
 
 # Heterogeneous Stack Validation
@@ -20,7 +23,7 @@ Use this skill when one workflow must reconcile:
    - `skill-arbiter`
    - the approved private workstation control repos listed in the active machine roster
    - the approved private inference and bridge repos listed in the active machine roster
-- the direct LM Studio authoritative model lane on `127.0.0.1:1234` and the explicitly selected hosted lane on `127.0.0.1:2337`; `:9000` is non-model MX3 support only
+   - the canonical PAIR-proxied model lane on `127.0.0.1:1234` and any explicitly selected optional `127.0.0.1:2337` lane
 3. Probe remote host runtime contracts and record exact failures.
 4. Run real inference smokes on every lane that is meant to be live.
 5. Reconcile docs and open-diff reports with the observed runtime truth.
@@ -44,7 +47,7 @@ Use this skill when one workflow must reconcile:
 - Keep host-specific secrets, usernames, and absolute paths out of repo-tracked docs.
 - Prefer loopback and LAN-local validation over cloud checks.
 - Fail closed on missing health or inference contracts; do not call a lane healthy because a parent app window exists.
-- Treat `http://127.0.0.1:1234/v1` and its LM Studio loaded-models panel as the direct authoritative model surface when present; select `:2337/v1` explicitly for the hosted alternative and never use `:9000` for model traffic.
+- Treat `http://127.0.0.1:1234/v1` as the canonical PAIR-proxied model front door; loaded-model UI state remains supporting evidence until a live request passes.
 
 ## Canonical Lanes
 
@@ -79,6 +82,6 @@ Produce:
 If the stack cannot be validated cleanly:
 
 1. capture the failing endpoint or repo gate with exact evidence
-2. repair the smallest authoritative layer first
+2. repair the authoritative layer first, then run every affected validation slice required by the requested outcome
 3. rerun only the affected validation slice
 4. record the repaired result in Skill Arbiter collaboration state

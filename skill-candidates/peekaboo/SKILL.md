@@ -1,5 +1,8 @@
 ---
-name: peekaboo
+name: "peekaboo"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Capture and automate macOS UI with the Peekaboo CLI."
 ---
 

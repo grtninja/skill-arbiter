@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from supply_chain_guard import scan_skill_dir_content, scan_skill_tree
+from supply_chain_guard import scan_skill_dir_content, scan_skill_tree  # noqa: E402
 
 MAX_READ_BYTES = 512 * 1024
-SCRIPT_SUFFIXES = (".sh", ".bash", ".zsh", ".ksh", ".fish", ".ps1", ".bat", ".cmd")
+SCRIPT_SUFFIXES = (".sh", ".bash", ".zsh", ".ksh", ".fish", ".ps1", ".bat", ".cmd", ".py", ".pyw")
 MARKDOWN_SUFFIXES = (".md", ".markdown")
 SENSITIVE_MARKERS = (
     "token",
@@ -43,6 +43,11 @@ HIGH_RISK_PATTERNS = (
     r"\bdd\s+if=",
     r":\(\)\{:\|:&\};:",
     r"\bnc(?:at)?\b[^\n\r]*\s-e\s",
+    r"\bos\.system\s*\(",
+    r"\bsubprocess\.(?:run|popen|call|check_call|check_output)\s*\(",
+    r"(?<![A-Za-z0-9_])exec\s*\(",
+    r"(?<![A-Za-z0-9_])eval\s*\(",
+    r"__import__\s*\(",
 )
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 FRONTMATTER_SPLIT_RE = re.compile(r"\r?\n")
@@ -369,6 +374,8 @@ def summarize(source_label: str, source_root: Path, skill_dir: Path) -> dict[str
     recommendation = "manual_review"
     if blockers:
         recommendation = "reject"
+    elif scripts:
+        recommendation = "manual_review"
     elif security >= 0.75 and quality >= 0.55 and compatibility >= 0.60:
         recommendation = "admit"
     elif security < 0.55:

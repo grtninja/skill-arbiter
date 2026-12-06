@@ -1,0 +1,9 @@
+interface:
+  display_name: Media Workbench Generation Quest
+  short_description: Run the Media Workbench Generation quest — prompt to staged, lineage-bound local media output.
+  default_prompt: >-
+    Use starframe-quest-media-workbench-generation when the request matches this lane: a local media
+    generation brief that must move from operator prompt through the :9040 worker lane to a visually
+    QC'd staged output with full lineage evidence, including the Krea2 single-subject
+    face-preservation check. Follow the quest chain checkpoints in order and fail closed on any
+    QC or identity failure.

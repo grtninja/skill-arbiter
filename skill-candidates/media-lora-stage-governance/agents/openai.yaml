@@ -1,0 +1,3 @@
+display_name: Media LoRA Stage Governance
+short_description: Enforce LoRA coverage by media stage.
+default_prompt: Use Media LoRA Stage Governance to build or validate every-stage LoRA or adapter coverage for this Media Workbench project.

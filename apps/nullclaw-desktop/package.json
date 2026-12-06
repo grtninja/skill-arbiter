@@ -5,9 +5,13 @@
   "main": "electron/main.cjs",
   "scripts": {
     "desktop:start": "node electron/launchDesktop.cjs",
-    "desktop:binary": "node electron/launchDesktop.cjs --print-binary"
+    "desktop:binary": "node electron/launchDesktop.cjs --print-binary",
+    "test:backend-status": "node validation/backend_status_transition.test.cjs"
   },
   "devDependencies": {
-    "electron": "^39.8.6"
+    "electron": "^41.10.7"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

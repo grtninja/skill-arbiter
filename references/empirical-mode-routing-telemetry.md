@@ -203,7 +203,7 @@ Examples:
 The same telemetry should drive subagent placement:
 
 - prefer healthy local OpenClaw-compatible subagents first
-- keep cloud subagents on cheap, lower-reasoning sidecar work by default
+- keep cloud subagents on the cheaper bounded worker tier with the admitted high-reasoning profile by default
 - preserve premium reasoning budget for the main lane
 - treat the user's selected mode as authoritative even when telemetry would recommend a cheaper mix
 
@@ -214,7 +214,7 @@ Default to:
 - `standard`
 - bounded local-first routing
 - local subagents first
-- cheap, lower-reasoning cloud sidecars only when local capacity is unavailable or saturated
+- cheaper bounded cloud sidecars at the admitted high-reasoning profile only when local capacity is unavailable or saturated
 
 Escalate to:
 

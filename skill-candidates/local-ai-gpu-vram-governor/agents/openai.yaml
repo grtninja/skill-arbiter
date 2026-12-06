@@ -1,0 +1,4 @@
+interface:
+  display_name: Local AI GPU / VRAM Governor
+  short_description: Keep local AI agent work GPU/VRAM-first and RAM/CPU-bounded.
+  default_prompt: Use Windows-first hardware telemetry, model unload gates, WSL budget guards, and visible app acceptance before starting local AI workloads.

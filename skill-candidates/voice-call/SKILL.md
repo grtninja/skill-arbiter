@@ -1,5 +1,8 @@
 ---
-name: voice-call
+name: "voice-call"
+metadata:
+  author: "grtninja"
+  canonical_source: "https://github.com/grtninja/skill-arbiter"
 description: "Start voice calls via the OpenClaw voice-call plugin."
 ---
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "LM Studio Lane Governance"
+  short_description: "Govern each fleet host's LM Studio engine lane on :1235+: ownership, headroom, quant truth, no doc-driven rerouting."
+  default_prompt: "Use $lmstudio-lane-governance when an engine lane needs discipline — port dispute, restart, unprompted load, or lane-vs-intent check."

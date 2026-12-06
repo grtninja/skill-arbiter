@@ -1,0 +1,6 @@
+version: 1
+default_agent: openai
+agents:
+  openai:
+    model_family: gpt
+    default_prompt: "Use this skill to build or audit a planning-only, source-locked media sequence plan with exact beat dependencies, inherited blockers, and no execution drift."

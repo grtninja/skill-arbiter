@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "contract_id": "starframe.agentic_child_lifecycle.v1",
+  "applies_to": [
+    "skill",
+    "plugin",
+    "tool",
+    "mcp_server",
+    "worker",
+    "subagent",
+    "automation",
+    "launcher",
+    "supervisor",
+    "other_agentic_surface"
+  ],
+  "admission": "fail_closed",
+  "fire_and_forget_allowed": false,
+  "required_pre_spawn_fields": [
+    "owner_id",
+    "task_or_lease_id",
+    "lifetime_class",
+    "command_or_executable_fingerprint",
+    "shelf_life_seconds_or_expires_at",
+    "expected_terminal_event",
+    "stop_reason",
+    "next_skill"
+  ],
+  "required_post_spawn_fields": [
+    "pid",
+    "process_create_time",
+    "descendant_ownership",
+    "heartbeat_or_bounded_observation"
+  ],
+  "lifetime_classes": [
+    "task_owned_transient",
+    "managed_tree",
+    "resident_detached",
+    "external_observed"
+  ],
+  "open_ended": {
+    "allowed_without_exit_or_handoff": false,
+    "requires_one_of": [
+      "stop_reason_and_terminal_acceptance",
+      "immediate_next_skill_handoff"
+    ],
+    "handoff_required_fields": [
+      "owner_id",
+      "task_or_lease_id",
+      "next_skill",
+      "remaining_deadline",
+      "privacy_boundary",
+      "evidence_lineage"
+    ]
+  },
+  "terminal_sequence": [
+    "spawn_or_adopt",
+    "observe_within_lease",
+    "stop_reason_or_exact_handoff",
+    "terminate",
+    "bounded_wait",
+    "escalate_if_needed",
+    "verify_exact_tree_reaped",
+    "verify_listener_released_if_applicable",
+    "persist_terminal_receipt"
+  ],
+  "failure_rules": {
+    "inspection_denied": "fail_closed",
+    "pid_reuse": "fail_closed",
+    "lease_missing_or_expired": "stop_or_quarantine",
+    "cleanup_unproven": "cleanup_incomplete",
+    "process_name_or_port_only_cleanup": "forbidden"
+  }
+}
