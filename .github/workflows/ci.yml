@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git fetch --depth 2 origin "${GITHUB_SHA}"
+          git checkout "${GITHUB_SHA}"
+
+      - name: CLI help
+        run: |
+          cd repo
+          python3 scripts/arbitrate_skills.py --help
+
+      - name: Release helper help
+        run: |
+          cd repo
+          python3 scripts/prepare_release.py --help
+
+      - name: Release hygiene check
+        if: github.event_name == 'pull_request'
+        run: |
+          cd repo
+          python3 scripts/check_release_hygiene.py
+
+      - name: Privacy policy check
+        run: |
+          cd repo
+          python3 scripts/check_private_data_policy.py
+
+      - name: Secret hygiene check
+        run: |
+          cd repo
+          python3 scripts/check_secret_hygiene.py
+
+      - name: External review hygiene check
+        run: |
+          cd repo
+          python3 scripts/check_external_review_hygiene.py
+
+      - name: Public release check
+        run: |
+          cd repo
+          python3 scripts/check_public_release.py
+
+      - name: Syntax check
+        run: |
+          cd repo
+          python3 -m py_compile \
+            scripts/arbitrate_skills.py \
+            scripts/prepare_release.py \
+            scripts/check_release_hygiene.py \
+            scripts/check_private_data_policy.py \
+            scripts/check_external_review_hygiene.py \
+            scripts/check_public_release.py \
+            scripts/check_secret_hygiene.py
+
+      - name: Prepare test environment
+        run: |
+          cd repo
+          python3 -m venv .venv-ci
+          ./.venv-ci/bin/python -m pip install --disable-pip-version-check pytest
+
+      - name: Test suite
+        run: |
+          cd repo
+          ./.venv-ci/bin/python -m pytest tests -q
+
+      - name: UI syntax check
+        run: |
+          cd repo
+          node --check apps/nullclaw-desktop/ui/app.js
+
+  local-secret-hygiene:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Clone repository
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git fetch --depth 2 origin "${GITHUB_SHA}"
+          git checkout "${GITHUB_SHA}"
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            git fetch --depth 1 origin "${GITHUB_BASE_REF}"
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --depth 1 origin "${GITHUB_EVENT_BEFORE}"
+          fi
+
+      - name: Privacy policy scan
+        run: |
+          cd repo
+          python3 scripts/check_private_data_policy.py
+
+      - name: Secret hygiene scan
+        run: |
+          cd repo
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            python3 scripts/check_secret_hygiene.py --base-ref FETCH_HEAD
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            python3 scripts/check_secret_hygiene.py --base-ref FETCH_HEAD
+          else
+            python3 scripts/check_secret_hygiene.py
+          fi
+
+      - name: External review hygiene scan
+        run: |
+          cd repo
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            python3 scripts/check_external_review_hygiene.py --base-ref FETCH_HEAD
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            python3 scripts/check_external_review_hygiene.py --base-ref FETCH_HEAD
+          else
+            python3 scripts/check_external_review_hygiene.py
+          fi
+
+      - name: Public release scan
+        run: |
+          cd repo
+          python3 scripts/check_public_release.py
